@@ -1,0 +1,179 @@
+import { gql } from '@apollo/client';
+
+// Fragment for consistent song fields
+export const SONG_FRAGMENT = gql`
+  fragment SongFields on Song {
+    id
+    title
+    artist
+    album
+    duration
+    genre
+    cover
+    year
+    plays
+    liked
+  }
+`;
+
+// Enhanced paginated songs query with filtering and sorting
+export const GET_SONGS = gql`
+  ${SONG_FRAGMENT}
+  query GetSongs(
+    $first: Int = 20
+    $offset: Int = 0
+    $filter: FilterInput
+    $sort: SortInput
+  ) {
+    songs(first: $first, offset: $offset, filter: $filter, sort: $sort) {
+      songs {
+        ...SongFields
+      }
+      totalCount
+      hasNextPage
+      hasPreviousPage
+    }
+  }
+`;
+
+// Single song query
+export const GET_SONG = gql`
+  ${SONG_FRAGMENT}
+  query GetSong($id: ID!) {
+    song(id: $id) {
+      ...SongFields
+    }
+  }
+`;
+
+// Legacy queries for backward compatibility
+export const GET_SONGS_BY_GENRE = gql`
+  ${SONG_FRAGMENT}
+  query GetSongsByGenre($genre: String!) {
+    songsByGenre(genre: $genre) {
+      ...SongFields
+    }
+  }
+`;
+
+export const GET_SONGS_BY_ARTIST = gql`
+  ${SONG_FRAGMENT}
+  query GetSongsByArtist($artist: String!) {
+    songsByArtist(artist: $artist) {
+      ...SongFields
+    }
+  }
+`;
+
+// Search functionality
+export const SEARCH_SONGS = gql`
+  ${SONG_FRAGMENT}
+  query SearchSongs($query: String!, $limit: Int = 10) {
+    searchSongs(query: $query, limit: $limit) {
+      ...SongFields
+    }
+  }
+`;
+
+// Analytics queries
+export const GET_GENRES = gql`
+  query GetGenres {
+    genres
+  }
+`;
+
+export const GET_ARTISTS = gql`
+  query GetArtists {
+    artists
+  }
+`;
+
+export const GET_SONGS_COUNT = gql`
+  query GetSongsCount {
+    songsCount
+  }
+`;
+
+// Enhanced mutations
+export const ADD_SONG = gql`
+  ${SONG_FRAGMENT}
+  mutation AddSong($input: SongInput!) {
+    addSong(input: $input) {
+      ...SongFields
+    }
+  }
+`;
+
+export const UPDATE_SONG = gql`
+  ${SONG_FRAGMENT}
+  mutation UpdateSong($id: ID!, $input: SongUpdateInput!) {
+    updateSong(id: $id, input: $input) {
+      ...SongFields
+    }
+  }
+`;
+
+export const DELETE_SONG = gql`
+  mutation DeleteSong($id: ID!) {
+    deleteSong(id: $id)
+  }
+`;
+
+export const TOGGLE_LIKE = gql`
+  ${SONG_FRAGMENT}
+  mutation ToggleLike($id: ID!) {
+    toggleLike(id: $id) {
+      ...SongFields
+    }
+  }
+`;
+
+export const INCREMENT_PLAYS = gql`
+  ${SONG_FRAGMENT}
+  mutation IncrementPlays($id: ID!) {
+    incrementPlays(id: $id) {
+      ...SongFields
+    }
+  }
+`;
+
+// TypeScript types for query variables
+export interface GetSongsVariables {
+  first?: number;
+  offset?: number;
+  filter?: {
+    search?: string;
+    genre?: string;
+    artist?: string;
+    year?: number;
+    liked?: boolean;
+  };
+  sort?: {
+    field: 'TITLE' | 'ARTIST' | 'ALBUM' | 'GENRE' | 'YEAR' | 'PLAYS';
+    order: 'ASC' | 'DESC';
+  };
+}
+
+export interface SongInput {
+  title: string;
+  artist: string;
+  album: string;
+  duration?: string;
+  genre: string;
+  cover: string;
+  year?: number;
+  plays?: number;
+  liked?: boolean;
+}
+
+export interface SongUpdateInput {
+  title?: string;
+  artist?: string;
+  album?: string;
+  duration?: string;
+  genre?: string;
+  cover?: string;
+  year?: number;
+  plays?: number;
+  liked?: boolean;
+}
