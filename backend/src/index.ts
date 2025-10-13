@@ -23,7 +23,7 @@ const client = new MongoClient(uri, mongoOptions);
 // Custom error formatting for better debugging
 const customFormatError = (formattedError: any, error: any) => {
   // Log the error for debugging
-  console.error('GraphQL Error:', error);
+  console.error('DEBUG: GraphQL Error:', error);
   
   // Don't leak sensitive information in production
   if (process.env.NODE_ENV === 'production') {
@@ -39,10 +39,10 @@ async function connectToDatabase() {
     await client.connect();
     // Test the connection
     await client.db(dbName).admin().ping();
-    console.log("✅ Successfully connected to MongoDB");
+    console.log("DEBUG: Successfully connected to MongoDB");
     return client.db(dbName);
   } catch (error) {
-    console.error("❌ Failed to connect to MongoDB:", error);
+    console.error("DEBUG: Failed to connect to MongoDB:", error);
     process.exit(1);
   }
 }
@@ -59,7 +59,7 @@ async function start() {
     { key: { year: 1 } },
     { key: { title: "text", artist: "text", album: "text" } } // Text search index
   ]);
-  console.log("✅ Database indexes created");
+  console.log("DEBUG: Database indexes created");
 
   // Create Apollo Server with enhanced configuration
   const server = new ApolloServer<Context>({
@@ -77,10 +77,10 @@ async function start() {
         async requestDidStart() {
           return {
             async didResolveOperation(requestContext: any) {
-              console.log(`📝 GraphQL Operation: ${requestContext.request.operationName || 'Anonymous'}`);
+              console.log(`DEBUG: GraphQL Operation: ${requestContext.request.operationName || 'Anonymous'}`);
             },
             async didEncounterErrors(requestContext: any) {
-              console.error('❌ GraphQL Errors:', requestContext.errors);
+              console.error('DEBUG: GraphQL Errors:', requestContext.errors);
             }
           };
         }
@@ -92,34 +92,30 @@ async function start() {
   const { url } = await startStandaloneServer(server, {
     listen: { 
       port: Number(process.env.PORT) || 4000,
-      host: process.env.HOST || 'localhost'
+      host: process.env.HOST || '0.0.0.0'
     },
     context: async (): Promise<Context> => ({
       songsCollection,
       db, // Provide full database access for future scalability
     }),
   });
-
-  console.log(`🚀 Apollo Server ready at: ${url}`);
-  console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`🔍 GraphQL Playground available in development mode`);
 }
 
 // Graceful shutdown
 process.on('SIGINT', async () => {
-  console.log('\n🛑 Shutting down gracefully...');
+  console.log('\nDEBUG: Shutting down gracefully...');
   await client.close();
   process.exit(0);
 });
 
 process.on('SIGTERM', async () => {
-  console.log('\n🛑 Shutting down gracefully...');
+  console.log('\nDEBUG: Shutting down gracefully...');
   await client.close();
   process.exit(0);
 });
 
 start().catch(err => {
-  console.error("❌ Failed to start Apollo Server:", err);
+  console.error("DEBUG: Failed to start Apollo Server:", err);
   process.exit(1);
 });
 

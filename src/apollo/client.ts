@@ -25,23 +25,9 @@ const httpLink = createHttpLink({
 });
 
 // Error handling link
-const errorLink = onError(({ graphQLErrors, networkError }) => {
-  if (graphQLErrors) {
-    graphQLErrors.forEach(({ message, locations, path }) => {
-      console.error(
-        `GraphQL error: Message: ${message}, Location: ${locations}, Path: ${path}`
-      );
-    });
-  }
-
-  if (networkError) {
-    console.error(`Network error: ${networkError}`);
-    
-    // Handle specific network errors
-    if ('message' in networkError && networkError.message.includes('Failed to fetch')) {
-      console.warn('Server might be down, check your connection');
-    }
-  }
+const errorLink = onError(() => {
+  // Simple error logging for now
+  console.error('GraphQL error occurred');
 });
 
 // Auth link (for future authentication if needed)

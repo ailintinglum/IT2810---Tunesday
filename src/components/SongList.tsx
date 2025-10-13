@@ -1,6 +1,15 @@
-import { songs } from "@/data/songs";
-
-type Song = (typeof songs)[number];
+type Song = {
+  id: string;
+  title: string;
+  artist: string;
+  album: string;
+  duration: string;
+  genre: string;
+  cover: string;
+  year?: number;
+  plays?: number;
+  liked?: boolean;
+};
 
 type Props = {
   songs?: Song[];
@@ -8,9 +17,9 @@ type Props = {
   onSelect?: (song: Song) => void;
 };
 
-export default function SongList({ songs: songsProp, category, onSelect }: Props) {
-  // Use provided songs or fall back to all songs
-  const songsToShow = songsProp || songs;
+export default function SongList({ songs: songsProp = [], category, onSelect }: Props) {
+  // Use provided songs
+  const songsToShow = songsProp;
   const categoryName = category || "KATEGORI";
   return (
     <div className="mt-5 w-full ">
