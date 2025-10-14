@@ -46,6 +46,13 @@ export const typeDefs = `#graphql
     liked: Boolean
   }
 
+  type Playlist {
+    id: ID!
+    name: String!
+    songIds: [ID!]!
+    createdAt: String!
+  }
+
   type Query {
     # Paginated songs with filtering and sorting
     songs(
@@ -69,6 +76,9 @@ export const typeDefs = `#graphql
     
     # Search functionality
     searchSongs(query: String!, limit: Int = 10): [Song!]!
+
+    playlists: [Playlist!]!
+    playlist(id: ID!): Playlist
   }
 
   type Mutation {
@@ -77,6 +87,8 @@ export const typeDefs = `#graphql
     deleteSong(id: ID!): Boolean!
     toggleLike(id: ID!): Song
     incrementPlays(id: ID!): Song
+
+    createPlaylist(input: PlaylistInput!): Playlist!
   }
 
   input SongInput {
@@ -102,4 +114,10 @@ export const typeDefs = `#graphql
     plays: Int
     liked: Boolean
   }
+
+  input PlaylistInput {
+    name: String!
+    songIds: [ID!]
+  }
+  
 `;

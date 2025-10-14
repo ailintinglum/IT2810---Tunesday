@@ -14,7 +14,7 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "@apollo/client": "^4.0.7",
+    "@apollo/client": "^3.14.0",
     "@apollo/server": "^5.0.0",
     "@radix-ui/react-dialog": "^1.1.15",
     "@radix-ui/react-separator": "^1.1.7",
