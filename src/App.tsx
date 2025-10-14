@@ -7,7 +7,7 @@ import "./App.css";
 function App() {
   return (
     <div className="bg-[#121415]">
-      <div className="fixed top-0 left-0 w-full text-2xl z-10">
+      <div className="absolute top-0 left-0 w-full text-2xl z-10">
         <h1 className="pt-3 text-[#FFF6DF] text-center font-bold leading-none">
           TUNESDAY
         </h1>
