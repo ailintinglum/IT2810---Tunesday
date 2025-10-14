@@ -137,6 +137,43 @@ export const INCREMENT_PLAYS = gql`
   }
 `;
 
+export const GET_PLAYLISTS = gql`
+  query GetPlaylists {
+    playlists {
+      id
+      name
+      songIds
+      createdAt
+    }
+  }
+`;
+
+export const GET_PLAYLIST = gql`
+  query GetPlaylist($id: ID!) {
+    playlist(id: $id) {
+      id
+      name
+      songIds
+      createdAt
+    }
+  }
+`;
+
+export const CREATE_PLAYLIST = gql`
+  mutation CreatePlaylist($input: PlaylistInput!) {
+    createPlaylist(input: $input) {
+      id
+      name
+      songIds
+      createdAt
+    }
+  }
+`;
+
+export interface PlaylistInput {
+  name: string;
+  songIds?: string[];
+}
 // TypeScript types for query variables
 export interface GetSongsVariables {
   first?: number;
