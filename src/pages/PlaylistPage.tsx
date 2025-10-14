@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useSongs } from "@/hooks/useSongs";
+import ResponsiveLayout from "@/components/ResponsiveLayout";
 import PlayButton from "@/components/PlayButton";
 import ShuffleButton from "@/components/ShuffleButton";
 import SelectedSongWindow from "@/components/SelectedSongWindow";
@@ -22,7 +23,7 @@ export default function PlaylistPage() {
   const { songs, loading, error } = useSongs();
 
   return (
-    <div className="min-h-screen bg-[#121415] text-[#FFF6DF]">
+    <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF]">
       {/* Home Button */}
       <div className="fixed top-4 right-4 z-50">
         <HomeButton />
@@ -126,6 +127,6 @@ export default function PlaylistPage() {
           }
         </SelectedSongWindow>
       </div>
-    </div>
+    </ResponsiveLayout>
   );
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeftFromLine, ArrowRightFromLine } from "lucide-react";
+import { useSidebar } from "@/contexts/SidebarContext";
 import PlayList from "./PlayList";
 import CreateButton from "./CreateButton";
 import PlaylistCreateSection from "./PlaylistCreateSection";
@@ -8,7 +9,7 @@ import PlaylistCreateSection from "./PlaylistCreateSection";
 
 //this function returns a sidebar component that appears on all pages
 export default function SideBar() {
-  const [isOpen, setIsOpen] = useState(true);
+  const { isOpen, toggleSidebar } = useSidebar();
   const navigate = useNavigate();
   const [customPlaylists, setCustomPlaylists] = useState<string[]>([]);
   const [creating, setCreating] = useState(false);
@@ -26,7 +27,7 @@ export default function SideBar() {
           } bg-[#151819] flex flex-col shadow-lg border-r-2 border-[#FC517C] duration-300`}
       >
         <button
-          onClick={() => setIsOpen(p => !p)}
+          onClick={toggleSidebar}
           className="absolute top-1/2 right-0 bg-[#151819] rounded-full text-[#FF7C2B] p-1 border-2 border-[#FC517C]"
           style={{ transform: "translateX(50%)" }}
         >

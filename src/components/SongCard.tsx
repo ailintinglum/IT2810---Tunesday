@@ -20,6 +20,14 @@ function formatDuration(seconds?: number) {
   return `${seconds.toFixed(2)} sec`;
 }
 
+function getTitleFontSize(title: string) {
+  const length = title.length;
+  if (length <= 15) return "text-4xl"; // Normal size for short titles
+  if (length <= 25) return "text-3xl"; // Medium size for medium titles
+  if (length <= 35) return "text-2xl"; // Smaller for long titles
+  return "text-xl"; // Smallest for very long titles
+}
+
 export default function SongCard({
   title,
   artist,
@@ -54,7 +62,7 @@ export default function SongCard({
       </div>
 
       <div className="text-center">
-        <h2 className="text-4xl font-extrabold text-[#FFF6DF] tracking-wide">
+        <h2 className={`${getTitleFontSize(title)} font-extrabold text-[#FFF6DF] tracking-wide min-h-[3rem] flex items-center justify-center`}>
           {title}
         </h2>
         {artist ? (

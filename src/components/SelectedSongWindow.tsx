@@ -24,19 +24,19 @@ function durationToSeconds(d?: string) {
 
 export default function SelectedSongWindow({ children }: ManagerProps) {
   const [selected, setSelected] = useState<Song | null>(null);
-
+  
   return (
     <>
       {children(setSelected)}
       {selected && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6 ml-0 mr-0"
           role="dialog"
           aria-modal="true"
           aria-label={`${selected.title} by ${selected.artist}`}
           onClick={() => setSelected(null)}
         >
-          <div className="w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+          <div className="w-96 h-auto" onClick={(e) => e.stopPropagation()}>
             <SongCard
               title={selected.title}
               artist={selected.artist}
