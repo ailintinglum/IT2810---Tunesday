@@ -1,7 +1,7 @@
-import { 
-  ApolloClient, 
-  InMemoryCache, 
-  createHttpLink, 
+import {
+  ApolloClient,
+  InMemoryCache,
+  createHttpLink,
   from
 } from '@apollo/client';
 import { onError } from '@apollo/client/link/error';
@@ -21,7 +21,7 @@ const getGraphQLUri = () => {
 // HTTP Link configuration
 const httpLink = createHttpLink({
   uri: getGraphQLUri(),
-  credentials: 'same-origin', // Include cookies for authentication if needed
+  credentials: 'same-origin',
 });
 
 // Error handling link
@@ -30,18 +30,7 @@ const errorLink = onError(() => {
   console.error('GraphQL error occurred');
 });
 
-// Auth link (for future authentication if needed)
-const authLink = setContext((_, { headers }) => {
-  // Get authentication token from local storage if it exists
-  const token = localStorage.getItem('authToken');
-  
-  return {
-    headers: {
-      ...headers,
-      ...(token ? { authorization: `Bearer ${token}` } : {}),
-    }
-  };
-});
+
 
 // Enhanced cache configuration
 const cache = new InMemoryCache({
@@ -79,7 +68,6 @@ const cache = new InMemoryCache({
 export const apolloClient = new ApolloClient({
   link: from([
     errorLink,
-    authLink,
     httpLink,
   ]),
   cache,
@@ -100,14 +88,3 @@ export const apolloClient = new ApolloClient({
   ...(import.meta.env.DEV ? { connectToDevTools: true } : {}),
 });
 
-// Helper function to clear cache (useful for logout or data refresh)
-export const clearApolloCache = () => {
-  apolloClient.clearStore();
-};
-
-// Helper function to refetch all active queries
-export const refetchAllQueries = () => {
-  apolloClient.refetchQueries({
-    include: 'active',
-  });
-};

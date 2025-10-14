@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import karpe from "@/assets/karpe.jpg";
 
 type Props = {
   count?: number; // how many mock playlists to show
@@ -15,7 +14,7 @@ export default function PlayList({
 }: Props) {
   const navigate = useNavigate();
 
-  // Creating mock playlists, all named "Random songs"
+  // Creating mock playlists, all named "Random songs"  
   const items = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => ({
@@ -45,10 +44,9 @@ export default function PlayList({
             ].join(" ")}
           >
             <img
-              src={karpe}
               className="h-8 w-8 rounded-md object-cover bg-[#2E3335] group-hover:opacity-90 transition"
             />
-            { (
+            {(
               <span className="text-[#FFF6DF] text-xl transition-colors group-hover:text-[#FF7C2B]">
                 {pl.name}
               </span>
