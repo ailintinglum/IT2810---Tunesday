@@ -1,26 +1,9 @@
-import { useState, useEffect } from 'react';
-import { useQuery } from '@apollo/client';
-import { gql } from '@apollo/client';
-
-const SEARCH_SONGS = gql`
-  query SearchSongs($query: String!, $limit: Int) {
-    searchSongs(query: $query, limit: $limit) {
-      id
-      title
-      artist
-      album
-      duration
-      genre
-      cover
-      year
-      plays
-      liked
-    }
-  }
-`;
+import { useState, useEffect } from "react";
+import { useQuery } from "@apollo/client";
+import { SEARCH_SONGS, type Song } from "../apollo/queries";
 
 export const useSearch = (searchQuery: string) => {
-  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState("");
 
   // Debounce search query
   useEffect(() => {
@@ -33,16 +16,16 @@ export const useSearch = (searchQuery: string) => {
 
   // Use Apollo Client query
   const { data, loading, error } = useQuery(SEARCH_SONGS, {
-    variables: { 
-      query: debouncedQuery, 
-      limit: 50 
+    variables: {
+      query: debouncedQuery,
+      limit: 50,
     },
     skip: !debouncedQuery.trim(),
-    errorPolicy: 'all'
+    errorPolicy: "all",
   });
 
   return {
-    songs: data?.searchSongs || [],
+    songs: (data?.searchSongs as Song[]) || [],
     loading,
     error,
     query: debouncedQuery,

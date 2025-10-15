@@ -1,4 +1,17 @@
-import { gql } from '@apollo/client';
+import { gql } from "@apollo/client";
+
+export interface Song {
+  id: string;
+  title: string;
+  artist: string;
+  album: string;
+  duration: string;
+  genre: string;
+  cover: string;
+  year: number;
+
+}
+
 
 // Fragment for consistent song fields
 export const SONG_FRAGMENT = gql`
@@ -11,8 +24,6 @@ export const SONG_FRAGMENT = gql`
     genre
     cover
     year
-    plays
-    liked
   }
 `;
 
@@ -161,7 +172,30 @@ export const GET_PLAYLIST = gql`
   }
 `;
 
-// New helper for PlaylistPage custom routes
+
+
+export const CREATE_PLAYLIST = gql`
+  mutation CreatePlaylist($input: CreatePlaylistInput!) {
+    createPlaylist(input: $input) {
+      id
+      name
+      songIds
+      createdAt
+    }
+  }
+`;
+
+export const ADD_SONG_TO_PLAYLIST = gql`
+  mutation AddSongToPlaylist($playlistId: ID!, $songId: ID!) {
+    addSongToPlaylist(playlistId: $playlistId, songId: $songId) {
+      id
+      name
+      songIds
+      createdAt
+    }
+  }
+`;
+
 export const GET_PLAYLIST_BY_NAME = gql`
   query GetPlaylistByName($name: String!) {
     playlistByName(name: $name) {
@@ -181,16 +215,6 @@ export const GET_PLAYLIST_BY_NAME = gql`
   }
 `;
 
-export const CREATE_PLAYLIST = gql`
-  mutation CreatePlaylist($input: CreatePlaylistInput!) {
-    createPlaylist(input: $input) {
-      id
-      name
-      songIds
-      createdAt
-    }
-  }
-`;
 
 // TypeScript helper types (local)
 export interface GetSongsVariables {
@@ -204,34 +228,14 @@ export interface GetSongsVariables {
     liked?: boolean;
   };
   sort?: {
-    field: 'TITLE' | 'ARTIST' | 'ALBUM' | 'GENRE' | 'YEAR' | 'PLAYS';
-    order: 'ASC' | 'DESC';
+    field: "TITLE" | "ARTIST" | "ALBUM" | "GENRE" | "YEAR" | "PLAYS";
+    order: "ASC" | "DESC";
   };
 }
 
-export interface SongInput {
-  title: string;
-  artist: string;
-  album: string;
-  duration?: string;
-  genre: string;
-  cover: string;
-  year?: number;
-  plays?: number;
-  liked?: boolean;
-}
+export type SongInput = Omit<Song, "id">
 
-export interface SongUpdateInput {
-  title?: string;
-  artist?: string;
-  album?: string;
-  duration?: string;
-  genre?: string;
-  cover?: string;
-  year?: number;
-  plays?: number;
-  liked?: boolean;
-}
+export type SongUpdateInput = Partial<SongInput>
 
 export interface PlaylistInput {
   name: string;

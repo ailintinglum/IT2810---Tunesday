@@ -6,26 +6,8 @@ import ShuffleButton from "@/components/ShuffleButton";
 import SelectedSongWindow from "@/components/SelectedSongWindow";
 import { HomeButton } from "@/components/HomeButton";
 import { useParams } from "react-router-dom";
-import { gql, useQuery } from "@apollo/client";
-
-const GET_PLAYLIST_BY_NAME = gql`
-  query GetPlaylistByName($name: String!) {
-    playlistByName(name: $name) {
-      id
-      name
-      songIds
-      createdAt
-      songs {
-        id
-        title
-        artist
-        album
-        duration
-        cover
-      }
-    }
-  }
-`;
+import { useQuery } from "@apollo/client";
+import { GET_PLAYLIST_BY_NAME, type Song } from "@/apollo/queries";
 
 export default function PlaylistPage() {
   const { name: routeName } = useParams<{ name?: string }>();
@@ -34,7 +16,6 @@ export default function PlaylistPage() {
   const playlistName = routeName ? decodeURIComponent(routeName) : "Random songs";
   const [shuffleOn, setShuffleOn] = useState(false);
 
-  // Random/default: all songs
   const { songs: randomSongs, loading: loadingAll, error: errorAll } = useSongs();
 
   // Custom: playlist with resolved songs
@@ -100,20 +81,12 @@ export default function PlaylistPage() {
                 </div>
               ) : (
                 <ul className="mt-2">
-                  {listSongs.map((song: any) => (
+                  {listSongs.map((song: Song) => (
                     <li key={song.id}>
                       <button
                         type="button"
                         onClick={() =>
-                          onSelect({
-                            id: song.id,
-                            title: song.title,
-                            artist: song.artist,
-                            album: song.album,
-                            duration: song.duration || "0:00",
-                            cover: song.cover,
-                          })
-                        }
+                          onSelect(song)}
                         className="grid w-full grid-cols-[minmax(12rem,1fr)_minmax(10rem,1fr)_6rem] items-center gap-4 py-3 text-left hover:bg-white/5 rounded-md transition"
                       >
                         <div className="flex items-center gap-5">
