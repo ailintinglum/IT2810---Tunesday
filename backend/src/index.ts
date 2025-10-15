@@ -1,121 +1,38 @@
-import { MongoClient, MongoClientOptions } from "mongodb";
+import express from "express";
+import cors from "cors";
+import { MongoClient } from "mongodb";
 import dotenv from "dotenv";
-import { ApolloServer } from '@apollo/server';
-import { startStandaloneServer } from '@apollo/server/standalone';
-import { typeDefs } from './schema';
-import { resolvers, Context, Song } from './resolvers';
-
 dotenv.config();
 
-// MongoDB connection configuration for scalability
-const mongoOptions: MongoClientOptions = {
-  maxPoolSize: 50, // Maximum number of connections in the pool
-  wtimeoutMS: 2500, // Write timeout
-  serverSelectionTimeoutMS: 5000, // How long to try to connect
-  socketTimeoutMS: 45000, // How long a send or receive on a socket can take
-  family: 4 // Use IPv4, skip trying IPv6
-};
+const app = express();
+app.use(cors());
+app.use(express.json());
 
 const uri = process.env.MONGODB_URI!;
 const dbName = process.env.DB_NAME || "project2";
-const client = new MongoClient(uri, mongoOptions);
-
-// Custom error formatting for better debugging
-const customFormatError = (formattedError: any, error: any) => {
-  // Log the error for debugging
-  console.error('DEBUG: GraphQL Error:', error);
-  
-  // Don't leak sensitive information in production
-  if (process.env.NODE_ENV === 'production') {
-    delete formattedError.locations;
-    delete formattedError.path;
-  }
-  
-  return formattedError;
-};
-
-async function connectToDatabase() {
-  try {
-    await client.connect();
-    // Test the connection
-    await client.db(dbName).admin().ping();
-    console.log("DEBUG: Successfully connected to MongoDB");
-    return client.db(dbName);
-  } catch (error) {
-    console.error("DEBUG: Failed to connect to MongoDB:", error);
-    process.exit(1);
-  }
-}
+const client = new MongoClient(uri);
 
 async function start() {
-  const db = await connectToDatabase();
-  const songsCollection = db.collection<Song>("songs");
+  await client.connect();
+  const db = client.db(dbName);
+  const items = db.collection("items");
 
-  // Create indexes for better performance
-  await songsCollection.createIndexes([
-    { key: { title: 1 } },
-    { key: { artist: 1 } },
-    { key: { genre: 1 } },
-    { key: { year: 1 } },
-    { key: { title: "text", artist: "text", album: "text" } } // Text search index
-  ]);
-  console.log("DEBUG: Database indexes created");
-
-  // Create Apollo Server with enhanced configuration
-  const server = new ApolloServer<Context>({
-    typeDefs,
-    resolvers,
-    formatError: customFormatError,
-    // Enable introspection and playground in development
-    introspection: process.env.NODE_ENV !== 'production',
-    // Additional security and performance options
-    csrfPrevention: true,
-    cache: 'bounded',
-    plugins: [
-      // Add logging plugin for development
-      {
-        async requestDidStart() {
-          return {
-            async didResolveOperation(requestContext: any) {
-              console.log(`DEBUG: GraphQL Operation: ${requestContext.request.operationName || 'Anonymous'}`);
-            },
-            async didEncounterErrors(requestContext: any) {
-              console.error('DEBUG: GraphQL Errors:', requestContext.errors);
-            }
-          };
-        }
-      }
-    ]
+  app.get("/api/items", async (_req, res) => {
+    const docs = await items.find({}).toArray();
+    res.json(docs);
   });
 
-  // Start the server with enhanced configuration
-  const { url } = await startStandaloneServer(server, {
-    listen: { 
-      port: Number(process.env.PORT) || 4000,
-      host: process.env.HOST || '0.0.0.0'
-    },
-    context: async (): Promise<Context> => ({
-      songsCollection,
-      db, // Provide full database access for future scalability
-    }),
+  app.post("/api/items", async (req, res) => {
+    const result = await items.insertOne(req.body);
+    res.json({ insertedId: result.insertedId });
   });
+
+  const port = Number(process.env.PORT) || 3001;
+  app.listen(port, () => console.log(`API running on http://localhost:${port}`));
 }
 
-// Graceful shutdown
-process.on('SIGINT', async () => {
-  console.log('\nDEBUG: Shutting down gracefully...');
-  await client.close();
-  process.exit(0);
-});
-
-process.on('SIGTERM', async () => {
-  console.log('\nDEBUG: Shutting down gracefully...');
-  await client.close();
-  process.exit(0);
-});
-
 start().catch(err => {
-  console.error("DEBUG: Failed to start Apollo Server:", err);
+  console.error("Failed to start:", err);
   process.exit(1);
 });
 

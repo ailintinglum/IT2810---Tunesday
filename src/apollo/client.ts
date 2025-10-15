@@ -5,7 +5,6 @@ import {
   from
 } from '@apollo/client';
 import { onError } from '@apollo/client/link/error';
-import { setContext } from '@apollo/client/link/context';
 
 // Environment-based configuration
 const getGraphQLUri = () => {
