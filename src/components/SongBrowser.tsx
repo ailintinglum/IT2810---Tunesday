@@ -105,7 +105,7 @@ export default function SongBrowser({ onSelect, className = "" }: SongBrowserPro
 
   return (
     <div className={["flex flex-col items-start w-full text-left", className].join(" ")}>
-      <div className="self-end mb-4">
+      <div className="self-end mt-3 mb-6">
         <FilterButton
           onToggle={toggleFilter}
           nextFilter={filterType === "genre" ? "Artist" : "Genre"} //label showing what the next mode will be
