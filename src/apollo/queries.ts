@@ -94,10 +94,11 @@ export const GET_SONGS_COUNT = gql`
   }
 `;
 
-// Enhanced mutations
+// === Fixed input type names to match server ===
+
 export const ADD_SONG = gql`
   ${SONG_FRAGMENT}
-  mutation AddSong($input: SongInput!) {
+  mutation AddSong($input: AddSongInput!) {
     addSong(input: $input) {
       ...SongFields
     }
@@ -137,6 +138,7 @@ export const INCREMENT_PLAYS = gql`
   }
 `;
 
+// Playlists
 export const GET_PLAYLISTS = gql`
   query GetPlaylists {
     playlists {
@@ -159,8 +161,28 @@ export const GET_PLAYLIST = gql`
   }
 `;
 
+// New helper for PlaylistPage custom routes
+export const GET_PLAYLIST_BY_NAME = gql`
+  query GetPlaylistByName($name: String!) {
+    playlistByName(name: $name) {
+      id
+      name
+      songIds
+      createdAt
+      songs {
+        id
+        title
+        artist
+        album
+        duration
+        cover
+      }
+    }
+  }
+`;
+
 export const CREATE_PLAYLIST = gql`
-  mutation CreatePlaylist($input: PlaylistInput!) {
+  mutation CreatePlaylist($input: CreatePlaylistInput!) {
     createPlaylist(input: $input) {
       id
       name
@@ -170,11 +192,7 @@ export const CREATE_PLAYLIST = gql`
   }
 `;
 
-export interface PlaylistInput {
-  name: string;
-  songIds?: string[];
-}
-// TypeScript types for query variables
+// TypeScript helper types (local)
 export interface GetSongsVariables {
   first?: number;
   offset?: number;
@@ -213,4 +231,9 @@ export interface SongUpdateInput {
   year?: number;
   plays?: number;
   liked?: boolean;
+}
+
+export interface PlaylistInput {
+  name: string;
+  songIds?: string[];
 }
