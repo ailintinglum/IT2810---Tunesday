@@ -2,19 +2,7 @@ import { useState, useEffect } from "react";
 import { useSongGrouping, type FilterType } from "@/hooks/useSongGrouping";
 import SongList from "@/components/SongList";
 import FilterButton from "@/components/FilterButton";
-
-type Song = {
-  id: string;
-  title: string;
-  artist: string;
-  album: string;
-  duration: string;
-  genre: string;
-  cover: string;
-  year?: number;
-  plays?: number;
-  liked?: boolean;
-};
+import type { Song } from "../types/Song";
 
 interface SongBrowserProps {
   onSelect?: (song: Song) => void;
@@ -52,7 +40,6 @@ export default function SongBrowser({ onSelect, className = "" }: SongBrowserPro
                     cover
                     year
                   }
-                  totalCount
                 }
               }
             `

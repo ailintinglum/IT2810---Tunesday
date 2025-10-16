@@ -48,18 +48,6 @@ const cache = new InMemoryCache({
         },
       },
     },
-    Song: {
-      fields: {
-        liked: {
-          // Make liked field reactive for optimistic updates
-          merge: (_, incoming) => incoming,
-        },
-        plays: {
-          // Handle play count updates
-          merge: (_, incoming) => incoming,
-        },
-      },
-    },
   },
 });
 

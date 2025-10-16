@@ -1,17 +1,5 @@
 import { gql } from "@apollo/client";
-
-export interface Song {
-  id: string;
-  title: string;
-  artist: string;
-  album: string;
-  duration: string;
-  genre: string;
-  cover: string;
-  year: number;
-
-}
-
+import type { Song } from "../types/Song";
 
 // Fragment for consistent song fields
 export const SONG_FRAGMENT = gql`
@@ -40,7 +28,6 @@ export const GET_SONGS = gql`
       songs {
         ...SongFields
       }
-      totalCount
     }
   }
 `;
@@ -205,6 +192,7 @@ export const GET_PLAYLIST_BY_NAME = gql`
         id
         title
         artist
+        genre
         album
         duration
         cover
@@ -223,7 +211,6 @@ export interface GetSongsVariables {
     genre?: string;
     artist?: string;
     year?: number;
-    liked?: boolean;
   };
   sort?: {
     field: "TITLE" | "ARTIST" | "ALBUM" | "GENRE" | "YEAR" | "PLAYS";

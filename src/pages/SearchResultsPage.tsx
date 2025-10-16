@@ -1,109 +1,62 @@
-import { useEffect } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
-import { useSearch } from "@/hooks/useSearch";
-import type { Song } from "@/types/Song";
+import { useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
 import SelectedSongWindow from "@/components/SelectedSongWindow";
 import { HomeButton } from "@/components/HomeButton";
+import { useSongs } from "@/hooks/useSongs";
+import SongsTableList from "@/components/SongsTableList";
+import type { Song } from "@/apollo/queries";
+
+type SearchableSong = Song & {
+  artist?: string;
+  genre?: string;
+};
+
+function matchesQuery(song: SearchableSong, q: string): boolean {
+  const queryLower = q.toLowerCase();
+  const fields = [song.title, song.album, song.artist, song.genre].filter(
+    (v): v is string => typeof v === "string" && v.length > 0
+  );
+  return fields.some((f) => f.toLowerCase().includes(queryLower));
+}
 
 export default function SearchResultsPage() {
-  const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
-  const query = searchParams.get("q") || "";
+  const [params] = useSearchParams();
+  const query = (params.get("q") || "").trim();
 
-  const { songs, loading, error } = useSearch(query);
+  const { songs, loading, error } = useSongs();
 
-  useEffect(() => {
-    if (!query.trim()) {
-      navigate("/");
-      return;
-    }
-  }, [query, navigate]);
+  const filteredSongs = useMemo<SearchableSong[]>(() => {
+    const list = songs as SearchableSong[];
+    if (!query) return list;
+    return list.filter((s) => matchesQuery(s, query));
+  }, [songs, query]);
 
   return (
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF]">
-      {/* Home Button */}
-      <div className="fixed top-6 right-12 z-50">
+      <div className="fixed top-4 right-4 z-50">
         <HomeButton />
       </div>
 
-      {/* page itself */}
-      <div className="w-full pl-4 pr-12 py-8">
-
-        {/* Header - Simple without image */}
-        <div className="mb-8 text-left">
-          <h1 className="text-6xl font-extrabold tracking-wide text-[#FFF6DF] mb-4 text-left">
-            Search Results
+      <div className="mx-auto w-full max-w-7xl px-12 py-8">
+        <div className="flex items-end justify-between gap-6">
+          <h1 className="leading-none font-extrabold tracking-wide text-[88px]">
+            {query ? `Results for “${query}”` : "Search"}
           </h1>
-          <p className="text-xl text-[#FFF6DF]/80 text-left">
-            Results for "{query}" • {songs.length} songs found
-          </p>
+          <div className="text-[#FFF6DF]/70 text-xl self-end pb-2">
+            {loading ? "" : `${filteredSongs.length} result${filteredSongs.length === 1 ? "" : "s"}`}
+          </div>
         </div>
 
         <SelectedSongWindow>
           {(onSelect) => (
-            <>
-              {loading ? (
-                <div className="mt-10 text-[#FFF6DF]/70">
-                  <div className="h-px w-full bg-[#FC517C] mb-8" />
-                  Searching...
-                </div>
-              ) : error ? (
-                <div className="mt-10 text-red-400">
-                  <div className="h-px w-full bg-[#FC517C] mb-8" />
-                  Error: {error.message}
-                </div>
-              ) : songs.length === 0 ? (
-                <div className="mt-10 italic text-[#FFF6DF]/70">
-                  <div className="h-px w-full bg-[#FC517C] mb-8" />
-                  No songs found for "{query}". Try searching for different terms.
-                </div>
-              ) : (
-                <>
-                  {/* Column headers */}
-                  <div className="mt-8 grid grid-cols-[minmax(12rem,1fr)_minmax(8rem,1fr)_minmax(10rem,1fr)_minmax(8rem,1fr)_6rem] items-end text-xl font-extrabold text-[#FF7C2B] tracking-wide border-b border-[#FC517C] pb-1">
-                    <span className="text-left">Title</span>
-                    <span className="-ml-0.5">Artist</span>
-                    <span className="-ml-0.5">Album</span>
-                    <span className="-ml-0.5">Genre</span>
-                    <span className="text-right">Length</span>
-                  </div>
-
-                  {/* Search results list */}
-                  <ul className="mt-2">
-                    {songs.map((song: Song) => (
-                      <li key={song.id}>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onSelect(song)
-                          }
-                          className="grid w-full grid-cols-[minmax(12rem,1fr)_minmax(8rem,1fr)_minmax(10rem,1fr)_minmax(8rem,1fr)_6rem] items-center gap-4 py-3 text-left hover:bg-white/5 rounded-md transition"
-                        >
-                          <div className="flex items-center gap-5">
-                            <img
-                              src={song.cover}
-                              alt=""
-                              className="h-10 w-10 rounded-md object-cover bg-[#242424]"
-                            />
-                            <span className="font-semibold text-[#FFF6DF]">
-                              {song.title}
-                            </span>
-                          </div>
-                          <div className="text-[#FFF6DF]">{song.artist}</div>
-                          <div className="text-[#FFF6DF]">{song.album}</div>
-                          <div className="text-[#FFF6DF]">{song.genre}</div>
-                          <div className="text-right text-[#FFF6DF]">
-                            {song.duration || "0:00"}
-                          </div>
-                        </button>
-                        <div className="h-px w-full bg-[#FC517C]" />
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </>
+            <SongsTableList
+              songs={filteredSongs}
+              loading={loading}
+              error={error as { message?: string } | null}
+              onSelect={onSelect}
+              className="mt-2"
+            />
           )}
         </SelectedSongWindow>
       </div>

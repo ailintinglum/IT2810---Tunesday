@@ -8,6 +8,7 @@ import { HomeButton } from "@/components/HomeButton";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@apollo/client";
 import { GET_PLAYLIST_BY_NAME, type Song } from "@/apollo/queries";
+import SongsTableList from "@/components/SongsTableList";
 
 export default function PlaylistPage() {
   const { name: routeName } = useParams<{ name?: string }>();
@@ -29,7 +30,7 @@ export default function PlaylistPage() {
     fetchPolicy: "cache-and-network",
   });
 
-  const listSongs = isCustom ? (playlistData?.playlistByName?.songs ?? []) : randomSongs;
+  const listSongs = (isCustom ? (playlistData?.playlistByName?.songs ?? []) : randomSongs) as Song[];
   const loading = isCustom ? loadingPl : loadingAll;
   const error = isCustom ? errorPl : errorAll;
 
@@ -63,49 +64,13 @@ export default function PlaylistPage() {
 
         <SelectedSongWindow>
           {(onSelect) => (
-            <>
-              <div className="mt-8 grid grid-cols-[minmax(12rem,1fr)_minmax(10rem,1fr)_6rem] items-end text-xl font-extrabold text-[#FF7C2B] tracking-wide border-b border-[#FC517C] pb-1">
-                <span className="text-left">Title</span>
-                <span className="-ml-0.5">Album</span>
-                <span className="text-right">Length</span>
-              </div>
-
-              {loading ? (
-                <div className="mt-8 text-center text-[#FFF6DF]/70">Loading…</div>
-              ) : error ? (
-                <div className="mt-8 text-center text-red-400">Error: {error.message}</div>
-              ) : listSongs.length === 0 ? (
-                <div className="mt-10 text-center italic text-[#FFF6DF]/70">
-                  <div className="h-px w-full bg-[#FC517C] mb-8" />
-                  This playlist is empty.
-                </div>
-              ) : (
-                <ul className="mt-2">
-                  {listSongs.map((song: Song) => (
-                    <li key={song.id}>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onSelect(song)}
-                        className="grid w-full grid-cols-[minmax(12rem,1fr)_minmax(10rem,1fr)_6rem] items-center gap-4 py-3 text-left hover:bg-white/5 rounded-md transition"
-                      >
-                        <div className="flex items-center gap-5">
-                          <img
-                            src={song.cover}
-                            alt=""
-                            className="h-10 w-10 rounded-md object-cover bg-[#242424]"
-                          />
-                          <span className="font-semibold text-[#FFF6DF]">{song.title}</span>
-                        </div>
-                        <div className="text-[#FFF6DF]">{song.album}</div>
-                        <div className="text-right text-[#FFF6DF]">{song.duration || "0:00"}</div>
-                      </button>
-                      <div className="h-px w-full bg-[#FC517C]" />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </>
+            <SongsTableList
+              songs={listSongs}
+              loading={loading}
+              error={error as { message?: string } | null}
+              onSelect={onSelect}
+              className="mt-2"
+            />
           )}
         </SelectedSongWindow>
       </div>
