@@ -27,7 +27,7 @@ export default function SongBrowser({ onSelect, className = "" }: SongBrowserPro
   const [songs, setSongs] = useState<Song[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+
   // Fetch songs from GraphQL API using simple fetch
   useEffect(() => {
     const fetchSongs = async () => {
@@ -41,7 +41,7 @@ export default function SongBrowser({ onSelect, className = "" }: SongBrowserPro
           body: JSON.stringify({
             query: `
               query GetSongs {
-                songs(first: 50, sort: { field: TITLE, order: ASC }) {
+                songs(sort: { field: TITLE, order: ASC }) {
                   songs {
                     id
                     title
@@ -62,11 +62,11 @@ export default function SongBrowser({ onSelect, className = "" }: SongBrowserPro
         });
 
         const result = await response.json();
-        
+
         if (result.errors) {
           throw new Error(result.errors[0].message);
         }
-        
+
         setSongs(result.data?.songs?.songs || []);
         setError(null);
       } catch (err) {
