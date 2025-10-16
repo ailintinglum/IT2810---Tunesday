@@ -20,15 +20,16 @@ The project is built with:
 
 ## Overview
 
-This repository contains a web application for playing and displaying music. Users can view songs from different genres and artists, view their playlists in the side bar and create new playlists. We have implemented a search field where the users can search for songs they like. The users can add songs to their playlists.
+This repository contains a web application for playing and displaying music. Users can sort songs from different genres and artists, view their playlists in the collapsable sidebar and create new playlists. We have implemented a search field where the users can search for songs, albums and artists they like. The users can add songs to their playlists.Tunesday is intended to be used by a logged in user. This means the users playlists are saved, which is why there already are playlists in the sidebar when running the app.
 
 ## Project Structure
 
 The core functionlity is implemented in the `src` folder, which contains the following structure:
 
-- **assets:** Contains images of album covers for the songs.
+- **apollo:** The client and queries for connecting the database to the app and fetching/adding data.
 - **components:** Core logic and styling for the different components displayed on the homepage.  
-- **data:** Mock data for the songs in our app.
+- **contexts:** React Context Providers for managing global application state.
+- **hooks:** Reusable code that handles the communication with the GraphQL backend. Handles data fetching, UI states and grouping the songs together by artist or genre.
 - **pages:** Contains the different pages except the main page in our app.
 
 In the parent folder, we have files connecting main functionality to a main webpage which is run from the `main.tsx`
@@ -60,7 +61,21 @@ To run the project locally, follow these steps:
    npm install @tanstack/react-query-devtools
    ```
 
-3. Start the development server:
+3. Navigate to the `backend`folder:
+
+   ```bash
+   cd backend
+   ````
+
+4. Start the backend server:
+
+   ```bash
+   npm run dev
+   ````
+
+5. Start a new terminal for the development server:
+
+6. Start the development server:
 
    ```bash
    npm run dev
