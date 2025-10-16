@@ -45,7 +45,8 @@ In the parent folder, we have files connecting main functionality to a main webp
 The user stories we want to focus on for further releases:
 
 - As a user I want to see some listening statistics, so I can get an overview of my listening
-- As a user I want to be able to add my own images as playlist covers
+- As a user I want to be able to add my own images as playlist covers, so I can customize them the way I want to
+- As a user I want the app to adjust to the size of my screen, so I can get a nice user interface whether I use the app on my laptop or my phone
 
 ## Development process
 
