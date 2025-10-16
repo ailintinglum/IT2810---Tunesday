@@ -47,6 +47,8 @@ The user stories we want to focus on for further releases:
 - As a user I want to see some listening statistics, so I can get an overview of my listening
 - As a user I want to be able to add my own images as playlist covers, so I can customize them the way I want to
 - As a user I want the app to adjust to the size of my screen, so I can get a nice user interface whether I use the app on my laptop or my phone
+- As a user I want to press the play button so the songs start playing, so I can listen to any song in the app
+- As a user I want to press the shuffle button, so I can change the order of the songs in my playlists to random
 
 ## Development process
 
