@@ -1,8 +1,4 @@
-import { gql } from "apollo-server";
-
-export const typeDefs = gql`
-  scalar DateTime
-
+export const typeDefs = /* GraphQL */ `
   type Song {
     id: ID!
     title: String!
@@ -12,8 +8,6 @@ export const typeDefs = gql`
     genre: String!
     cover: String!
     year: Int
-    plays: Int
-    liked: Boolean
   }
 
   type Playlist {
@@ -27,8 +21,6 @@ export const typeDefs = gql`
   type SongsConnection {
     songs: [Song!]!
     totalCount: Int!
-    hasNextPage: Boolean!
-    hasPreviousPage: Boolean!
   }
 
   input FilterInput {
@@ -36,7 +28,6 @@ export const typeDefs = gql`
     genre: String
     artist: String
     year: Int
-    liked: Boolean
   }
 
   enum SortField {
@@ -45,7 +36,6 @@ export const typeDefs = gql`
     ALBUM
     GENRE
     YEAR
-    PLAYS
   }
 
   enum SortOrder {
@@ -58,68 +48,21 @@ export const typeDefs = gql`
     order: SortOrder
   }
 
-  # === New/explicit partial update input ===
-  input SongUpdateInput {
-    title: String
-    artist: String
-    album: String
-    duration: String
-    genre: String
-    cover: String
-    year: Int
-    plays: Int
-    liked: Boolean
-  }
-
-  type Query {
-    songs(
-      first: Int = 20
-      offset: Int = 0
-      filter: FilterInput
-      sort: SortInput
-    ): SongsConnection!
-
-    song(id: ID!): Song
-
-    playlists: [Playlist!]!
-    playlist(id: ID!): Playlist
-    playlistByName(name: String!): Playlist
-
-    songsByGenre(genre: String!): [Song!]!
-    songsByArtist(artist: String!): [Song!]!
-    genres: [String!]!
-    artists: [String!]!
-    songsCount: Int!
-    searchSongs(query: String!, limit: Int = 10): [Song!]!
-  }
-
-  input AddSongInput {
-    title: String!
-    artist: String!
-    album: String!
-    duration: String
-    genre: String!
-    cover: String!
-    year: Int
-    plays: Int
-    liked: Boolean
-  }
-
   input CreatePlaylistInput {
     name: String!
     songIds: [ID!]
   }
 
+  type Query {
+    songs(first: Int, offset: Int = 0, filter: FilterInput, sort: SortInput): SongsConnection!
+
+    playlists: [Playlist!]!
+    playlistByName(name: String!): Playlist
+    searchSongs(query: String!, limit: Int = 50): [Song!]!
+  }
+
   type Mutation {
-    addSong(input: AddSongInput!): Song!
     createPlaylist(input: CreatePlaylistInput!): Playlist!
-
-    # was: updateSong(id: ID!, input: AddSongInput!)
-    updateSong(id: ID!, input: SongUpdateInput!): Song
-
-    deleteSong(id: ID!): Boolean!
-    toggleLike(id: ID!): Song
-    incrementPlays(id: ID!): Song
     addSongToPlaylist(playlistId: ID!, songId: ID!): Playlist!
   }
 `;
