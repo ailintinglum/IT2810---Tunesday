@@ -31,15 +31,16 @@ export const SONG_FRAGMENT = gql`
 export const GET_SONGS = gql`
   ${SONG_FRAGMENT}
   query GetSongs(
+    $first: Int
+    $offset: Int = 0
     $filter: FilterInput
     $sort: SortInput
   ) {
-    songs(filter: $filter, sort: $sort) {
+    songs(first: $first, offset: $offset, filter: $filter, sort: $sort) {
       songs {
         ...SongFields
       }
       totalCount
-     
     }
   }
 `;

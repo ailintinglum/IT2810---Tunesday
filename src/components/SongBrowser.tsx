@@ -51,8 +51,6 @@ export default function SongBrowser({ onSelect, className = "" }: SongBrowserPro
                     genre
                     cover
                     year
-                    plays
-                    liked
                   }
                   totalCount
                 }
