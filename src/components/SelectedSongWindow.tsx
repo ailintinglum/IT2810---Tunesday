@@ -1,17 +1,11 @@
 import { useState, type ReactNode } from "react";
 import SongCard from "./SongCard";
 import CreateButton from "./CreateButton";
-import { gql, useMutation, useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import type { Reference } from "@apollo/client";
+import { GET_PLAYLISTS, ADD_SONG_TO_PLAYLIST } from "../apollo/queries";
+import type { Song } from "../types/Song";
 
-type Song = {
-  id?: string;
-  title: string;
-  artist: string;
-  album: string;
-  duration?: string;
-  cover: string;
-};
 
 type ManagerProps = {
   children: (onSelect: (song: Song) => void) => ReactNode;
@@ -26,26 +20,6 @@ function durationToSeconds(d?: string) {
   return undefined;
 }
 
-// GraphQL documents local to this component
-const GET_PLAYLISTS = gql`
-  query GetPlaylistsForAdd {
-    playlists {
-      id
-      name
-    }
-  }
-`;
-
-const ADD_SONG_TO_PLAYLIST = gql`
-  mutation AddSongToPlaylist($playlistId: ID!, $songId: ID!) {
-    addSongToPlaylist(playlistId: $playlistId, songId: $songId) {
-      id
-      name
-      songIds
-      createdAt
-    }
-  }
-`;
 
 export default function SelectedSongWindow({ children }: ManagerProps) {
   const [selected, setSelected] = useState<Song | null>(null);

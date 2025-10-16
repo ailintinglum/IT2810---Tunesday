@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useSearch } from "@/hooks/useSearch";
-import type { Song } from "@/hooks/useSongs";
+import type { Song } from "@/types/Song";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
 import SelectedSongWindow from "@/components/SelectedSongWindow";
 import { HomeButton } from "@/components/HomeButton";
@@ -10,7 +10,7 @@ export default function SearchResultsPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const query = searchParams.get("q") || "";
-  
+
   const { songs, loading, error } = useSearch(query);
 
   useEffect(() => {
@@ -76,13 +76,7 @@ export default function SearchResultsPage() {
                         <button
                           type="button"
                           onClick={() =>
-                            onSelect({
-                              title: song.title,
-                              artist: song.artist,
-                              album: song.album,
-                              duration: song.duration || "0:00",
-                              cover: song.cover,
-                            })
+                            onSelect(song)
                           }
                           className="grid w-full grid-cols-[minmax(12rem,1fr)_minmax(8rem,1fr)_minmax(10rem,1fr)_minmax(8rem,1fr)_6rem] items-center gap-4 py-3 text-left hover:bg-white/5 rounded-md transition"
                         >
