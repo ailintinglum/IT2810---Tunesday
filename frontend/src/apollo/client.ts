@@ -5,7 +5,6 @@ import {
   from
 } from '@apollo/client';
 import { onError } from '@apollo/client/link/error';
-import { setContext } from '@apollo/client/link/context';
 
 // Environment-based configuration
 const getGraphQLUri = () => {
@@ -46,18 +45,6 @@ const cache = new InMemoryCache({
               songs: [...(existing.songs || []), ...incoming.songs],
             };
           },
-        },
-      },
-    },
-    Song: {
-      fields: {
-        liked: {
-          // Make liked field reactive for optimistic updates
-          merge: (_, incoming) => incoming,
-        },
-        plays: {
-          // Handle play count updates
-          merge: (_, incoming) => incoming,
         },
       },
     },

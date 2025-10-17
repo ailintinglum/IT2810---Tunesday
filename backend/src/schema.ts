@@ -1,4 +1,4 @@
-export const typeDefs = `#graphql
+export const typeDefs = /* GraphQL */ `
   type Song {
     id: ID!
     title: String!
@@ -8,15 +8,26 @@ export const typeDefs = `#graphql
     genre: String!
     cover: String!
     year: Int
-    plays: Int
-    liked: Boolean
+  }
+
+  type Playlist {
+    id: ID!
+    name: String!
+    songIds: [ID!]!
+    createdAt: String!
+    songs: [Song!]!
   }
 
   type SongsConnection {
     songs: [Song!]!
     totalCount: Int!
-    hasNextPage: Boolean!
-    hasPreviousPage: Boolean!
+  }
+
+  input FilterInput {
+    search: String
+    genre: String
+    artist: String
+    year: Int
   }
 
   enum SortField {
@@ -25,7 +36,6 @@ export const typeDefs = `#graphql
     ALBUM
     GENRE
     YEAR
-    PLAYS
   }
 
   enum SortOrder {
@@ -34,72 +44,25 @@ export const typeDefs = `#graphql
   }
 
   input SortInput {
-    field: SortField!
-    order: SortOrder!
+    field: SortField
+    order: SortOrder
   }
 
-  input FilterInput {
-    search: String
-    genre: String
-    artist: String
-    year: Int
-    liked: Boolean
+  input CreatePlaylistInput {
+    name: String!
+    songIds: [ID!]
   }
 
   type Query {
-    # Paginated songs with filtering and sorting
-    songs(
-      first: Int = 20
-      offset: Int = 0
-      filter: FilterInput
-      sort: SortInput
-    ): SongsConnection!
-    
-    # Single song by ID
-    song(id: ID!): Song
-    
-    # Legacy queries for backward compatibility
-    songsByGenre(genre: String!): [Song!]!
-    songsByArtist(artist: String!): [Song!]!
-    
-    # Analytics queries
-    genres: [String!]!
-    artists: [String!]!
-    songsCount: Int!
-    
-    # Search functionality
-    searchSongs(query: String!, limit: Int = 10): [Song!]!
+    songs(first: Int, offset: Int = 0, filter: FilterInput, sort: SortInput): SongsConnection!
+
+    playlists: [Playlist!]!
+    playlistByName(name: String!): Playlist
+    searchSongs(query: String!, limit: Int = 50): [Song!]!
   }
 
   type Mutation {
-    addSong(input: SongInput!): Song!
-    updateSong(id: ID!, input: SongUpdateInput!): Song
-    deleteSong(id: ID!): Boolean!
-    toggleLike(id: ID!): Song
-    incrementPlays(id: ID!): Song
-  }
-
-  input SongInput {
-    title: String!
-    artist: String!
-    album: String!
-    duration: String
-    genre: String!
-    cover: String!
-    year: Int
-    plays: Int = 0
-    liked: Boolean = false
-  }
-
-  input SongUpdateInput {
-    title: String
-    artist: String
-    album: String
-    duration: String
-    genre: String
-    cover: String
-    year: Int
-    plays: Int
-    liked: Boolean
+    createPlaylist(input: CreatePlaylistInput!): Playlist!
+    addSongToPlaylist(playlistId: ID!, songId: ID!): Playlist!
   }
 `;

@@ -1,4 +1,5 @@
-import { gql } from '@apollo/client';
+import { gql } from "@apollo/client";
+import type { Song } from "../types/Song";
 
 // Fragment for consistent song fields
 export const SONG_FRAGMENT = gql`
@@ -11,8 +12,6 @@ export const SONG_FRAGMENT = gql`
     genre
     cover
     year
-    plays
-    liked
   }
 `;
 
@@ -20,7 +19,7 @@ export const SONG_FRAGMENT = gql`
 export const GET_SONGS = gql`
   ${SONG_FRAGMENT}
   query GetSongs(
-    $first: Int = 20
+    $first: Int
     $offset: Int = 0
     $filter: FilterInput
     $sort: SortInput
@@ -29,9 +28,6 @@ export const GET_SONGS = gql`
       songs {
         ...SongFields
       }
-      totalCount
-      hasNextPage
-      hasPreviousPage
     }
   }
 `;
@@ -94,10 +90,11 @@ export const GET_SONGS_COUNT = gql`
   }
 `;
 
-// Enhanced mutations
+// === Fixed input type names to match server ===
+
 export const ADD_SONG = gql`
   ${SONG_FRAGMENT}
-  mutation AddSong($input: SongInput!) {
+  mutation AddSong($input: AddSongInput!) {
     addSong(input: $input) {
       ...SongFields
     }
@@ -137,7 +134,79 @@ export const INCREMENT_PLAYS = gql`
   }
 `;
 
-// TypeScript types for query variables
+// Playlists
+export const GET_PLAYLISTS = gql`
+  query GetPlaylists {
+    playlists {
+      id
+      name
+      songIds
+      createdAt
+      songs {
+        id
+        cover
+      }
+    }
+  }
+`;
+
+export const GET_PLAYLIST = gql`
+  query GetPlaylist($id: ID!) {
+    playlist(id: $id) {
+      id
+      name
+      songIds
+      createdAt
+    }
+  }
+`;
+
+
+
+export const CREATE_PLAYLIST = gql`
+  mutation CreatePlaylist($input: CreatePlaylistInput!) {
+    createPlaylist(input: $input) {
+      id
+      name
+      songIds
+      createdAt
+    }
+  }
+`;
+
+export const ADD_SONG_TO_PLAYLIST = gql`
+  mutation AddSongToPlaylist($playlistId: ID!, $songId: ID!) {
+    addSongToPlaylist(playlistId: $playlistId, songId: $songId) {
+      id
+      name
+      songIds
+      createdAt
+    }
+  }
+`;
+
+export const GET_PLAYLIST_BY_NAME = gql`
+  query GetPlaylistByName($name: String!) {
+    playlistByName(name: $name) {
+      id
+      name
+      songIds
+      createdAt
+      songs {
+        id
+        title
+        artist
+        genre
+        album
+        duration
+        cover
+      }
+    }
+  }
+`;
+
+
+// TypeScript helper types (local)
 export interface GetSongsVariables {
   first?: number;
   offset?: number;
@@ -146,34 +215,18 @@ export interface GetSongsVariables {
     genre?: string;
     artist?: string;
     year?: number;
-    liked?: boolean;
   };
   sort?: {
-    field: 'TITLE' | 'ARTIST' | 'ALBUM' | 'GENRE' | 'YEAR' | 'PLAYS';
-    order: 'ASC' | 'DESC';
+    field: "TITLE" | "ARTIST" | "ALBUM" | "GENRE" | "YEAR" | "PLAYS";
+    order: "ASC" | "DESC";
   };
 }
 
-export interface SongInput {
-  title: string;
-  artist: string;
-  album: string;
-  duration?: string;
-  genre: string;
-  cover: string;
-  year?: number;
-  plays?: number;
-  liked?: boolean;
-}
+export type SongInput = Omit<Song, "id">
 
-export interface SongUpdateInput {
-  title?: string;
-  artist?: string;
-  album?: string;
-  duration?: string;
-  genre?: string;
-  cover?: string;
-  year?: number;
-  plays?: number;
-  liked?: boolean;
+export type SongUpdateInput = Partial<SongInput>
+
+export interface PlaylistInput {
+  name: string;
+  songIds?: string[];
 }

@@ -1,13 +1,14 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { ApolloProvider } from '@apollo/client/react';
-import { apolloClient } from './apollo/client';
-import { SidebarProvider } from './contexts/SidebarContext';
+import { ApolloProvider } from "@apollo/client";
 import "./index.css";
 import App from "./App.tsx";
 import PlaylistPage from "./pages/PlaylistPage.tsx";
+import SearchResultsPage from "./pages/SearchResultsPage.tsx";
 import SideBar from "./components/SideBar.tsx";
+import { apolloClient } from "./apollo/client.ts";
+import { SidebarProvider } from "./contexts/SidebarContext.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -19,9 +20,10 @@ createRoot(document.getElementById("root")!).render(
             <Route path="/" element={<App />} />
             <Route path="/playlist" element={<PlaylistPage />} />
             <Route path="/playlist/custom/:name" element={<PlaylistPage />} />
+            <Route path="/search" element={<SearchResultsPage />} />
           </Routes>
         </BrowserRouter>
       </SidebarProvider>
     </ApolloProvider>
-  </StrictMode>
+  </StrictMode>,
 );
