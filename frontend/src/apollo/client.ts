@@ -1,49 +1,39 @@
 import {
-  ApolloClient,
-  InMemoryCache,
-  createHttpLink,
-  from
+  ApolloClient, InMemoryCache, createHttpLink, from
 } from '@apollo/client';
 import { onError } from '@apollo/client/link/error';
 
-// Environment-based configuration
 const getGraphQLUri = () => {
   if (import.meta.env.PROD) {
-    // Production: Use school server
-    return 'http://it2810-08.idi.ntnu.no:4000/graphql';
+    // Served at http://it2810-08.idi.ntnu.no/project2
+    return './graphql';
+    // (Alternatively: '/project2/graphql')
   } else {
-    // Development: Try localhost first, fallback to school server
+    // Dev in Vite on your laptop
+    // If your dev server proxies /graphql -> VM:4000, you can use '/graphql'
+    // Otherwise, talk to your local backend:
     return 'http://localhost:4000/graphql';
   }
 };
 
-// HTTP Link configuration
 const httpLink = createHttpLink({
   uri: getGraphQLUri(),
   credentials: 'same-origin',
 });
 
-// Error handling link
-const errorLink = onError(() => {
-  // Simple error logging for now
-  console.error('GraphQL error occurred');
+const errorLink = onError(({ graphQLErrors, networkError }) => {
+  if (graphQLErrors) console.error('[GraphQL]', graphQLErrors);
+  if (networkError)   console.error('[Network]', networkError);
 });
 
-
-
-// Enhanced cache configuration
 const cache = new InMemoryCache({
   typePolicies: {
     Query: {
       fields: {
         songs: {
-          // Handle pagination with cursor-based or offset-based pagination
-          keyArgs: ['filter', 'sort'], // Cache separately based on filter/sort
+          keyArgs: ['filter', 'sort'],
           merge(existing = { songs: [], totalCount: 0, hasNextPage: false }, incoming) {
-            return {
-              ...incoming,
-              songs: [...(existing.songs || []), ...incoming.songs],
-            };
+            return { ...incoming, songs: [...(existing.songs || []), ...incoming.songs] };
           },
         },
       },
@@ -51,27 +41,13 @@ const cache = new InMemoryCache({
   },
 });
 
-// Create Apollo Client with enhanced configuration
 export const apolloClient = new ApolloClient({
-  link: from([
-    errorLink,
-    httpLink,
-  ]),
+  link: from([errorLink, httpLink]),
   cache,
   defaultOptions: {
-    watchQuery: {
-      errorPolicy: 'all',
-      notifyOnNetworkStatusChange: true,
-    },
-    query: {
-      errorPolicy: 'all',
-      fetchPolicy: 'cache-first',
-    },
-    mutate: {
-      errorPolicy: 'all',
-    },
+    watchQuery: { errorPolicy: 'all', notifyOnNetworkStatusChange: true },
+    query:      { errorPolicy: 'all', fetchPolicy: 'cache-first' },
+    mutate:     { errorPolicy: 'all' },
   },
-  // Enable developer tools in development
   ...(import.meta.env.DEV ? { connectToDevTools: true } : {}),
 });
-
