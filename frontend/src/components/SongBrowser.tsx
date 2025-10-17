@@ -2,19 +2,7 @@ import { useState, useEffect } from "react";
 import { useSongGrouping, type FilterType } from "@/hooks/useSongGrouping";
 import SongList from "@/components/SongList";
 import FilterButton from "@/components/FilterButton";
-
-type Song = {
-  id: string;
-  title: string;
-  artist: string;
-  album: string;
-  duration: string;
-  genre: string;
-  cover: string;
-  year?: number;
-  plays?: number;
-  liked?: boolean;
-};
+import type { Song } from "../types/Song";
 
 interface SongBrowserProps {
   onSelect?: (song: Song) => void;
@@ -27,7 +15,7 @@ export default function SongBrowser({ onSelect, className = "" }: SongBrowserPro
   const [songs, setSongs] = useState<Song[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+
   // Fetch songs from GraphQL API using simple fetch
   useEffect(() => {
     const fetchSongs = async () => {
@@ -41,7 +29,7 @@ export default function SongBrowser({ onSelect, className = "" }: SongBrowserPro
           body: JSON.stringify({
             query: `
               query GetSongs {
-                songs(first: 50, sort: { field: TITLE, order: ASC }) {
+                songs(sort: { field: TITLE, order: ASC }) {
                   songs {
                     id
                     title
@@ -51,10 +39,7 @@ export default function SongBrowser({ onSelect, className = "" }: SongBrowserPro
                     genre
                     cover
                     year
-                    plays
-                    liked
                   }
-                  totalCount
                 }
               }
             `
@@ -62,11 +47,11 @@ export default function SongBrowser({ onSelect, className = "" }: SongBrowserPro
         });
 
         const result = await response.json();
-        
+
         if (result.errors) {
           throw new Error(result.errors[0].message);
         }
-        
+
         setSongs(result.data?.songs?.songs || []);
         setError(null);
       } catch (err) {

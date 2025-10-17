@@ -25,5 +25,5 @@ createRoot(document.getElementById("root")!).render(
         </BrowserRouter>
       </SidebarProvider>
     </ApolloProvider>
-  </StrictMode>
+  </StrictMode>,
 );
