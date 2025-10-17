@@ -25,7 +25,7 @@ For release 2, we have continued implementing the user stories from release 1 in
 
 The backend functionality is implemented in the `backend` folder, which contains the files necessary for running the database and connecting it to the app.
 
-The core functionlity is implemented in the `src` folder, which contains the following structure:
+The core functionlity is implemented in the `src` folder which can be found in the `frontend` folder, which contains the following structure:
 
 - **apollo:** The client and queries for connecting the database to the app and fetching/adding data.
 - **components:** Core logic and styling for the different components displayed on the homepage.  
@@ -45,7 +45,6 @@ In the parent folder, we have files connecting main functionality to a main webp
 The user stories we want to focus on for further releases:
 
 - As a user I want to see some listening statistics, so I can get an overview of my listening
-- As a user I want to be able to add my own images as playlist covers, so I can customize them the way I want to
 - As a user I want the app to adjust to the size of my screen, so I can get a nice user interface whether I use the app on my laptop or my phone
 - As a user I want to press the play button so the songs start playing, so I can listen to any song in the app
 - As a user I want to press the shuffle button, so I can change the order of the songs in my playlists to random
