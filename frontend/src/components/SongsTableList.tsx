@@ -1,4 +1,4 @@
-import type { Song } from "@/apollo/queries";
+import type { Song } from "../types/Song";
 
 type Props = {
   songs?: Song[];

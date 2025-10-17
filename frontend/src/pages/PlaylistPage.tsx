@@ -7,7 +7,8 @@ import SelectedSongWindow from "@/components/SelectedSongWindow";
 import { HomeButton } from "@/components/HomeButton";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@apollo/client";
-import { GET_PLAYLIST_BY_NAME, type Song } from "@/apollo/queries";
+import { GET_PLAYLIST_BY_NAME} from "@/apollo/queries";
+import type { Song } from "@/types/Song";
 import SongsTableList from "@/components/SongsTableList";
 
 export default function PlaylistPage() {

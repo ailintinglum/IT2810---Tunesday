@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@apollo/client";
-import { SEARCH_SONGS, type Song } from "../apollo/queries";
+import { SEARCH_SONGS } from "../apollo/queries";
+import type { Song } from "../types/Song";
 
 export const useSearch = (searchQuery: string) => {
   const [debouncedQuery, setDebouncedQuery] = useState("");

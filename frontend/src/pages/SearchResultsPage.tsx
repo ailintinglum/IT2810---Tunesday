@@ -5,7 +5,7 @@ import SelectedSongWindow from "@/components/SelectedSongWindow";
 import { HomeButton } from "@/components/HomeButton";
 import { useSongs } from "@/hooks/useSongs";
 import SongsTableList from "@/components/SongsTableList";
-import type { Song } from "@/apollo/queries";
+import type { Song } from "../types/Song";
 
 type SearchableSong = Song & {
   artist?: string;
