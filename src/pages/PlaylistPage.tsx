@@ -30,9 +30,16 @@ export default function PlaylistPage() {
     fetchPolicy: "cache-and-network",
   });
 
-  const listSongs = (isCustom ? (playlistData?.playlistByName?.songs ?? []) : randomSongs) as Song[];
+  const listSongs = (
+    isCustom ? (playlistData?.playlistByName?.songs ?? []) : randomSongs
+  ) as Song[];
   const loading = isCustom ? loadingPl : loadingAll;
   const error = isCustom ? errorPl : errorAll;
+
+  // Use the first song's cover as the playlist cover (when available)
+  const coverSrc = isCustom
+    ? (playlistData?.playlistByName?.songs?.find((s: Song) => !!s.cover)?.cover ?? null)
+    : null;
 
   return (
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF]">
@@ -43,13 +50,16 @@ export default function PlaylistPage() {
       <div className="mx-auto w-full max-w-7xl px-12 py-8">
         <div className="flex items-end gap-6">
           {isCustom ? (
-            <div
-              aria-hidden="true"
-              className="h-50 w-50 rounded-lg bg-[#242424]/30 border border-[#242424]/60"
-            />
-          ) : (
-            <img alt="" className="h-50 w-50 rounded-lg object-cover bg-[#242424]" />
-          )}
+            coverSrc ? (
+              <img
+                src={coverSrc}
+                alt={`${playlistName} cover`}
+                className="h-50 w-50 rounded-lg object-cover bg-[#242424]"
+              />
+            ) : (
+              <img alt="" className="h-50 w-50 rounded-lg object-cover bg-[#242424]" />
+            )
+          ) : null}
           <h1 className="leading-none font-extrabold tracking-wide text-[150px]">{playlistName}</h1>
         </div>
 

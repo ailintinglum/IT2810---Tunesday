@@ -12,6 +12,7 @@ type Playlist = {
   name: string;
   songIds: string[];
   createdAt: string;
+  songs?: { id: string; cover: string }[]; //uses first songs cover as thumbnail
 };
 
 // Sidebar visible on all pages
@@ -75,7 +76,15 @@ export default function SideBar() {
                       className="group flex items-center gap-2 text-left"
                       onClick={() => navigate(`/playlist/custom/${encodeURIComponent(pl.name)}`)}
                     >
-                      <div className="h-8 w-8 rounded-md bg-[#2E3335] group-hover:opacity-90 transition" />
+                      {pl.songs?.[0]?.cover ? (
+                        <img
+                          src={pl.songs[0].cover}
+                          alt={`${pl.name} cover`}
+                          className="h-8 w-8 rounded-md object-cover bg-[#2E3335] group-hover:opacity-90 transition"
+                        />
+                      ) : (
+                        <div className="h-8 w-8 rounded-md bg-[#2E3335] group-hover:opacity-90 transition" />
+                      )}
                       <span className="text-[#FFF6DF] text-xl transition-colors truncate group-hover:text-[#FF7C2B]">
                         {pl.name}
                       </span>

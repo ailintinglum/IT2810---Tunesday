@@ -142,6 +142,10 @@ export const GET_PLAYLISTS = gql`
       name
       songIds
       createdAt
+      songs {
+        id
+        cover
+      }
     }
   }
 `;
