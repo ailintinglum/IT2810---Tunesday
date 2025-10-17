@@ -39,6 +39,9 @@ In the parent folder, we have files connecting main functionality to a main webp
 - [main.tsx](src/main.tsx) runs the app
 - [index.css](src/index.css) styling for `main.tsx`
 
+## Sustainability
+In Release 2, we focused on sustainable development to make the app efficient and maintainable. We have used an architecture based on reusable components that we use through the entire project. `SongCard.tsx`and `ResponsiveLayout.tsx` are examples of these reusable components. We also developed our own types such as `Song.tsx`so we don't have to create a new type for each file. Our network and database usage is reduced by using pagination and server-side limits as you can see in the GraphQL queries. We also use caching with Apollo Client to avoid redundant requests. 
+
 ## Use of AI
 
 We utilized AI-based tools, including Claude Sonnet 4 and ChatGPT, to enhance our efficiency and accuracy while implementing complex features. AI assistance was particularly beneficial during the initial stages of the project for exploring recommended approaches.
@@ -75,7 +78,13 @@ To run the project locally, follow these steps:
 
 5. Start a new terminal for the development server:
 
-6. Start the development server:
+6. Navigate to the `frontend`folder:
+
+   ```bash
+   cd frontend
+   ````
+
+7. Start the development server:
 
    ```bash
    npm run dev
