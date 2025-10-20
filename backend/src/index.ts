@@ -10,7 +10,7 @@ dotenv.config();
 async function start() {
   const uri = process.env.MONGODB_URI!;
   const dbName = process.env.DB_NAME || "project2";
-  const port = Number(process.env.PORT) || 4000;
+  const port = Number(process.env.PORT) || 3001;
 
   const client = new MongoClient(uri);
   await client.connect();

@@ -3,17 +3,33 @@ import {
 } from '@apollo/client';
 import { onError } from '@apollo/client/link/error';
 
+const DEFAULT_GRAPHQL_PATH = '/graphql';
+const DEFAULT_GRAPHQL_PORT = '3001';
+
+const normalisePath = (path: string | undefined) => {
+  if (!path) return DEFAULT_GRAPHQL_PATH;
+  const trimmed = path.trim();
+  if (!trimmed) return DEFAULT_GRAPHQL_PATH;
+  return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+};
+
 const getGraphQLUri = () => {
+  const explicitUri = import.meta.env.VITE_GRAPHQL_URI?.trim();
+  if (explicitUri) return explicitUri;
+
+  const path = normalisePath(import.meta.env.VITE_GRAPHQL_PATH);
+  const port = (import.meta.env.VITE_GRAPHQL_PORT ?? DEFAULT_GRAPHQL_PORT).trim();
+  const portSuffix = port ? `:${port}` : '';
+
   if (import.meta.env.PROD) {
-    // Served at http://it2810-08.idi.ntnu.no/project2
-    return './graphql';
-    // (Alternatively: '/project2/graphql')
-  } else {
-    // Dev in Vite on your laptop
-    // If your dev server proxies /graphql -> VM:4000, you can use '/graphql'
-    // Otherwise, talk to your local backend:
-    return 'http://localhost:4000/graphql';
+    if (typeof window !== 'undefined') {
+      const { protocol, hostname } = window.location;
+      return `${protocol}//${hostname}${portSuffix}${path}`;
+    }
+    return path;
   }
+
+  return `http://localhost${portSuffix}${path}`;
 };
 
 const httpLink = createHttpLink({
