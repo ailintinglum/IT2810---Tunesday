@@ -1,10 +1,10 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Backend API server for Tunesday",
+  "main": "dist/index.js",
+  "type": "commonjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "ts-node --project tsconfig.json src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
@@ -16,10 +16,10 @@
   "type": "commonjs",
   "dependencies": {
     "@apollo/server": "^5.0.0",
-    "apollo-server": "^3.13.0",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
+    "graphql": "^16.11.0",
     "mongodb": "^6.20.0"
   },
   "devDependencies": {
