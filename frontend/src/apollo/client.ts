@@ -13,12 +13,18 @@ const normalisePath = (path: string | undefined) => {
   return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
 };
 
+const resolvePort = () => {
+  const configured = (import.meta.env.VITE_GRAPHQL_PORT ?? DEFAULT_GRAPHQL_PORT).trim();
+  if (import.meta.env.PROD && configured && configured !== DEFAULT_GRAPHQL_PORT) {
+    return DEFAULT_GRAPHQL_PORT;
+  }
+  return configured || DEFAULT_GRAPHQL_PORT;
+};
+
 const getGraphQLUri = () => {
   const explicitUri = import.meta.env.VITE_GRAPHQL_URI?.trim();
-  if (explicitUri) return explicitUri;
-
   const path = normalisePath(import.meta.env.VITE_GRAPHQL_PATH);
-  const port = (import.meta.env.VITE_GRAPHQL_PORT ?? DEFAULT_GRAPHQL_PORT).trim();
+  const port = resolvePort();
   const portSuffix = port ? `:${port}` : '';
 
   if (import.meta.env.PROD) {
@@ -26,8 +32,10 @@ const getGraphQLUri = () => {
       const { protocol, hostname } = window.location;
       return `${protocol}//${hostname}${portSuffix}${path}`;
     }
-    return path;
+    return `${portSuffix}${path}`;
   }
+
+  if (explicitUri) return explicitUri;
 
   return `http://localhost${portSuffix}${path}`;
 };
