@@ -111,13 +111,13 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
                 setSelected(null);
               }}
             />
-            <div className="relative">
+            <div className="relative flex justify-center -mt-10">
               <CreateButton onClick={() => setMenuOpen((v) => !v)} />
               {menuOpen && (
                 <div
                   role="menu"
                   aria-label="Choose playlist"
-                  className="absolute left-full top-1/2 -translate-y-1/2 ml-3 w-60 rounded-md border border-[#FF7C2B] bg-[#151819] shadow-xl z-10"
+                  className="absolute bottom-full mb-3 w-60 rounded-md border border-[#FF7C2B] bg-[#151819] shadow-xl z-10"
                 >
                   <div className="px-3 py-1 text-m text-[#151819] bg-[#FF7C2B]">
                     {selected.id ? "CHOOSE PLAYLIST" : "Select not linked to a song id"}
