@@ -4,7 +4,7 @@ import type { Song } from "@/types/Song";
 
 export const useSongs = () => {
   const { data, loading, error, refetch } = useQuery(GET_SONGS, {
-    variables: { first: 50 },
+    variables: { first: 100 },
   });
 
   return {

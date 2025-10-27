@@ -36,7 +36,7 @@ export default function SearchField() {
 			{isOpen === false && (
 				<button
 					onClick={() => setIsOpen(true)}
-					className="text-[#FFF6DF] hover:text-[#FF7C2B]"
+					className="mr-1 -mt-13 text-[#FFF6DF] hover:text-[#FF7C2B]"
 				>
 					<Search size={29} />
 				</button>

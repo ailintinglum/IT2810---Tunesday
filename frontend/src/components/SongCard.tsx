@@ -1,3 +1,6 @@
+import { useState } from "react";
+import FavouriteButton from "./FavouriteButton";
+
 type SongCardProps = {
   title: string;
   artist?: string;
@@ -6,7 +9,10 @@ type SongCardProps = {
   coverUrl?: string;
   onClick?: () => void;
   className?: string;
+  isFavorited?: boolean;
+  onFavoriteClick?: () => void;
 };
+
 
 function formatDuration(seconds?: number) {
   if (seconds == null) return "-";
@@ -37,18 +43,32 @@ export default function SongCard({
   onClick,
   className = "",
 }: SongCardProps) {
+
+  const [isFavorited, setIsFavorited] = useState(false);
+
   return (
     <button
       type="button"
       onClick={onClick}
       className={[
-        "relative w-full max-w-sm rounded-3xl bg-[#06181E] text-[#FFF6DF]",
+        "relative w-full max-w-3xl rounded-3xl bg-[#06181E] text-[#FFF6DF]",
         "shadow-xl ring-1 ring-black/10 transition",
-        "p-8 text-left",
+        "p-10 text-left",
         className,
       ].join(" ")}
     >
-      <div className="rounded-xl overflow-hidden bg-neutral-800/70 aspect-square mb-6">
+      {/*Favourite button*/}
+      <div className="absolute top-4 right-4 z-20"
+        onClick={(e) => {
+          e.stopPropagation();
+          setIsFavorited((prev) => !prev);
+        }}
+      >
+        <FavouriteButton isFavorited={isFavorited} />
+      </div>
+
+
+      <div className="relative rounded-xl overflow-hidden bg-neutral-800/70 aspect-square mb-6">
         {coverUrl ? (
           <img
             src={coverUrl}
@@ -60,6 +80,7 @@ export default function SongCard({
           />
         ) : null}
       </div>
+
 
       <div className="text-center">
         <h2 className={`${getTitleFontSize(title)} font-extrabold text-[#FFF6DF] tracking-wide min-h-[3rem] flex items-center justify-center`}>

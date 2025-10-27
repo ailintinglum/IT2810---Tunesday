@@ -20,7 +20,7 @@ export default function FilterButton({
       aria-label={`Switch to ${nextFilter} view (current: ${currentFilter})`}
       className={[
         "flex flex-col items-center group text-[#FFF6DF]",
-        "-mt-7",
+        "-mt-5 -mr-5",
         className,
       ].join(" ")}
     >
