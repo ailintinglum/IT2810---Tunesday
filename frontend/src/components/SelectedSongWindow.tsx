@@ -3,9 +3,8 @@ import SongCard from "./SongCard";
 import CreateButton from "./CreateButton";
 import { useMutation, useQuery } from "@apollo/client";
 import type { Reference } from "@apollo/client";
-import { GET_PLAYLISTS, ADD_SONG_TO_PLAYLIST } from "../apollo/queries";
+import { GET_PLAYLISTS, ADD_SONG_TO_PLAYLIST, TOGGLE_FAVOURITE } from "../apollo/queries";
 import type { Song } from "../types/Song";
-
 
 type ManagerProps = {
   children: (onSelect: (song: Song) => void) => ReactNode;
@@ -19,7 +18,6 @@ function durationToSeconds(d?: string) {
   }
   return undefined;
 }
-
 
 export default function SelectedSongWindow({ children }: ManagerProps) {
   const [selected, setSelected] = useState<Song | null>(null);
@@ -49,6 +47,8 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
       });
     },
   });
+
+  const [toggleFavourite] = useMutation(TOGGLE_FAVOURITE);
 
   async function handleAdd(playlistId: string) {
     if (!selected?.id) {
@@ -88,16 +88,29 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
               album={selected.album}
               durationSec={durationToSeconds(selected.duration)}
               coverUrl={selected.cover}
+              isFavorited={selected.favourite}
+              onFavoriteClick={() => {
+                toggleFavourite({
+                  variables: { id: selected.id },
+                  optimisticResponse: {
+                    toggleFavourite: {
+                      __typename: "Song",
+                      ...selected,
+                      favourite: !selected.favourite,
+                    },
+                  },
+                  onCompleted: (res) => {
+                    if (res?.toggleFavourite) {
+                      setSelected(res.toggleFavourite);
+                    }
+                  },
+                });
+              }}
               onClick={() => {
                 setMenuOpen(false);
                 setSelected(null);
               }}
             />
-          </div>
-          <div
-            className="absolute bottom-20 left-1/2 -translate-x-1/2"
-            onClick={(e) => e.stopPropagation()}
-          >
             <div className="relative">
               <CreateButton onClick={() => setMenuOpen((v) => !v)} />
               {menuOpen && (

@@ -9,6 +9,7 @@ export const typeDefs = /* GraphQL */ `
     cover: String!
     year: Int
     audioUrl: String
+    favourite: Boolean
   }
 
   type Playlist {
@@ -60,10 +61,12 @@ export const typeDefs = /* GraphQL */ `
     playlists: [Playlist!]!
     playlistByName(name: String!): Playlist
     searchSongs(query: String!, limit: Int = 50): [Song!]!
+    favouriteSongs: [Song!]!
   }
 
   type Mutation {
     createPlaylist(input: CreatePlaylistInput!): Playlist!
     addSongToPlaylist(playlistId: ID!, songId: ID!): Playlist!
+    toggleFavourite(id: ID!): Song!
   }
 `;

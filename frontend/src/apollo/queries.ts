@@ -12,6 +12,7 @@ export const SONG_FRAGMENT = gql`
     genre
     cover
     year
+    favourite
   }
 `;
 
@@ -56,6 +57,15 @@ export const GET_SONGS_BY_ARTIST = gql`
   ${SONG_FRAGMENT}
   query GetSongsByArtist($artist: String!) {
     songsByArtist(artist: $artist) {
+      ...SongFields
+    }
+  }
+`;
+
+export const GET_FAVOURITES = gql`
+  ${SONG_FRAGMENT}
+  query GetFavourites {
+    favouriteSongs {
       ...SongFields
     }
   }
@@ -116,14 +126,15 @@ export const DELETE_SONG = gql`
   }
 `;
 
-export const TOGGLE_LIKE = gql`
+export const TOGGLE_FAVOURITE = gql`
   ${SONG_FRAGMENT}
-  mutation ToggleLike($id: ID!) {
-    toggleLike(id: $id) {
+  mutation ToggleFavourite($id: ID!) {
+    toggleFavourite(id: $id) {
       ...SongFields
     }
   }
 `;
+
 
 export const INCREMENT_PLAYS = gql`
   ${SONG_FRAGMENT}

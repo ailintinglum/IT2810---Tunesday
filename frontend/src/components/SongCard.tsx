@@ -1,5 +1,5 @@
-import { useState } from "react";
 import FavouriteButton from "./FavouriteButton";
+
 
 type SongCardProps = {
   title: string;
@@ -12,7 +12,6 @@ type SongCardProps = {
   isFavorited?: boolean;
   onFavoriteClick?: () => void;
 };
-
 
 function formatDuration(seconds?: number) {
   if (seconds == null) return "-";
@@ -42,13 +41,12 @@ export default function SongCard({
   coverUrl,
   onClick,
   className = "",
+  isFavorited = false,
+  onFavoriteClick,
 }: SongCardProps) {
-
-  const [isFavorited, setIsFavorited] = useState(false);
-
   return (
-    <button
-      type="button"
+    <div
+      role="button"
       onClick={onClick}
       className={[
         "relative w-full max-w-3xl rounded-3xl bg-[#06181E] text-[#FFF6DF]",
@@ -57,16 +55,16 @@ export default function SongCard({
         className,
       ].join(" ")}
     >
-      {/*Favourite button*/}
-      <div className="absolute top-4 right-4 z-20"
+      {/* Favourite button */}
+      <div
+        className="absolute top-4 right-4 z-20"
         onClick={(e) => {
           e.stopPropagation();
-          setIsFavorited((prev) => !prev);
+          onFavoriteClick?.();
         }}
       >
         <FavouriteButton isFavorited={isFavorited} />
       </div>
-
 
       <div className="relative rounded-xl overflow-hidden bg-neutral-800/70 aspect-square mb-6">
         {coverUrl ? (
@@ -81,14 +79,13 @@ export default function SongCard({
         ) : null}
       </div>
 
-
       <div className="text-center">
-        <h2 className={`${getTitleFontSize(title)} font-extrabold text-[#FFF6DF] tracking-wide min-h-[3rem] flex items-center justify-center`}>
+        <h2
+          className={`${getTitleFontSize(title)} font-extrabold text-[#FFF6DF] tracking-wide min-h-[3rem] flex items-center justify-center`}
+        >
           {title}
         </h2>
-        {artist ? (
-          <p className="text-lg text-[#FFF6DF]/80 mt-1">{artist}</p>
-        ) : null}
+        {artist ? <p className="text-lg text-[#FFF6DF]/80 mt-1">{artist}</p> : null}
       </div>
 
       <div className="h-0.5 my-4 bg-[#FC517C] rounded-full" />
@@ -103,6 +100,6 @@ export default function SongCard({
           <div className="text-[#FFF6DF]">{formatDuration(durationSec)}</div>
         </div>
       </div>
-    </button>
+    </div>
   );
 }

@@ -8,4 +8,5 @@ export type Song = {
   cover: string;
   year: number;
   audioUrl: string;
+  favourite: boolean;
 };
