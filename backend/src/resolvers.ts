@@ -10,6 +10,7 @@ export interface DbSong {
   cover: string;
   year?: number;
   audioUrl?: string;
+  favourite?: boolean;
 }
 
 // API model for songs (what GraphQL returns)
@@ -23,6 +24,7 @@ export interface ApiSong {
   cover: string;
   year?: number;
   audioUrl?: string;
+  favourite?: boolean;
 }
 
 export interface DbPlaylist {
@@ -59,6 +61,8 @@ function toSong(doc: DbSong): ApiSong {
   if (doc.duration !== undefined) res.duration = doc.duration;
   if (doc.year !== undefined) res.year = doc.year;
   if (doc.audioUrl !== undefined) res.audioUrl = doc.audioUrl;
+  if (doc.favourite !== undefined) res.favourite = doc.favourite; // <-- NYTT
+
   return res;
 }
 
@@ -169,6 +173,15 @@ export const resolvers = {
       const docs = await cursor.toArray();
       return docs.map(toSong);
     },
+
+    favouriteSongs: async (
+      _parent: unknown,
+      _args: unknown,
+      { songsCollection }: Context,
+    ): Promise<ApiSong[]> => {
+      const docs = await songsCollection.find({ favourite: true }).toArray();
+      return docs.map(toSong);
+    },
   },
 
   // Field resolvers for Playlist
@@ -203,6 +216,33 @@ export const resolvers = {
   },
 
   Mutation: {
+    toggleFavourite: async (
+      _parent: unknown,
+      { id }: { id: string },
+      { songsCollection }: Context,
+    ): Promise<ApiSong> => {
+      const _id = new ObjectId(id);
+
+      const existing = await songsCollection.findOne({ _id });
+      if (!existing) {
+        throw new Error("Song not found");
+      }
+
+      const newValue = !existing.favourite;
+
+      await songsCollection.updateOne(
+        { _id },
+        { $set: { favourite: newValue } }
+      );
+
+      const updated = await songsCollection.findOne({ _id });
+      if (!updated) {
+        throw new Error("Song not found after update");
+      }
+
+      return toSong(updated);
+    },
+
     createPlaylist: async (
       _parent: unknown,
       { input }: { input: { name: string; songIds?: string[] } },

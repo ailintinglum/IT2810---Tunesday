@@ -3,26 +3,46 @@ import SelectedSongWindow from "@/components/SelectedSongWindow";
 import SearchField from "@/components/SearchField";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
 import "./App.css";
+import FavouritesPageButton from "./components/FavouritesPageButton";
+import FilterButton from "./components/FilterButton";
+import { useState } from "react";
+import type { FilterType } from "./hooks/useSongGrouping";
+
+
 
 function App() {
+  //For filterbutton
+  const [filterType, setFilterType] = useState<FilterType>("genre");
+  function toggleFilter() {
+    setFilterType((prev) => (prev === "genre" ? "artist" : "genre"));
+  }
+
   return (
-    <div className="bg-[#121415]">
-      <div className="absolute top-6 left-0 w-full text-2xl z-10">
+    <div className="bg-[#121415] min-h-screen relative">
+      <div className="absolute top-6 left-0 w-full text-3xl z-10">
         <h1 className="pt-3 text-[#FFF6DF] text-center font-bold leading-none">
           TUNESDAY
         </h1>
-        <div className="absolute top-6 right-13">
+        <div className="absolute top-16 right-6 flex flex-col items-end gap-4 z-50">
           <SearchField />
+          <FilterButton
+            currentFilter={filterType}
+            nextFilter={filterType === "genre" ? "Artist" : "Genre"}
+            onToggle={toggleFilter}
+          />
+          <FavouritesPageButton />
         </div>
       </div>
 
-      <ResponsiveLayout className="flex flex-col bg-[#121415] pt-16">
+      <ResponsiveLayout className="flex flex-col bg-[#121415] pt-50">
         <main className="w-full flex justify-start">
           <SelectedSongWindow>
-            {(onSelect) => <SongBrowser onSelect={onSelect}/>}
+            {(onSelect) => <SongBrowser onSelect={onSelect} filterType={filterType} />}
           </SelectedSongWindow>
+
         </main>
       </ResponsiveLayout>
+
     </div>
   );
 }

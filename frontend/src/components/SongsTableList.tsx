@@ -20,7 +20,7 @@ export default function SongsTableList({
   return (
     <div className={className}>
       {/* header */}
-      <div className="mt-8 grid grid-cols-[minmax(12rem,1fr)_minmax(8rem,1fr)_minmax(10rem,1fr)_minmax(8rem,1fr)_6rem] items-end text-xl font-extrabold text-[#FF7C2B] tracking-wide border-b border-[#FC517C] pb-1">
+      <div className="mt-8 grid grid-cols-[minmax(12rem,1fr)_minmax(8rem,1fr)_minmax(10rem,1fr)_minmax(8rem,1fr)_6rem] items-end text-xl font-bold text-[#FF7C2B] tracking-wide border-b border-[#FC517C] pb-1">
         <span className="text-left">Title</span>
         <span className="-ml-0.5">Artist</span>
         <span className="-ml-0.5">Album</span>
@@ -52,7 +52,7 @@ export default function SongsTableList({
                     alt=""
                     className="h-10 w-10 rounded-md object-cover bg-[#242424]"
                   />
-                  <span className="font-semibold text-[#FFF6DF]">{song.title}</span>
+                  <span className=" text-[#FFF6DF]">{song.title}</span>
                 </div>
                 <div className="text-[#FFF6DF]">{song.artist ?? "—"}</div>
                 <div className="text-[#FFF6DF]">{song.album ?? "—"}</div>

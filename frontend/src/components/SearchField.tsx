@@ -36,7 +36,7 @@ export default function SearchField() {
 			{isOpen === false && (
 				<button
 					onClick={() => setIsOpen(true)}
-					className="text-[#FFF6DF] hover:text-[#FF7C2B]"
+					className="mr-1 -mt-13 text-[#FFF6DF] hover:text-[#FF7C2B]"
 				>
 					<Search size={29} />
 				</button>
@@ -52,13 +52,13 @@ export default function SearchField() {
 						onChange={(e) => setSearchQuery(e.target.value)}
 						onKeyDown={handleKeyDown}
 						autoFocus
-						className="w-80 bg-[#FFF6DF] text-black px-3 py-2 rounded-full text-sm"
+						className="w-80 bg-[#FFF6DF] text-black px-3 py-2 rounded-full text-sm -mt-10"
 					/>
 					<button
 						type="button"
 						onClick={handleSearch}
 						disabled={!searchQuery.trim()}
-						className="ml-2 text-[#FFF6DF] hover:text-[#FF7C2B] disabled:text-gray-500 disabled:cursor-not-allowed"
+						className="ml-2 text-[#FFF6DF] hover:text-[#FF7C2B] disabled:text-gray-500 disabled:cursor-not-allowed -mt-20"
 						title="Search"
 					>
 						<Search size={20} />
@@ -66,7 +66,7 @@ export default function SearchField() {
 					<button
 						type="button"
 						onClick={handleClose}
-						className="ml-2 text-[#FFF6DF] hover:text-[#FF7C2B]"
+						className="ml-2 text-[#FFF6DF] hover:text-[#FF7C2B] -mt-20 mr-0"
 						title="Close"
 					>
 						<X size={24} />

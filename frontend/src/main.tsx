@@ -9,6 +9,7 @@ import SearchResultsPage from "./pages/SearchResultsPage.tsx";
 import SideBar from "./components/SideBar.tsx";
 import { apolloClient } from "./apollo/client.ts";
 import { SidebarProvider } from "./contexts/SidebarContext.tsx";
+import FavouritesPage from "./pages/FavouritesPage.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -21,6 +22,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="/playlist" element={<PlaylistPage />} />
             <Route path="/playlist/custom/:name" element={<PlaylistPage />} />
             <Route path="/search" element={<SearchResultsPage />} />
+            <Route path="/favourites" element={<FavouritesPage />} />
           </Routes>
         </BrowserRouter>
       </SidebarProvider>
