@@ -200,6 +200,7 @@ export const GET_PLAYLIST_BY_NAME = gql`
         album
         duration
         cover
+        audioUrl
       }
     }
   }

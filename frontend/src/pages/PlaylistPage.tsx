@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { useSongs } from "@/hooks/useSongs";
+import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
 import PlayButton from "@/components/PlayButton";
 import ShuffleButton from "@/components/ShuffleButton";
+import PreviousButton from "@/components/PreviousButton";
+import NextButton from "@/components/NextButton";
 import SelectedSongWindow from "@/components/SelectedSongWindow";
 import { HomeButton } from "@/components/HomeButton";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@apollo/client";
-import { GET_PLAYLIST_BY_NAME} from "@/apollo/queries";
+import { GET_PLAYLIST_BY_NAME } from "@/apollo/queries";
 import type { Song } from "@/types/Song";
 import SongsTableList from "@/components/SongsTableList";
 
@@ -42,6 +45,11 @@ export default function PlaylistPage() {
     ? (playlistData?.playlistByName?.songs?.find((s: Song) => !!s.cover)?.cover ?? null)
     : null;
 
+  const { playing, togglePlayPause, next, previous, hasSongs } = useAudioPlayer(
+    listSongs,
+    shuffleOn
+  );
+
   return (
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF]">
       <div className="fixed top-4 right-4 z-50">
@@ -65,12 +73,10 @@ export default function PlaylistPage() {
         </div>
 
         <div className="mt-6 flex items-end gap-5">
-          <PlayButton ariaLabel="Play playlist" />
-          <ShuffleButton
-            active={shuffleOn}
-            onClick={() => setShuffleOn((v) => !v)}
-            ariaLabel="Shuffle"
-          />
+          <PreviousButton onClick={previous} disabled={!hasSongs} />
+          <PlayButton playing={playing} onClick={togglePlayPause} />
+          <NextButton onClick={next} disabled={!hasSongs} />
+          <ShuffleButton active={shuffleOn} onClick={() => setShuffleOn((v) => !v)} />
         </div>
 
         <SelectedSongWindow>

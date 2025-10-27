@@ -8,6 +8,7 @@ export const typeDefs = /* GraphQL */ `
     genre: String!
     cover: String!
     year: Int
+    audioUrl: String
   }
 
   type Playlist {
