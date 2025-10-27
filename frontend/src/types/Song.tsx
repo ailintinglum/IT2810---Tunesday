@@ -7,4 +7,5 @@ export type Song = {
   genre: string;
   cover: string;
   year: number;
+  audioUrl: string;
 };

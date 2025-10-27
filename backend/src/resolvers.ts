@@ -9,6 +9,7 @@ export interface DbSong {
   genre: string;
   cover: string;
   year?: number;
+  audioUrl?: string;
 }
 
 // API model for songs (what GraphQL returns)
@@ -21,6 +22,7 @@ export interface ApiSong {
   genre: string;
   cover: string;
   year?: number;
+  audioUrl?: string;
 }
 
 export interface DbPlaylist {
@@ -56,6 +58,7 @@ function toSong(doc: DbSong): ApiSong {
   };
   if (doc.duration !== undefined) res.duration = doc.duration;
   if (doc.year !== undefined) res.year = doc.year;
+  if (doc.audioUrl !== undefined) res.audioUrl = doc.audioUrl;
   return res;
 }
 
