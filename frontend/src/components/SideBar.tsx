@@ -26,6 +26,7 @@ export default function SideBar() {
     refetchQueries: [{ query: GET_PLAYLISTS }],
   });
 
+
   async function handleAddPlaylist(name: string) {
     await createPlaylist({ variables: { input: { name } } });
     setCreating(false);
@@ -34,68 +35,79 @@ export default function SideBar() {
   const playlists: Playlist[] = data?.playlists ?? [];
 
   return (
-    <div id="SideBar" className="fixed top-0 left-0 h-screen z-20">
-      <aside
-        className={`h-full ${isOpen ? "w-64 p-4" : "w-12 p-0"} bg-[#151819] flex flex-col shadow-lg border-r-2 border-[#FC517C] duration-300`}
-      >
-        <button
+    <>
+      {/* Mobile overlay */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-10 md:hidden"
           onClick={toggleSidebar}
-          className="absolute top-1/2 right-0 bg-[#151819] rounded-full text-[#FF7C2B] p-1 border-2 border-[#FC517C]"
-          style={{ transform: "translateX(50%)" }}
-        >
-          {isOpen ? <ArrowLeftFromLine size={36} /> : <ArrowRightFromLine size={36} />}
-        </button>
+        />
+      )}
 
-        {/* Open state */}
-        {isOpen && (
-          <>
-            <div className="pt-15">
-              <div className="flex items-center justify-between mb-3 border-b-1 border-[#FF7C2B] pb-1">
-                <h3 className="text-2xl text-[#FFF6DF] font-bold">My playlists</h3>
-                {!creating && <CreateButton onClick={() => setCreating(true)} />}
+      <div id="SideBar" className="fixed top-0 left-0 h-screen z-20">
+        <aside
+          className={`h-full ${isOpen ? "w-screen sm:w-60 p-4" : "w-12 p-0"} bg-[#151819] flex flex-col shadow-lg border-r-2 border-[#FC517C] duration-300`}
+        >
+          <button
+            onClick={toggleSidebar}
+            className={`absolute top-1/2 -translate-y-1/2 bg-[#151819] rounded-full text-[#FF7C2B] p-1 border-2 border-[#FC517C] transition-all duration-300 ${isOpen ? "right-4 sm:right-0 sm:translate-x-1/2" : "right-0 translate-x-1/2"
+              }`}
+          >
+            {isOpen ? <ArrowLeftFromLine size={36} /> : <ArrowRightFromLine size={36} />}
+          </button>
+
+          {/* Open state */}
+          {isOpen && (
+            <>
+              <div className="pt-15">
+                <div className="flex items-center justify-between mb-3 border-b-1 border-[#FF7C2B] pb-1">
+                  <h3 className="text-2xl text-[#FFF6DF] font-bold">My playlists</h3>
+                  {!creating && <CreateButton onClick={() => setCreating(true)} />}
+                </div>
+
+                <PlaylistCreateSection
+                  creating={creating}
+                  onAdd={handleAddPlaylist}
+                  onCancel={() => setCreating(false)}
+                />
               </div>
 
-              <PlaylistCreateSection
-                creating={creating}
-                onAdd={handleAddPlaylist}
-                onCancel={() => setCreating(false)}
-              />
-            </div>
-
-            <div className="-mt-2 overflow-y-auto scrollbar-hide pb-4">
-              <ul className="mt-4 flex flex-col gap-5">
-                {loading && <li className="text-[#FFF6DF]/70">Loading playlists…</li>}
-                {error && <li className="text-red-400">Failed to load playlists</li>}
-                {!loading && !error && playlists.length === 0 && (
-                  <li className="text-[#FFF6DF]/70 italic">No playlists yet</li>
-                )}
-                {playlists.map((pl) => (
-                  <li key={pl.id}>
-                    <button
-                      type="button"
-                      className="group flex items-center gap-2 text-left"
-                      onClick={() => navigate(`/playlist/custom/${encodeURIComponent(pl.name)}`)}
-                    >
-                      {pl.songs?.[0]?.cover ? (
-                        <img
-                          src={pl.songs[0].cover}
-                          alt={`${pl.name} cover`}
-                          className="h-8 w-8 rounded-md object-cover bg-[#2E3335] group-hover:opacity-90 transition"
-                        />
-                      ) : (
-                        <div className="h-8 w-8 rounded-md bg-[#2E3335] group-hover:opacity-90 transition" />
-                      )}
-                      <span className="text-[#FFF6DF] text-xl transition-colors truncate group-hover:text-[#FF7C2B]">
-                        {pl.name}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </>
-        )}
-      </aside>
-    </div>
+              <div className="-mt-2 overflow-y-auto scrollbar-hide pb-4">
+                <ul className="mt-4 flex flex-col gap-5">
+                  {loading && <li className="text-[#FFF6DF]/70">Loading playlists…</li>}
+                  {error && <li className="text-red-400">Failed to load playlists</li>}
+                  {!loading && !error && playlists.length === 0 && (
+                    <li className="text-[#FFF6DF]/70 italic">No playlists yet</li>
+                  )}
+                  {playlists.map((pl) => (
+                    <li key={pl.id}>
+                      <button
+                        type="button"
+                        className="group flex items-center gap-2 text-left"
+                        onClick={() => navigate(`/playlist/custom/${encodeURIComponent(pl.name)}`)}
+                      >
+                        {pl.songs?.[0]?.cover ? (
+                          <img
+                            src={pl.songs[0].cover}
+                            alt={`${pl.name} cover`}
+                            className="h-8 w-8 rounded-md object-cover bg-[#2E3335] group-hover:opacity-90 transition"
+                          />
+                        ) : (
+                          <div className="h-8 w-8 rounded-md bg-[#2E3335] group-hover:opacity-90 transition" />
+                        )}
+                        <span className="text-[#FFF6DF] text-xl transition-colors truncate group-hover:text-[#FF7C2B]">
+                          {pl.name}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </>
+          )}
+        </aside>
+      </div>
+    </>
   );
+
 }
