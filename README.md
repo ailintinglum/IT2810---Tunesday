@@ -9,13 +9,13 @@
 
 ## Overview
 
-This repository contains a prototype og a web application for playing and displaying music, called Tunesday. Users can:
+This repository contains a prototype of a web application for playing and displaying music, called Tunesday. Users can:
 - Browse songs already categorized and sorted based on their genre
 - Sort songs from different artists, 
 - View their playlists in the collapsable sidebar and create new playlists.
 - Add songs to playlists
-- Search for songs, genre and artists that they like in the searchfield
-- Llisten to the songs in their playlists, and shuffle them. 
+- Search for songs, genres and artists that they like in the search field
+- Listen to the songs in their playlists, and shuffle them. 
 
 Tunesday is intended to be used by a logged in user. This means the users playlists are saved, which is why there already are playlists in the sidebar when running the app.
 
@@ -108,7 +108,7 @@ The project is built with:
 
 ## Project Structure
 
-The core functionlity is implemented in the `src` folder within the `frontend`folder, which contains the following structure:
+The core functionality is implemented in the `src` folder within the `frontend` folder, which contains the following structure:
 
 - **apollo:** The client and queries for connecting the database to the app and fetching/adding data.
 - **components:** Core logic and styling for the different components displayed on the homepage.  
@@ -131,5 +131,3 @@ In Release 2, we focused on sustainable development to make the app efficient an
 ## Use of AI
 
 We utilized AI-based tools, including Claude Sonnet 4 and ChatGPT, to enhance our efficiency and accuracy while implementing complex features. AI assistance was particularly beneficial during the initial stages of the project for exploring recommended approaches.
-
-
