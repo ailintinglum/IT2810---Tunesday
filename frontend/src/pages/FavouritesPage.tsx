@@ -19,8 +19,8 @@ export default function FavouritesPage() {
         <HomeButton />
       </div>
 
-      <div className="mx-auto w-full max-w-7xl px-12 py-8">
-        <h1 className="leading-none font-extrabold tracking-wide text-[150px]">Favourites</h1>
+      <div className="mx-auto w-full max-w-7xl px-3 py-2 md:px-12 md:py-8">
+        <h1 className="leading-none font-extrabold tracking-wide text-3xl sm:text-5xl md:text-7xl lg:text-8xl">FAVOURITES</h1>
 
         <SelectedSongWindow>
           {(onSelect) => (
@@ -36,7 +36,7 @@ export default function FavouritesPage() {
 
         {!loading && favouriteSongs.length === 0 && (
           <div className="mt-12 text-center text-2xl text-[#FFF6DF]/70">
-            You haven’t added any favourite songs yet ❤️
+            You haven't added any favourite songs yet ❤️
           </div>
         )}
 

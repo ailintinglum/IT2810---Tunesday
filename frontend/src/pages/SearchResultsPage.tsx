@@ -1,16 +1,12 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
 import SelectedSongWindow from "@/components/SelectedSongWindow";
 import { HomeButton } from "@/components/HomeButton";
 import { useSongs } from "@/hooks/useSongs";
 import SongsTableList from "@/components/SongsTableList";
-import type { Song } from "../types/Song";
-
-type SearchableSong = Song & {
-  artist?: string;
-  genre?: string;
-};
+import type { SearchableSong } from "../types/SearchableSong";
+import SearchField from "@/components/SearchField";
 
 function matchesQuery(song: SearchableSong, q: string): boolean {
   const queryLower = q.toLowerCase();
@@ -25,6 +21,7 @@ export default function SearchResultsPage() {
   const query = (params.get("q") || "").trim();
 
   const { songs, loading, error } = useSongs();
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   const filteredSongs = useMemo<SearchableSong[]>(() => {
     const list = songs as SearchableSong[];
@@ -33,15 +30,18 @@ export default function SearchResultsPage() {
   }, [songs, query]);
 
   return (
-    <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF]">
-      <div className="fixed top-4 right-4 z-50">
+    <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] pb-20 md:pb-0">
+      <div className="fixed top-4 right-4 z-50 hidden md:block">
         <HomeButton />
       </div>
+      <div className="fixed top-15 right-4 z-50 block md:hidden">
+        <SearchField onOpenChange={setIsSearchOpen} />
+      </div>
 
-      <div className="mx-auto w-full max-w-7xl px-12 py-8">
+      <div className={`mx-auto w-full max-w-7xl px-12 py-8 transition-opacity duration-200 ${isSearchOpen ? "opacity-0 pointer-events-none" : "opacity-100"} ${isSearchOpen ? "p-0" : "p-0"}`}>
         <div className="flex items-end justify-between gap-6">
-          <h1 className="leading-none font-extrabold tracking-wide text-[88px]">
-            {query ? `Results for “${query}”` : "Search"}
+          <h1 className="leading-none font-extrabold tracking-wide text-5xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl">
+            {query ? `Results for "${query}"` : "Search"}
           </h1>
           <div className="text-[#FFF6DF]/70 text-xl self-end pb-2">
             {loading ? "" : `${filteredSongs.length} result${filteredSongs.length === 1 ? "" : "s"}`}

@@ -11,30 +11,30 @@ export default function SongList({ songs: songsProp = [], category, onSelect }: 
   const songsToShow = songsProp;
   const categoryName = category || "KATEGORI";
   return (
-    <div className="mt-5 w-full ">
+    <div className="mt-1.5 md:mt-5 w-full">
       <div className="flex flex-col gap-1 mb-2">
-        <h3 className="text-[#FFF6DF] flex text-xl">{categoryName.toUpperCase()}</h3>
-        <div className="border-t border-[#FC517C] w-150" />
+        <h3 className="text-[#FFF6DF] flex text-lg">{categoryName.toUpperCase()}</h3>
+        <div className="border-t border-[#FC517C] w-75 md:w-150" />
       </div>
-      <div className="mt-4 w-full">
-        <div className="flex gap-2 px-2 justify-start items-start w-full overflow-x-auto scrollbar-hide">
+      <div className="mt-1 md:mt-4 w-full">
+        <div className="flex gap-1 md:gap-2 px-1 md:px-2 justify-start items-start w-full overflow-x-auto scrollbar-hide">
           {/*Mapping each song in the list to show title, artist and cover*/}
           {songsToShow.map((song) => (
             <button
               key={song.id}
               type="button"
               onClick={() => onSelect?.(song)}
-              className="flex flex-col items-center rounded-xl transition-transform duration-300 cursor-pointer hover:scale-105 hover:bg-[#17191a] h-60"
+              className="flex flex-col items-center rounded-xl transition-transform duration-300 cursor-pointer"
             >
               <img
                 src={song.cover}
                 alt={song.title}
-                className="w-36 h-36 object-cover rounded-lg"
+                className="w-28 h-28 md:w-36 md:h-36 object-cover rounded-lg"
               />
-              <span className="text-[#e6e1ce] text-center text-lg font-bold truncate w-48 font-sans mt-3">
+              <span className="text-[#FFF6DF] text-center text-sm md:text-lg font-semibold truncate w-32 md:w-48 font-family-['Arial'] mt-1 md:mt-3">
                 {song.title}
               </span>
-              <span className="text-[#767676] text-center truncate w-48">
+              <span className="text-[#767676] text-center text-xs md:text-base truncate w-32 md:w-48">
                 {song.artist}
               </span>
             </button>

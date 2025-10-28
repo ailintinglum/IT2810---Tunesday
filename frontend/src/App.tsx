@@ -1,12 +1,12 @@
+import "./App.css";
+import { useState } from "react";
+import type { FilterType } from "./hooks/useSongGrouping";
 import SongBrowser from "@/components/SongBrowser";
 import SelectedSongWindow from "@/components/SelectedSongWindow";
 import SearchField from "@/components/SearchField";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
-import "./App.css";
 import FavouritesPageButton from "./components/FavouritesPageButton";
 import FilterButton from "./components/FilterButton";
-import { useState } from "react";
-import type { FilterType } from "./hooks/useSongGrouping";
 import StatsPageButton from "./components/StatsButton";
 
 function App() {
@@ -18,29 +18,49 @@ function App() {
 
   return (
     <div className="bg-[#121415] min-h-screen relative">
-      <div className="absolute top-6 left-0 w-full text-3xl z-10">
-        <h1 className="pt-3 text-[#FFF6DF] text-center font-bold leading-none">TUNESDAY</h1>
-        <div className="absolute top-3 right-6 flex flex-col items-end gap-3 z-50">
-          <SearchField />
-          <FavouritesPageButton />
+      {/* Header */}
+      <div className="relative w-full z-10 text-center text-[17px] md:text-3xl lg:text-3xl xl:text-3xl pt-0 md:pt-4">
+        {/* Tittel */}
+        <h1 className="text-[#FFF6DF] text-center font-bold leading-none">
+          TUNESDAY
+        </h1>
+
+        {/* Buttons */}
+        <div className="flex flex-col items-center gap-2 md:mt-2 md:absolute md:top-6 md:right-8 md:items-end">
+          {/* Search */}
+          <div className="hidden md:block">
+            <SearchField />
+          </div>
+
+          {/* Favorites */}
+          <div className="hidden md:block">
+            <FavouritesPageButton />
+          </div>
+
+          {/* Stats */}
+          <div className="hidden md:block">
+            <StatsPageButton />
+          </div>
+
+          {/* Filter */}
           <FilterButton
             currentFilter={filterType}
             nextFilter={filterType === "genre" ? "Artist" : "Genre"}
             onToggle={toggleFilter}
           />
-          <StatsPageButton />
         </div>
       </div>
 
-      <ResponsiveLayout className="flex flex-col bg-[#121415] pt-50">
+      {/* Content */}
+      <ResponsiveLayout className="flex flex-col bg-[#121415] pt-0 md:pt-20">
         <main className="w-full flex justify-start">
           <SelectedSongWindow>
-            {(onSelect) => <SongBrowser onSelect={onSelect} filterType={filterType} />}
+            {(onSelect) => (
+              <SongBrowser onSelect={onSelect} filterType={filterType} />
+            )}
           </SelectedSongWindow>
-
         </main>
       </ResponsiveLayout>
-
     </div>
   );
 }
