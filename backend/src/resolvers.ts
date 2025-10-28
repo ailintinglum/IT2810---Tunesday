@@ -61,7 +61,7 @@ function toSong(doc: DbSong): ApiSong {
   if (doc.duration !== undefined) res.duration = doc.duration;
   if (doc.year !== undefined) res.year = doc.year;
   if (doc.audioUrl !== undefined) res.audioUrl = doc.audioUrl;
-  if (doc.favourite !== undefined) res.favourite = doc.favourite; // <-- NYTT
+  if (doc.favourite !== undefined) res.favourite = doc.favourite;
 
   return res;
 }
@@ -182,9 +182,275 @@ export const resolvers = {
       const docs = await songsCollection.find({ favourite: true }).toArray();
       return docs.map(toSong);
     },
+
+    topSongThisMonth: async (
+      _parent: unknown,
+      _args: unknown,
+      { db, songsCollection }: Context,
+    ) => {
+      const playsCol = db.collection("stats");
+
+      const monthStart = new Date();
+      monthStart.setDate(1);
+      monthStart.setHours(0, 0, 0, 0);
+
+      const pipeline = [
+        { $match: { startedAt: { $gte: monthStart.toISOString() } } },
+        {
+          $group: {
+            _id: "$songId",
+            totalListenSec: { $sum: "$durationSec" },
+          },
+        },
+        { $sort: { totalListenSec: -1 } },
+        { $limit: 1 },
+      ];
+
+      const rows = await playsCol.aggregate(pipeline).toArray();
+      const best = rows[0];
+      if (!best) return null;
+
+      const songDoc = await songsCollection.findOne({ _id: new ObjectId(best._id) });
+      if (!songDoc) return null;
+
+      return {
+        id: songDoc._id.toHexString(),
+        title: songDoc.title,
+        artist: songDoc.artist,
+        album: songDoc.album,
+        cover: songDoc.cover,
+        year: songDoc.year ?? null,
+        totalListenSec: best.totalListenSec,
+      };
+    },
+
+    topArtistsThisMonth: async (
+      _parent: unknown,
+      _args: unknown,
+      { db, songsCollection }: Context,
+    ) => {
+      const playsCol = db.collection("stats");
+
+      const monthStart = new Date();
+      monthStart.setDate(1);
+      monthStart.setHours(0, 0, 0, 0);
+
+      const pipeline = [
+        { $match: { startedAt: { $gte: monthStart.toISOString() } } },
+        {
+          $group: {
+            _id: "$artist",
+            totalListenSec: { $sum: "$durationSec" },
+          },
+        },
+        { $sort: { totalListenSec: -1 } },
+        { $limit: 3 },
+      ];
+
+      const rows = await playsCol.aggregate(pipeline).toArray();
+
+      const results = await Promise.all(
+        rows.map(async (r) => {
+          let songDoc =
+            (await songsCollection.findOne(
+              { artist: r._id, cover: { $exists: true, $ne: "" } },
+              { projection: { cover: 1 }, sort: { _id: 1 } }
+            )) || null;
+
+          if (!songDoc) {
+            songDoc = await songsCollection.findOne(
+              {
+                artist: { $regex: r._id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" },
+                cover: { $exists: true, $ne: "" },
+              },
+              { projection: { cover: 1 }, sort: { _id: 1 } }
+            );
+          }
+
+          return {
+            artist: r._id,
+            totalListenSec: r.totalListenSec,
+            cover: songDoc?.cover ?? null,
+          };
+        })
+      );
+
+      return results;
+    },
+
+    listeningTimelineThisMonth: async (
+      _parent: unknown,
+      _args: unknown,
+      { db }: Context,
+    ) => {
+      const playsCol = db.collection("stats");
+
+      const monthStart = new Date();
+      monthStart.setDate(1);
+      monthStart.setHours(0, 0, 0, 0);
+
+      const pipeline = [
+        { $match: { startedAt: { $gte: monthStart.toISOString() } } },
+        {
+          $addFields: {
+            bucket: {
+              $dateTrunc: {
+                date: { $toDate: "$startedAt" },
+                unit: "hour",
+              },
+            },
+          },
+        },
+        {
+          $group: {
+            _id: "$bucket",
+            totalListenSec: { $sum: "$durationSec" },
+          },
+        },
+        { $sort: { _id: 1 } },
+      ];
+
+      const rows = await playsCol.aggregate(pipeline).toArray();
+
+      return rows.map((r) => ({
+        time: r._id.toISOString(),
+        totalListenSec: r.totalListenSec,
+      }));
+    },
+
+    // <-- NY
+    monthlyStats: async (
+      _parent: unknown,
+      _args: unknown,
+      { db, songsCollection }: Context,
+    ) => {
+      // 1. Finn månedstart
+      const monthStart = new Date();
+      monthStart.setDate(1);
+      monthStart.setHours(0, 0, 0, 0);
+
+      const playsCol = db.collection("stats");
+
+      // --- TOP SONG (gjenbruker samme pipeline som topSongThisMonth)
+      const topSongRows = await playsCol
+        .aggregate([
+          { $match: { startedAt: { $gte: monthStart.toISOString() } } },
+          {
+            $group: {
+              _id: "$songId",
+              totalListenSec: { $sum: "$durationSec" },
+            },
+          },
+          { $sort: { totalListenSec: -1 } },
+          { $limit: 1 },
+        ])
+        .toArray();
+
+      let topSong: {
+        title: string;
+        artist: string;
+        cover: string | null;
+        year: number | null;
+        playCount: number;
+      } | null = null;
+
+      if (topSongRows[0]) {
+        const best = topSongRows[0];
+        const songDoc = await songsCollection.findOne({
+          _id: new ObjectId(best._id),
+        });
+
+        if (songDoc) {
+          topSong = {
+            title: songDoc.title,
+            artist: songDoc.artist,
+            cover: songDoc.cover ?? null,
+            year: songDoc.year ?? null,
+            // vi kaller det "playCount" i MonthlyTopSong, men det er egentlig minutter
+            playCount: Math.round(best.totalListenSec / 60),
+          };
+        }
+      }
+
+      // --- TOP ARTISTS (gjenbruker topArtistsThisMonth-pipeline)
+      const topArtistRows = await playsCol
+        .aggregate([
+          { $match: { startedAt: { $gte: monthStart.toISOString() } } },
+          {
+            $group: {
+              _id: "$artist",
+              totalListenSec: { $sum: "$durationSec" },
+            },
+          },
+          { $sort: { totalListenSec: -1 } },
+          { $limit: 3 },
+        ])
+        .toArray();
+
+      const topArtists = await Promise.all(
+        topArtistRows.map(async (r) => {
+          let songDoc =
+            (await songsCollection.findOne(
+              { artist: r._id, cover: { $exists: true, $ne: "" } },
+              { projection: { cover: 1 }, sort: { _id: 1 } }
+            )) || null;
+
+          if (!songDoc) {
+            songDoc = await songsCollection.findOne(
+              {
+                artist: { $regex: r._id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" },
+                cover: { $exists: true, $ne: "" },
+              },
+              { projection: { cover: 1 }, sort: { _id: 1 } }
+            );
+          }
+
+          return {
+            artist: r._id,
+            cover: songDoc?.cover ?? null,
+            // samme greie: minutter lyttet
+            playCount: Math.round(r.totalListenSec / 60),
+          };
+        })
+      );
+
+      // --- TIMELINE (gjenbruker listeningTimelineThisMonth, men mappet)
+      const timelineRows = await playsCol
+        .aggregate([
+          { $match: { startedAt: { $gte: monthStart.toISOString() } } },
+          {
+            $addFields: {
+              bucket: {
+                $dateTrunc: {
+                  date: { $toDate: "$startedAt" },
+                  unit: "hour",
+                },
+              },
+            },
+          },
+          {
+            $group: {
+              _id: "$bucket",
+              totalListenSec: { $sum: "$durationSec" },
+            },
+          },
+          { $sort: { _id: 1 } },
+        ])
+        .toArray();
+
+      const listeningTimeline = timelineRows.map((r) => ({
+        date: r._id.toISOString(),
+        count: Math.round(r.totalListenSec / 60), // minutter i denne timen
+      }));
+
+      return {
+        topSong,
+        topArtists,
+        listeningTimeline,
+      };
+    },
   },
 
-  // Field resolvers for Playlist
   Playlist: {
     songs: async (
       parent: ApiPlaylist,
@@ -289,6 +555,26 @@ export const resolvers = {
         songIds: updated.songIds ?? [],
         createdAt: updated.createdAt,
       };
+    },
+
+    logPlay: async (
+      _parent: unknown,
+      { songId, durationSec }: { songId: string; durationSec: number },
+      { db, songsCollection }: Context,
+    ): Promise<boolean> => {
+      const _id = new ObjectId(songId);
+      const songDoc = await songsCollection.findOne({ _id });
+      if (!songDoc) throw new Error("Song not found");
+
+      const playsCol = db.collection("stats");
+      await playsCol.insertOne({
+        songId,
+        artist: songDoc.artist,
+        startedAt: new Date().toISOString(),
+        durationSec,
+      });
+
+      return true;
     },
   },
 };

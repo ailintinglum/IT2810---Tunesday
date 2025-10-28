@@ -25,6 +25,52 @@ export const typeDefs = /* GraphQL */ `
     totalCount: Int!
   }
 
+  type TopSongStats {
+    id: ID!
+    title: String!
+    artist: String!
+    album: String
+    cover: String
+    year: Int
+    totalListenSec: Int!
+  }
+
+  type ArtistStat {
+    artist: String!
+    totalListenSec: Int!
+    cover: String
+  }
+
+  type TimelinePoint {
+    time: String!
+    totalListenSec: Int!
+  }
+
+  type MonthlyTimelinePoint {
+    date: String!
+    count: Int!
+  }
+
+  type MonthlyStats {
+    topSong: MonthlyTopSong
+    topArtists: [MonthlyArtistStat!]!
+    listeningTimeline: [MonthlyTimelinePoint!]!
+  }
+
+  type MonthlyTopSong {
+    title: String!
+    artist: String!
+    cover: String
+    year: Int
+    playCount: Int!
+  }
+
+  type MonthlyArtistStat {
+    artist: String!
+    cover: String
+    playCount: Int!
+  }
+
   input FilterInput {
     search: String
     genre: String
@@ -62,11 +108,18 @@ export const typeDefs = /* GraphQL */ `
     playlistByName(name: String!): Playlist
     searchSongs(query: String!, limit: Int = 50): [Song!]!
     favouriteSongs: [Song!]!
+
+    topSongThisMonth: TopSongStats
+    topArtistsThisMonth: [ArtistStat!]!
+    listeningTimelineThisMonth: [TimelinePoint!]!
+
+    monthlyStats: MonthlyStats!
   }
 
   type Mutation {
     createPlaylist(input: CreatePlaylistInput!): Playlist!
     addSongToPlaylist(playlistId: ID!, songId: ID!): Playlist!
     toggleFavourite(id: ID!): Song!
+    logPlay(songId: ID!, durationSec: Int!): Boolean!
   }
 `;

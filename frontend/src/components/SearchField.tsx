@@ -31,7 +31,7 @@ export default function SearchField() {
 	};
 
 	return (
-		<div className="flex items-center">
+		<div className="flex items-center mr-4">
 			{/*If the searchfield is closed, it looks like this*/}
 			{isOpen === false && (
 				<button

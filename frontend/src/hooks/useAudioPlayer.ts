@@ -1,5 +1,7 @@
-import { useState, useRef, useCallback, useMemo } from "react";
+import { useState, useRef, useCallback, useMemo, useEffect } from "react";
+import { useMutation } from "@apollo/client";
 import type { Song } from "@/types/Song";
+import { LOG_PLAY } from "@/apollo/queries";
 
 export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -7,7 +9,29 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
   const [currentSong, setCurrentSong] = useState<Song | null>(null);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
 
-  const songsWithAudio = useMemo(() => songs.filter((s) => !!s.audioUrl), [songs]);
+  const [logPlay] = useMutation(LOG_PLAY);
+
+  useEffect(() => {
+    if (!currentSong) return;
+
+    const parts = currentSong.duration?.split(":").map(Number);
+    const sec =
+      parts && parts.length === 2 && parts.every((n) => Number.isFinite(n))
+        ? parts[0] * 60 + parts[1]
+        : 0;
+
+    logPlay({
+      variables: {
+        songId: currentSong.id,
+        durationSec: sec,
+      },
+    });
+  }, [currentSong, logPlay]);
+
+  const songsWithAudio = useMemo(
+    () => songs.filter((s) => !!s.audioUrl),
+    [songs]
+  );
 
   // Create shuffled order
   const shuffledIndices = useMemo(() => {
@@ -28,8 +52,8 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
       if (songsWithAudio.length === 0) return;
 
       const actualIndex = shuffleOn && shuffledIndices
-        ? shuffledIndices[index % shuffledIndices.length]
-        : index % songsWithAudio.length;
+          ? shuffledIndices[index % shuffledIndices.length]
+          : index % songsWithAudio.length;
 
       const songToPlay = songsWithAudio[actualIndex];
 

@@ -1,0 +1,24 @@
+import type { TopSongStats } from "@/types/Stats";
+
+interface TopSongCardProps {
+  song: TopSongStats;
+}
+
+export function TopSongCard({ song }: TopSongCardProps) {
+  return (
+    <div className="flex flex-row items-start gap-5">
+      <div className="h-30 w-30 rounded-md overflow-hidden bg-neutral-700 flex-shrink-0 shadow-lg">
+        {song.cover ? (
+          <img src={song.cover} alt={song.title} className="h-full w-full object-cover" />
+        ) : null}
+      </div>
+      <div className="flex flex-col">
+        <div className="text-xl font-extrabold text-[#FFF6DF] leading-tight">{song.title}</div>
+        <div className="text-lg text-[#FFF6DF]/80 leading-tight">{song.artist}</div>
+        {song.year ? (
+          <div className="text-base text-[#FFF6DF]/60 leading-tight">{song.year}</div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
