@@ -1,4 +1,4 @@
-import { gql } from "@apollo/client";
+import { gql, useQuery } from "@apollo/client";
 import type { Song } from "../types/Song";
 
 // Fragment for consistent song fields
@@ -100,6 +100,31 @@ export const GET_SONGS_COUNT = gql`
   }
 `;
 
+export const GET_STATS = gql`
+  query GetStats {
+    topSongThisMonth {
+      id
+      title
+      artist
+      album
+      cover
+      year
+      totalListenSec
+    }
+
+    topArtistsThisMonth {
+      artist
+      totalListenSec
+      cover
+    }
+
+    listeningTimelineThisMonth {
+      time
+      totalListenSec
+    }
+  }
+`;
+
 // === Fixed input type names to match server ===
 
 export const ADD_SONG = gql`
@@ -196,6 +221,12 @@ export const ADD_SONG_TO_PLAYLIST = gql`
   }
 `;
 
+export const LOG_PLAY = gql`
+  mutation LogPlay($songId: ID!, $durationSec: Int!) {
+    logPlay(songId: $songId, durationSec: $durationSec)
+  }
+`;
+
 export const GET_PLAYLIST_BY_NAME = gql`
   query GetPlaylistByName($name: String!) {
     playlistByName(name: $name) {
@@ -241,4 +272,18 @@ export type SongUpdateInput = Partial<SongInput>
 export interface PlaylistInput {
   name: string;
   songIds?: string[];
+}
+
+export function useMonthlyStats() {
+  const { data, loading, error } = useQuery(GET_STATS, {
+    fetchPolicy: "cache-and-network",
+  });
+
+  return {
+    topSong: data?.topSongThisMonth ?? null,
+    topArtists: data?.topArtistsThisMonth ?? [],
+    timeline: data?.listeningTimelineThisMonth ?? [],
+    loading,
+    error,
+  };
 }

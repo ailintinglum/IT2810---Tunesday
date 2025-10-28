@@ -15,7 +15,7 @@ export default function FavouritesPageButton({
   return (
     <button
       onClick={() => navigate("/favourites")}
-      className={`-mr-0 rounded-full text-[#FFF6DF]  hover:text-[#FF7C2B] transition flex items-center justify-center ${className}`}
+      className={`mr-5 rounded-full text-[#FFF6DF]  hover:text-[#FF7C2B] transition flex items-center justify-center ${className}`}
       title="Favourites"
     >
       <Heart size={size} color="currentColor" />
