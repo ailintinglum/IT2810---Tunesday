@@ -6,17 +6,22 @@ import { TopArtistsList } from "@/components/TopArtists";
 import { useMonthlyStats } from "@/apollo/queries";
 
 export default function StatsPage() {
-  const { topSong, topArtists, timeline } = useMonthlyStats();
+  const { topSong, topArtists, timeline, loading, error } = useMonthlyStats();
 
   return (
     <ResponsiveLayout className="min-h-screen bg-[#0f1617] text-[#FFF6DF] px-6 py-8 md:px-12">
       <div className="fixed top-4 right-4 z-50">
         <HomeButton />
       </div>
-
+      
       <h1 className="text-1xl sm:text-3xl md:text-3xl lg:text-3xl font-extrabold leading-none tracking-tight text-left mb-12">
         STATS OF THE MONTH
       </h1>
+
+      {loading && <div className="text-center text-[#FFF6DF]/60 text-xl mb-10">Loading stats…</div>}
+      {error && (
+        <div className="text-center text-red-400 text-xl mb-10 font-mono">Could not load stats</div>
+      )}
 
       <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-12 mb-16 max-w-6xl mx-auto w-full">
         <div className="flex-1">
@@ -39,7 +44,7 @@ export default function StatsPage() {
       </div>
 
       <div className="max-w-6xl mx-auto w-full mb-24">
-        <h2 className="text-2xl mb-6 text-[#FFF6DF]">Today´s listening</h2>
+        <h2 className="text-2xl mb-6 text-[#FFF6DF]">Today's listening</h2>
         {timeline.length > 0 ? (
           <div className="w-full h-[400px]">
             <ListeningChart data={timeline} />
@@ -51,3 +56,4 @@ export default function StatsPage() {
     </ResponsiveLayout>
   );
 }
+
