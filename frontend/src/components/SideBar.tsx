@@ -6,16 +6,10 @@ import { useMutation, useQuery } from "@apollo/client";
 import { CREATE_PLAYLIST, GET_PLAYLISTS } from "@/apollo/queries";
 import CreateButton from "./CreateButton";
 import PlaylistCreateSection from "./PlaylistCreateSection";
+import type { Playlist } from "@/types/Playlist";
 
-type Playlist = {
-  id: string;
-  name: string;
-  songIds: string[];
-  createdAt: string;
-  songs?: { id: string; cover: string }[]; //uses first songs cover as thumbnail
-};
-
-// Sidebar visible on all pages
+//The SideBar component is responsible for displaying the sidebar that contains the user's playlists.
+//It allows user to view, create and navigate to their playlists.Scroll down to read more comments explaining.
 export default function SideBar() {
   const { isOpen, toggleSidebar } = useSidebar();
   const [creating, setCreating] = useState(false);
@@ -44,6 +38,9 @@ export default function SideBar() {
         />
       )}
 
+      {/*The sidebar component itself.
+      It uses the useSidebar context to manage its open/close stage.
+      It also imports the ArrowLeftFromLine and ArrowRightFromLine icons from the lucide-react library*/}
       <div id="SideBar" className="fixed top-0 left-0 h-screen z-20">
         <aside
           className={`h-full ${isOpen ? "w-screen sm:w-60 p-4" : "w-12 p-0"} bg-[#151819] flex flex-col shadow-lg border-r-2 border-[#FC517C] duration-300`}
@@ -56,7 +53,13 @@ export default function SideBar() {
             {isOpen ? <ArrowLeftFromLine size={36} /> : <ArrowRightFromLine size={36} />}
           </button>
 
+
           {/* Open state */}
+
+          {/*When the sidebar is open, it looks like this. The sidebar imports the CreateButton and PlaylistCreateSection components 
+          to handle the creating of new playlists.The sidebarcomponent then maps all the playlists from the database (const data) fetched 
+          with the GET_PLAYLISTS query at the top of the file. This file also handles the logic behind how the first song added to the playlist
+          decideds the playlist's cover image*/}
           {isOpen && (
             <>
               <div className="pt-15">

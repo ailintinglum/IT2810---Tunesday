@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, X } from "lucide-react";
 
-//This function returns a searchfield component that looks like a searchglass. when you click on it, the searchfield appears
+//This function returns a searchfield component that looks like a searchglass. when you click on it, the searchfield appears.
 export default function SearchField() {
 	const [isOpen, setIsOpen] = useState(false);
 	const [searchQuery, setSearchQuery] = useState("");
@@ -32,7 +32,8 @@ export default function SearchField() {
 
 	return (
 		<div className="flex items-center mr-4">
-			{/*If the searchfield is closed, it looks like this*/}
+			{/*If the searchfield is closed, it looks like this. 
+			It imports the Search icon from the Lucide-React library.*/}
 			{isOpen === false && (
 				<button
 					onClick={() => setIsOpen(true)}
@@ -42,7 +43,8 @@ export default function SearchField() {
 				</button>
 			)}
 
-			{/*if searchfield is open, it looks like this*/}
+			{/*if searchfield is open, it looks like this. 
+			It imports the Search and X icons from the lucide-react Library*/}
 			{isOpen === true && (
 				<div className="flex items-center">
 					<input

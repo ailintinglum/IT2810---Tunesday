@@ -25,7 +25,7 @@ export function TopArtistsList({ artists }: TopArtistsListProps) {
               </span>
             )}
           </div>
-          <div className="text-[#FFF6DF] text-base font-bold text-center leading-tight">
+          <div className="text-[#e6e1ce] text-base text-center leading-tight">
             {artistStat.artist}
           </div>
         </div>
