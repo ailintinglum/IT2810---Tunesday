@@ -45,7 +45,7 @@ export default function PlaylistPage() {
     ? (playlistData?.playlistByName?.songs?.find((s: Song) => !!s.cover)?.cover ?? null)
     : null;
 
-  const { playing, togglePlayPause, next, previous, hasSongs } = useAudioPlayer(
+  const { playing, currentSong, togglePlayPause, next, previous, hasSongs } = useAudioPlayer(
     listSongs,
     shuffleOn
   );
@@ -95,6 +95,7 @@ export default function PlaylistPage() {
               loading={loading}
               error={error as { message?: string } | null}
               onSelect={onSelect}
+              activeSongId={currentSong?.id ?? null}
               className="mt-2"
             />
           )}
