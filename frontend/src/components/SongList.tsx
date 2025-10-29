@@ -9,7 +9,7 @@ type Props = {
 export default function SongList({ songs: songsProp = [], category, onSelect }: Props) {
   // Use provided songs
   const songsToShow = songsProp;
-  const categoryName = category || "KATEGORI";
+  const categoryName = category || "CATEGORY";
   return (
     <div className="mt-1.5 md:mt-5 w-full">
       <div className="flex flex-col gap-1 mb-2">
@@ -31,7 +31,7 @@ export default function SongList({ songs: songsProp = [], category, onSelect }: 
                 alt={song.title}
                 className="w-28 h-28 md:w-36 md:h-36 object-cover rounded-lg"
               />
-              <span className="text-[#FFF6DF] text-center text-sm md:text-lg font-semibold truncate w-32 md:w-48 font-family-['Arial'] mt-1 md:mt-3">
+              <span className="text-[#FFF6DF] text-center text-sm md:text-lg truncate w-32 md:w-48 font-family-['Arial'] mt-1 md:mt-3">
                 {song.title}
               </span>
               <span className="text-[#767676] text-center text-xs md:text-base truncate w-32 md:w-48">

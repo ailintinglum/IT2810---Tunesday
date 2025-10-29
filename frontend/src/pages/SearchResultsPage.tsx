@@ -11,7 +11,7 @@ import SearchField from "@/components/SearchField";
 function matchesQuery(song: SearchableSong, q: string): boolean {
   const queryLower = q.toLowerCase();
   const fields = [song.title, song.album, song.artist, song.genre].filter(
-    (v): v is string => typeof v === "string" && v.length > 0
+    (v): v is string => typeof v === "string" && v.length > 0,
   );
   return fields.some((f) => f.toLowerCase().includes(queryLower));
 }
@@ -38,13 +38,17 @@ export default function SearchResultsPage() {
         <SearchField onOpenChange={setIsSearchOpen} />
       </div>
 
-      <div className={`mx-auto w-full max-w-7xl md:px-12 md:py-8 transition-opacity duration-200 ${isSearchOpen ? "opacity-0 pointer-events-none" : "opacity-100"} ${isSearchOpen ? "p-0" : "p-0"}`}>
+      <div
+        className={`mx-auto w-full max-w-7xl md:px-12 md:py-8 transition-opacity duration-200 ${isSearchOpen ? "opacity-0 pointer-events-none" : "opacity-100"} ${isSearchOpen ? "p-0" : "p-0"}`}
+      >
         <div className="flex items-end justify-between gap-6">
-          <h1 className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl">
+          <h1 className="leading-none tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl">
             {query ? `Results for "${query}"` : "Search"}
           </h1>
           <div className="text-[#FFF6DF]/70 text-xl self-end pb-2">
-            {loading ? "" : `${filteredSongs.length} result${filteredSongs.length === 1 ? "" : "s"}`}
+            {loading
+              ? ""
+              : `${filteredSongs.length} result${filteredSongs.length === 1 ? "" : "s"}`}
           </div>
         </div>
 

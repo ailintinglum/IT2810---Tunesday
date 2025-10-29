@@ -1,4 +1,4 @@
-import type { Song } from '@/types/Song';
+import type { Song } from "@/types/Song";
 
 export type SearchableSong = Song & {
   artist?: string;

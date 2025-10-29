@@ -15,6 +15,6 @@ export type ArtistStat = {
 };
 
 export type TimelinePoint = {
-  time: string; // ISO timestamp fra backend
-  totalListenSec: number; // sekunder lyttet i denne timen/bucketen
+  time: string;
+  totalListenSec: number;
 };
