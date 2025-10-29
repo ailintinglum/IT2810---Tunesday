@@ -104,6 +104,11 @@ export const typeDefs = /* GraphQL */ `
     DESC
   }
 
+  enum SongSortMode {
+    BEST_MATCH
+    TITLE_ASC
+  }
+
   input SortInput {
     field: SortField
     order: SortOrder
@@ -115,7 +120,13 @@ export const typeDefs = /* GraphQL */ `
   }
 
   type Query {
-    songs(first: Int, offset: Int = 0, filter: FilterInput, sort: SortInput): SongsConnection!
+    songs(
+      first: Int
+      offset: Int = 0
+      filter: FilterInput
+      sort: SortInput
+      sortMode: SongSortMode = BEST_MATCH
+    ): SongsConnection!
 
     playlists: [Playlist!]!
     playlistByName(name: String!): Playlist

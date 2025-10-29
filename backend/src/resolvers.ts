@@ -210,6 +210,7 @@ export const resolvers = {
         offset?: number;
         filter?: SongFilterInput;
         sort?: { field: "TITLE" | "ARTIST" | "ALBUM" | "GENRE" | "YEAR"; order: "ASC" | "DESC" };
+        sortMode?: "BEST_MATCH" | "TITLE_ASC";
       },
       { songsCollection }: Context,
     ): Promise<{
@@ -217,18 +218,23 @@ export const resolvers = {
       totalCount: number;
       filters: SongFilters;
     }> => {
-      const { first, offset = 0, filter, sort } = args;
+      const { first, offset = 0, filter, sort, sortMode } = args;
       const { songMatch, facetMatch } = buildSongQueries(filter);
 
       const sortObj: Record<string, 1 | -1> = {};
-      if (sort) {
-        const fieldMap: Record<string, string> = {
-          TITLE: "title",
-          ARTIST: "artist",
-          ALBUM: "album",
-          GENRE: "genre",
-          YEAR: "year",
-        };
+      const fieldMap: Record<string, string> = {
+        TITLE: "title",
+        ARTIST: "artist",
+        ALBUM: "album",
+        GENRE: "genre",
+        YEAR: "year",
+      };
+
+      const effectiveSortMode: "BEST_MATCH" | "TITLE_ASC" = sortMode ?? "BEST_MATCH";
+
+      if (effectiveSortMode === "TITLE_ASC") {
+        sortObj.title = 1;
+      } else if (sort && effectiveSortMode === "BEST_MATCH") {
         const field = fieldMap[sort.field];
         if (field) {
           sortObj[field] = sort.order === "ASC" ? 1 : -1;

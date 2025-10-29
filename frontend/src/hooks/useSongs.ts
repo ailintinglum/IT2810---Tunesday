@@ -3,23 +3,32 @@ import { GET_SONGS, GET_SONGS_BY_GENRE, GET_SONGS_BY_ARTIST } from "../apollo/qu
 import type { Song } from "@/types/Song";
 import type {
   SongFilterInput,
-  SongSortInput,
   SongFilterOptions,
+  SongSortMode,
+  SongSortInput,
 } from "@/types/SongFilters";
 
 type UseSongsArgs = {
   first?: number;
   offset?: number;
   filter?: SongFilterInput;
+  sortMode?: SongSortMode;
   sort?: SongSortInput;
 };
 
-export const useSongs = ({ first = 100, offset = 0, filter, sort }: UseSongsArgs = {}) => {
+export const useSongs = ({
+  first = 100,
+  offset = 0,
+  filter,
+  sortMode,
+  sort,
+}: UseSongsArgs = {}) => {
   const { data, loading, error, refetch } = useQuery(GET_SONGS, {
     variables: {
       first,
       offset,
       filter,
+      sortMode,
       sort,
     },
   });

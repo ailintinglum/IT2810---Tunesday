@@ -14,6 +14,8 @@ export type SongSortInput = {
   order?: "ASC" | "DESC";
 };
 
+export type SongSortMode = "BEST_MATCH" | "TITLE_ASC";
+
 export type FilterOption = {
   value: string;
   count: number;

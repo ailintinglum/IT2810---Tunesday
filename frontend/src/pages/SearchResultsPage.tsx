@@ -9,6 +9,7 @@ import type { Song } from "@/types/Song";
 import SearchField from "@/components/SearchField";
 import { useSearchFilters } from "@/hooks/useSearchFilters";
 import SearchFiltersPanel from "@/components/SearchFiltersPanel";
+import type { SongSortMode, SongSortField } from "@/types/SongFilters";
 
 export default function SearchResultsPage() {
   const [params] = useSearchParams();
@@ -24,14 +25,21 @@ export default function SearchResultsPage() {
     filterInput,
   } = useSearchFilters(query);
 
+  const [sortMode, setSortMode] = useState<SongSortMode>("BEST_MATCH");
+  const [sortField, setSortField] = useState<SongSortField | null>(null);
+
   const { songs, loading, error, filters, totalCount } = useSongs({
     first: 200,
     filter: filterInput,
+    sortMode,
+    sort: sortField ? { field: sortField, order: "ASC" } : undefined,
   });
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   useEffect(() => {
     setIsSearchOpen(false);
+    setSortMode("BEST_MATCH");
+    setSortField(null);
   }, [query]);
 
   const songItems = songs as Song[];
@@ -67,6 +75,10 @@ export default function SearchResultsPage() {
                   error={error as { message?: string } | null}
                   onSelect={onSelect}
                   className="mt-2"
+                  sortMode={sortMode}
+                  onSortChange={setSortMode}
+                  sortField={sortField}
+                  onSortFieldChange={setSortField}
                 />
               )}
             </SelectedSongWindow>
