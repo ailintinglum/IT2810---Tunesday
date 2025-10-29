@@ -6,6 +6,8 @@ import SelectedSongWindow from "@/components/SelectedSongWindow";
 import SongsTableList from "@/components/SongsTableList";
 import type { Song } from "@/types/Song";
 
+//FavouritesPage is the page that shows all the users favourited songs. 
+//It uses the query GET_FAVOURITES to get the data from the backend.
 export default function FavouritesPage() {
   const { data, loading, error } = useQuery(GET_FAVOURITES, {
     fetchPolicy: "cache-and-network",
@@ -14,6 +16,9 @@ export default function FavouritesPage() {
   const favouriteSongs: Song[] = data?.favouriteSongs ?? [];
 
   return (
+    //FavouritesPage imports the ResponsiveLayout component to get the same Layout as the rest of the pages.
+    //The HomeButton component it also imported to give the user a way to navigate back to the home page,
+    //just like all other pages except the homepage (App.tsx) have.
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF]">
       <div className="fixed top-4 right-4 z-50">
         <HomeButton />

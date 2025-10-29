@@ -3,10 +3,11 @@ import { useQuery } from "@apollo/client";
 import { SEARCH_SONGS } from "../apollo/queries";
 import type { Song } from "../types/Song";
 
+//useSearch is a custom hook in our project that is used to search for songs in the database.
 export const useSearch = (searchQuery: string) => {
   const [debouncedQuery, setDebouncedQuery] = useState("");
 
-  // Debounce search query
+  //This useEffect hook adds a debounce to the search input, so that only the query is updated.
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedQuery(searchQuery);
@@ -15,7 +16,8 @@ export const useSearch = (searchQuery: string) => {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // Use Apollo Client query
+  //This useQuery hook uses the SEARCH_SONGS query to get the searched data from the backend.
+  //It takes in the debouncedQuery as a variable to search for songs that match the query.
   const { data, loading, error } = useQuery(SEARCH_SONGS, {
     variables: {
       query: debouncedQuery,
@@ -25,6 +27,7 @@ export const useSearch = (searchQuery: string) => {
     errorPolicy: "all",
   });
 
+  //In the return we return the songs, loading state, error state and the debounced query.
   return {
     songs: (data?.searchSongs as Song[]) || [],
     loading,
