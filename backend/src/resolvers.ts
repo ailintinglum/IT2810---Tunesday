@@ -78,6 +78,8 @@ interface SongsFacetResult {
   genres: AggregatedFacet[];
 }
 
+const APP_TIMEZONE = process.env.APP_TIMEZONE ?? process.env.TZ ?? "UTC";
+
 const SEARCHABLE_FIELDS: Array<keyof Pick<DbSong, "title" | "artist" | "album" | "genre">> = [
   "title",
   "artist",
@@ -419,18 +421,28 @@ export const resolvers = {
     ) => {
       const playsCol = db.collection("stats");
 
-      const monthStart = new Date();
-      monthStart.setDate(1);
-      monthStart.setHours(0, 0, 0, 0);
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+
+      const tomorrowStart = new Date(todayStart);
+      tomorrowStart.setDate(todayStart.getDate() + 1);
 
       const pipeline = [
-        { $match: { startedAt: { $gte: monthStart.toISOString() } } },
+        {
+          $match: {
+            startedAt: {
+              $gte: todayStart.toISOString(),
+              $lt: tomorrowStart.toISOString(),
+            },
+          },
+        },
         {
           $addFields: {
             bucket: {
               $dateTrunc: {
                 date: { $toDate: "$startedAt" },
                 unit: "hour",
+                timezone: APP_TIMEZONE,
               },
             },
           },
@@ -462,6 +474,11 @@ export const resolvers = {
       const monthStart = new Date();
       monthStart.setDate(1);
       monthStart.setHours(0, 0, 0, 0);
+
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+      const tomorrowStart = new Date(todayStart);
+      tomorrowStart.setDate(todayStart.getDate() + 1);
 
       const playsCol = db.collection("stats");
 
@@ -551,13 +568,21 @@ export const resolvers = {
       // --- TIMELINE (gjenbruker listeningTimelineThisMonth, men mappet)
       const timelineRows = await playsCol
         .aggregate([
-          { $match: { startedAt: { $gte: monthStart.toISOString() } } },
+          {
+            $match: {
+              startedAt: {
+                $gte: todayStart.toISOString(),
+                $lt: tomorrowStart.toISOString(),
+              },
+            },
+          },
           {
             $addFields: {
               bucket: {
                 $dateTrunc: {
                   date: { $toDate: "$startedAt" },
                   unit: "hour",
+                  timezone: APP_TIMEZONE,
                 },
               },
             },
