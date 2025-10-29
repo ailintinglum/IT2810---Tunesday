@@ -13,8 +13,8 @@ export function TopSongCard({ song }: TopSongCardProps) {
         ) : null}
       </div>
       <div className="flex flex-col">
-        <div className="text-xl font-extrabold text-[#FFF6DF] leading-tight">{song.title}</div>
-        <div className="text-lg text-[#FFF6DF]/80 leading-tight">{song.artist}</div>
+        <div className="text-xl  text-[#e6e1ce] leading-tight">{song.title}</div>
+        <div className="text-lg text-[#767676] leading-tight">{song.artist}</div>
         {song.year ? (
           <div className="text-base text-[#FFF6DF]/60 leading-tight">{song.year}</div>
         ) : null}
