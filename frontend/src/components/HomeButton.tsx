@@ -19,7 +19,7 @@ export function HomeButton() {
         bg-[#1a1b1e] hover:bg-[#2a2b2e] 
         border border-[#121415] hover:border-[#FC517C]
         text-[#FF7C2B] hover:text-[#FF7C2B]
-        hover:scale-105 hover:shadow-lg hover:shadow-[#FF7C2B]/20
+        hover:scale-105 hover:shadow-lg hover:shadow-[#FF7C2B]/20 cursor-pointer
         transition-all duration-200
         focus:outline-none focus:ring-2 focus:ring-[#FC517C]/20
       "

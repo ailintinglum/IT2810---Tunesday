@@ -8,7 +8,7 @@ export default function FavouriteButton({ isFavorited = false }: FavouriteButton
   return (
     <button
       type="button"
-      className="transition-transform duration-200 hover:scale-110"
+      className="transition-transform duration-200 hover:scale-110 cursor-pointer"
     >
       <Heart
         size={28}

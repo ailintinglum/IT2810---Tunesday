@@ -23,7 +23,7 @@ export default function PreviousButton({
   const variantCls =
     variant === "solid"
       ? "bg-[#FC517C] text-[#121415] hover:bg-[#FF7C2B]"
-      : "border-2 border-[#FC517C] text-[#FC517C] hover:bg-[#FC517C]/10";
+      : "border-2 border-[#FC517C] text-[#FC517C] hover:bg-[#FC517C]/10 cursor-pointer";
 
   return (
     <button

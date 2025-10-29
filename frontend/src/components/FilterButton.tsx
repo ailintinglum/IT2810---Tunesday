@@ -18,7 +18,10 @@ export default function FilterButton({
       type="button"
       onClick={onToggle}
       aria-label={`Switch to ${nextFilter} view (current: ${currentFilter})`}
-      className={["flex flex-col items-center group text-[#FFF6DF] ml-7", className].join(" ")}
+      className={[
+        "flex flex-col items-center group text-[#FFF6DF] ml-7 cursor-pointer",
+        className,
+      ].join(" ")}
     >
       <span className="grid place-items-center h-14 w-14 text-[#FFF6DF] group-hover:text-[#FF7C2B]">
         <Filter size={28} />
