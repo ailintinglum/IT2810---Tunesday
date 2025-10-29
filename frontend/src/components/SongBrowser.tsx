@@ -7,14 +7,11 @@ interface SongBrowserProps {
   onSelect?: (song: Song) => void;
   className?: string;
   filterType: FilterType;
-
 }
 
 // Render song groups by either genre or artist with the filter button to switch
 export default function SongBrowser({ onSelect, className = "", filterType }: SongBrowserProps) {
-
   const { songs, loading, error } = useSongs();
-
 
   const groupedSongs = useSongGrouping(filterType, songs);
 

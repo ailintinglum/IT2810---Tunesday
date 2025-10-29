@@ -1,6 +1,5 @@
 import FavouriteButton from "./FavouriteButton";
 
-
 type SongCardProps = {
   title: string;
   artist?: string;
@@ -12,18 +11,6 @@ type SongCardProps = {
   isFavorited?: boolean;
   onFavoriteClick?: () => void;
 };
-
-function formatDuration(seconds?: number) {
-  if (seconds == null) return "-";
-  if (seconds >= 60) {
-    const m = Math.floor(seconds / 60);
-    const s = Math.round(seconds % 60)
-      .toString()
-      .padStart(2, "0");
-    return `${m}:${s}`;
-  }
-  return `${seconds.toFixed(2)} sec`;
-}
 
 function getTitleFontSize(title: string) {
   const length = title.length;
@@ -37,7 +24,6 @@ export default function SongCard({
   title,
   artist,
   album,
-  durationSec,
   coverUrl,
   onClick,
   className = "",
@@ -90,14 +76,10 @@ export default function SongCard({
 
       <div className="h-0.5 my-4 bg-[#FC517C] rounded-full" />
 
-      <div className="grid grid-cols-2 gap-6 text-lg">
-        <div>
-          <div className="text-[#FFF6DF]/70">Album:</div>
-          <div className="text-[#FFF6DF]">{album ?? "-"}</div>
-        </div>
-        <div className="text-right">
-          <div className="text-[#FFF6DF]/70">Time:</div>
-          <div className="text-[#FFF6DF]">{formatDuration(durationSec)}</div>
+      <div className="text-lg">
+        <div className="flex items-left justify-left gap-2">
+          <span className="text-[#FFF6DF]/70">Album:</span>
+          <span className="text-[#FFF6DF]">{album ?? "-"}</span>
         </div>
       </div>
     </div>

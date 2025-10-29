@@ -111,7 +111,7 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
                 setSelected(null);
               }}
             />
-            <div className="relative flex justify-center -mt-10">
+            <div className="relative flex justify-center -mt-8">
               <CreateButton onClick={() => setMenuOpen((v) => !v)} />
               {menuOpen && (
                 <div
