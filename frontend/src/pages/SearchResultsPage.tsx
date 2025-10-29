@@ -38,9 +38,9 @@ export default function SearchResultsPage() {
         <SearchField onOpenChange={setIsSearchOpen} />
       </div>
 
-      <div className={`mx-auto w-full max-w-7xl px-12 py-8 transition-opacity duration-200 ${isSearchOpen ? "opacity-0 pointer-events-none" : "opacity-100"} ${isSearchOpen ? "p-0" : "p-0"}`}>
+      <div className={`mx-auto w-full max-w-7xl md:px-12 md:py-8 transition-opacity duration-200 ${isSearchOpen ? "opacity-0 pointer-events-none" : "opacity-100"} ${isSearchOpen ? "p-0" : "p-0"}`}>
         <div className="flex items-end justify-between gap-6">
-          <h1 className="leading-none font-extrabold tracking-wide text-5xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl">
+          <h1 className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl">
             {query ? `Results for "${query}"` : "Search"}
           </h1>
           <div className="text-[#FFF6DF]/70 text-xl self-end pb-2">

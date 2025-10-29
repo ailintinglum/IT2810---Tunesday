@@ -32,7 +32,7 @@ export default function MyPlaylists() {
       <div className="w-full py-8 px-4">
         {/* Header med tittel og knapp side ved side */}
         <div className="flex items-center gap-4 mb-6">
-          <h1 className="text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-extrabold text-[#FFF6DF]">My Playlists</h1>
+          <h1 className="text-1xl sm:text-3xl md:text-3xl lg:text-3xl font-extrabold text-[#FFF6DF]">My Playlists</h1>
           {!creating && <CreateButton onClick={() => setCreating(true)} />}
         </div>
         

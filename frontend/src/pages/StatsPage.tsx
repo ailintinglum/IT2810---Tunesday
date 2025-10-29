@@ -14,7 +14,7 @@ export default function StatsPage() {
         <HomeButton />
       </div>
       
-      <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-extrabold leading-none tracking-tight text-left mb-12">
+      <h1 className="text-1xl sm:text-3xl md:text-3xl lg:text-3xl font-extrabold leading-none tracking-tight text-left mb-12">
         STATS OF THE MONTH
       </h1>
 
@@ -25,7 +25,7 @@ export default function StatsPage() {
 
       <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-12 mb-16 max-w-6xl mx-auto w-full">
         <div className="flex-1">
-          <h2 className="text-2xl font-bold mb-6 text-[#FFF6DF]">Top song</h2>
+          <h2 className="text-2xl mb-6 text-[#FFF6DF]">Top song</h2>
           {topSong ? (
             <TopSongCard song={topSong} />
           ) : (
@@ -34,7 +34,7 @@ export default function StatsPage() {
         </div>
 
         <div className="flex-1">
-          <h2 className="text-2xl font-bold mb-6 text-[#FFF6DF]">Top 3 artists</h2>
+          <h2 className="text-2xl mb-6 text-[#FFF6DF]">Top 3 artists</h2>
           {topArtists.length > 0 ? (
             <TopArtistsList artists={topArtists} />
           ) : (
@@ -44,7 +44,7 @@ export default function StatsPage() {
       </div>
 
       <div className="max-w-6xl mx-auto w-full mb-24">
-        <h2 className="text-2xl font-bold mb-6 text-[#FFF6DF]">This month's listening</h2>
+        <h2 className="text-2xl mb-6 text-[#FFF6DF]">This month's listening</h2>
         {timeline.length > 0 ? (
           <div className="w-full h-[400px]">
             <ListeningChart data={timeline} />

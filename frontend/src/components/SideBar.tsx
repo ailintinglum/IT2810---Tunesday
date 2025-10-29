@@ -8,7 +8,8 @@ import CreateButton from "./CreateButton";
 import PlaylistCreateSection from "./PlaylistCreateSection";
 import type { Playlist } from "@/types/Playlist";
 
-// Sidebar visible on all pages
+//The SideBar component is responsible for displaying the sidebar that contains the user's playlists.
+//It allows user to view, create and navigate to their playlists.Scroll down to read more comments explaining.
 export default function SideBar() {
   const { isOpen, toggleSidebar } = useSidebar();
   const [creating, setCreating] = useState(false);
@@ -36,30 +37,36 @@ export default function SideBar() {
           onClick={toggleSidebar}
         />
       )}
-      
-      <aside
-        className={`h-full bg-[#151819] flex flex-col shadow-lg border-r-2 border-[#FC517C] duration-300 z-20 relative
-          ${isOpen 
-            ? "w-48 lg:w-64 p-4" // Tablet: 48, Desktop: 64
-            : "w-12 p-0"
-          }`}
-      >
-        <button
-          onClick={toggleSidebar}
-          className="absolute top-1/2 right-0 bg-[#151819] rounded-full text-[#FF7C2B] p-1 border-2 border-[#FC517C] z-30"
-          style={{ transform: "translateX(50%)" }}
-        >
-          {isOpen ? <ArrowLeftFromLine size={36} /> : <ArrowRightFromLine size={36} />}
-        </button>
 
-        {/* Open state */}
-        {isOpen && (
-          <>
-            <div className="pt-15">
-              <div className="flex items-center justify-between mb-3 border-b-1 border-[#FF7C2B] pb-1">
-                <h3 className="text-xl md:text-2xl text-[#FFF6DF] font-bold">My playlists</h3>
-                {!creating && <CreateButton onClick={() => setCreating(true)} />}
-              </div>
+      {/*The sidebar component itself.
+      It uses the useSidebar context to manage its open/close stage.
+      It also imports the ArrowLeftFromLine and ArrowRightFromLine icons from the lucide-react library*/}
+      <div id="SideBar" className="fixed top-0 left-0 h-screen z-20">
+        <aside
+          className={`h-full ${isOpen ? "w-screen sm:w-60 p-4" : "w-12 p-0"} bg-[#151819] flex flex-col shadow-lg border-r-2 border-[#FC517C] duration-300`}
+        >
+          <button
+            onClick={toggleSidebar}
+            className={`absolute top-1/2 -translate-y-1/2 bg-[#151819] rounded-full text-[#FF7C2B] p-1 border-2 border-[#FC517C] transition-all duration-300 ${isOpen ? "right-4 sm:right-0 sm:translate-x-1/2" : "right-0 translate-x-1/2"
+              }`}
+          >
+            {isOpen ? <ArrowLeftFromLine size={36} /> : <ArrowRightFromLine size={36} />}
+          </button>
+
+
+          {/* Open state */}
+
+          {/*When the sidebar is open, it looks like this. The sidebar imports the CreateButton and PlaylistCreateSection components 
+          to handle the creating of new playlists.The sidebarcomponent then maps all the playlists from the database (const data) fetched 
+          with the GET_PLAYLISTS query at the top of the file. This file also handles the logic behind how the first song added to the playlist
+          decideds the playlist's cover image*/}
+          {isOpen && (
+            <>
+              <div className="pt-15">
+                <div className="flex items-center justify-between mb-3 border-b-1 border-[#FF7C2B] pb-1">
+                  <h3 className="text-2xl text-[#FFF6DF] font-bold">My playlists</h3>
+                  {!creating && <CreateButton onClick={() => setCreating(true)} />}
+                </div>
 
                 <PlaylistCreateSection
                   creating={creating}
@@ -101,7 +108,8 @@ export default function SideBar() {
             </div>
           </>
         )}
-      </aside>
+        </aside>
+      </div>
     </div>
   );
 

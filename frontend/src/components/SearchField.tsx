@@ -59,7 +59,8 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
 
     return (
         <div className="flex items-center mr-4" ref={searchRef}>
-            {/*If the searchfield is closed, it looks like this*/}
+            {/*If the searchfield is closed, it looks like this. 
+			It imports the Search icon from the Lucide-React library.*/}
             {isOpen === false && (
                 <button
                     onClick={handleOpen}
@@ -70,7 +71,8 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
                 </button>
             )}
 
-            {/*if searchfield is open, it looks like this*/}
+            {/*if searchfield is open, it looks like this. 
+			It imports the Search and X icons from the lucide-react Library*/}
             {isOpen === true && (
                 <>
                     {/* Mobile fullscreen searchbar */}

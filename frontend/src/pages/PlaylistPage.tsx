@@ -74,7 +74,7 @@ export default function PlaylistPage() {
           )}
           
           <div className="min-w-0 flex-1">
-            <h1 className="leading-none font-extrabold tracking-wide text-3xl sm:text-5xl md:text-7xl lg:text-8xl xl:text-9xl break-words">
+            <h1 className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl break-words">
               {playlistName}
             </h1>
           </div>
