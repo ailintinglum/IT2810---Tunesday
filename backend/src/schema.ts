@@ -23,6 +23,17 @@ export const typeDefs = /* GraphQL */ `
   type SongsConnection {
     songs: [Song!]!
     totalCount: Int!
+    filters: SongFilterOptions!
+  }
+
+  type FilterOption {
+    value: String!
+    count: Int!
+  }
+
+  type SongFilterOptions {
+    artists: [FilterOption!]!
+    genres: [FilterOption!]!
   }
 
   type TopSongStats {
@@ -75,6 +86,8 @@ export const typeDefs = /* GraphQL */ `
     search: String
     genre: String
     artist: String
+    genres: [String!]
+    artists: [String!]
     year: Int
   }
 
@@ -91,6 +104,11 @@ export const typeDefs = /* GraphQL */ `
     DESC
   }
 
+  enum SongSortMode {
+    BEST_MATCH
+    TITLE_ASC
+  }
+
   input SortInput {
     field: SortField
     order: SortOrder
@@ -102,7 +120,13 @@ export const typeDefs = /* GraphQL */ `
   }
 
   type Query {
-    songs(first: Int, offset: Int = 0, filter: FilterInput, sort: SortInput): SongsConnection!
+    songs(
+      first: Int
+      offset: Int = 0
+      filter: FilterInput
+      sort: SortInput
+      sortMode: SongSortMode = BEST_MATCH
+    ): SongsConnection!
 
     playlists: [Playlist!]!
     playlistByName(name: String!): Playlist

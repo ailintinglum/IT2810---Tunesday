@@ -5,6 +5,7 @@ type Props = {
   nextFilter?: string;
   currentFilter?: string;
   className?: string;
+  label?: string;
 };
 
 export default function FilterButton({
@@ -12,6 +13,7 @@ export default function FilterButton({
   nextFilter,
   currentFilter,
   className = "",
+  label,
 }: Props) {
   return (
     <button
@@ -27,7 +29,7 @@ export default function FilterButton({
         <Filter size={28} />
       </span>
       <span className="text-xs tracking-wide text-[#FFF6DF] group-hover:text-[#FF7C2B]">
-        View by {nextFilter || "Filter"}
+        {label ?? `View by ${nextFilter || "Filter"}`}
       </span>
     </button>
   );

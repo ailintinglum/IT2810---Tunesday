@@ -1,14 +1,42 @@
 import { useQuery } from "@apollo/client";
 import { GET_SONGS, GET_SONGS_BY_GENRE, GET_SONGS_BY_ARTIST } from "../apollo/queries";
 import type { Song } from "@/types/Song";
+import type {
+  SongFilterInput,
+  SongFilterOptions,
+  SongSortMode,
+  SongSortInput,
+} from "@/types/SongFilters";
 
-export const useSongs = () => {
+type UseSongsArgs = {
+  first?: number;
+  offset?: number;
+  filter?: SongFilterInput;
+  sortMode?: SongSortMode;
+  sort?: SongSortInput;
+};
+
+export const useSongs = ({
+  first = 100,
+  offset = 0,
+  filter,
+  sortMode,
+  sort,
+}: UseSongsArgs = {}) => {
   const { data, loading, error, refetch } = useQuery(GET_SONGS, {
-    variables: { first: 100 },
+    variables: {
+      first,
+      offset,
+      filter,
+      sortMode,
+      sort,
+    },
   });
 
   return {
     songs: (data?.songs?.songs as Song[]) || [],
+    totalCount: data?.songs?.totalCount ?? 0,
+    filters: (data?.songs?.filters as SongFilterOptions) || { artists: [], genres: [] },
     loading,
     error,
     refetch,

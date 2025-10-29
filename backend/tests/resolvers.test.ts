@@ -102,8 +102,8 @@ describe("resolvers", () => {
       expect(result.songs).toHaveLength(0);
     });
 
-    // Combined text-search and genre filters resolve the specific matching track.
-    it("applies text search and genre filtering together", async () => {
+    // Combined search term and genre filters resolve the specific matching track.
+    it("applies search and genre filtering together", async () => {
       const result = await resolvers.Query.songs(
         null,
         {
@@ -114,6 +114,75 @@ describe("resolvers", () => {
 
       expect(result.totalCount).toBe(1);
       expect(result.songs[0]?.id).toBe(songIds.midnight.toHexString());
+    });
+
+    it("returns aggregated artist and genre facets for a search term", async () => {
+      const extraSongs: DbSong[] = [
+        {
+          _id: new ObjectId(),
+          title: "The Northern Lights",
+          artist: "Freya Sol",
+          album: "Arctic Tales",
+          duration: "03:10",
+          genre: "Pop",
+          cover: "https://example.com/extra1.jpg",
+          year: 2024,
+          audioUrl: "https://example.com/audio/extra1.mp3",
+        },
+        {
+          _id: new ObjectId(),
+          title: "The Solstice",
+          artist: "Freya Sol",
+          album: "Arctic Tales",
+          duration: "02:58",
+          genre: "Ambient",
+          cover: "https://example.com/extra2.jpg",
+          year: 2024,
+          audioUrl: "https://example.com/audio/extra2.mp3",
+        },
+        {
+          _id: new ObjectId(),
+          title: "The Midnight Runner",
+          artist: "Oslo Lines",
+          album: "Rails II",
+          duration: "04:05",
+          genre: "Electronic",
+          cover: "https://example.com/extra3.jpg",
+          year: 2023,
+          audioUrl: "https://example.com/audio/extra3.mp3",
+        },
+        {
+          _id: new ObjectId(),
+          title: "The Fjord Whisper",
+          artist: "Mari Wave",
+          album: "Tidal Echoes",
+          duration: "04:48",
+          genre: "Ambient",
+          cover: "https://example.com/extra4.jpg",
+          year: 2022,
+          audioUrl: "https://example.com/audio/extra4.mp3",
+        },
+      ];
+
+      await songsCollection.insertMany(extraSongs);
+
+      const result = await resolvers.Query.songs(
+        null,
+        { filter: { search: "The" } },
+        getContext(),
+      );
+
+      expect(result.totalCount).toBe(4);
+      expect(result.filters.artists).toMatchObject([
+        { value: "Freya Sol", count: 2 },
+        { value: "Mari Wave", count: 1 },
+        { value: "Oslo Lines", count: 1 },
+      ]);
+      expect(result.filters.genres).toMatchObject([
+        { value: "Ambient", count: 2 },
+        { value: "Electronic", count: 1 },
+        { value: "Pop", count: 1 },
+      ]);
     });
   });
 
