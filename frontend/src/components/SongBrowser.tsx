@@ -1,4 +1,3 @@
-
 import { useSongGrouping, type FilterType } from "@/hooks/useSongGrouping";
 import SongList from "@/components/SongList";
 import type { Song } from "../types/Song";
@@ -23,7 +22,7 @@ export default function SongBrowser({ onSelect, className = "", filterType }: So
     return (
       <div
         className={[
-          "flex flex-col items-center justify-center w-full text-center p-8",
+          "flex flex-col items-center justify-center w-full text-center p-2 md: p-8",
           className,
         ].join(" ")}
       >
@@ -36,12 +35,12 @@ export default function SongBrowser({ onSelect, className = "", filterType }: So
     return (
       <div
         className={[
-          "flex flex-col items-center justify-center w-full text-center p-8",
+          "flex flex-col items-center justify-center w-full text-center p-2 md: p-8",
           className,
         ].join(" ")}
       >
         <div className="text-red-400 text-lg">Error loading songs</div>
-        <div className="text-gray-400 text-sm mt-2">{error.message}</div>
+        <div className="text-gray-400 text-sm mt-0 md:mt-2">{error.message}</div>
       </div>
     );
   }

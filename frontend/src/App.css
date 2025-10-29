@@ -10,10 +10,9 @@
 }
 
 body {
-  margin-left: 3rem;
+  margin-left: 0rem;
   background: #121415;
 }
-
 
 
 /*Dont remove! This makes the horisontal scrollbar for the songs to disapear and not be visible*/
@@ -25,4 +24,10 @@ body {
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+@media (min-width: 768px) {
+  body {
+    margin-left: 3rem;
+  }
 }

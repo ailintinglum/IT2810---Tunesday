@@ -1,0 +1,55 @@
+import { Home, ListMusic, Heart, BarChart, Search } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+
+export default function BottomNavigation() {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const navItems = [
+    {
+      label: "Home",
+      icon: <Home size={25} />,
+      path: "/",
+    },
+    {
+      label: "Playlists",
+      icon: <ListMusic size={25} />,
+      path: "/playlists",
+    },
+    {
+      label: "Search",
+      icon: <Search size={25} />,
+      path: "/search",
+    },
+    {
+      label: "Favourites",
+      icon: <Heart size={25} />,
+      path: "/favourites",
+    },
+    {
+      label: "Statistics",
+      icon: <BarChart size={25} />,
+      path: "/stats",
+    },
+    
+  ];
+
+  return (
+    <nav className="fixed bottom-0 left-0 w-full bg-[#121415] border-t border-[#FC517C] flex justify-around items-center py-2 z-50 md:hidden">
+      {navItems.map((item) => (
+        <button
+          key={item.label}
+          onClick={() => navigate(item.path)}
+          className={`flex flex-col items-center text-xs font-bold transition-colors ${
+            location.pathname === item.path
+              ? "text-[#FF7C2B]"
+              : "text-[#FFF6DF] hover:text-[#FF7C2B]"
+          }`}
+        >
+          {item.icon}
+          <span className="mt-1">{item.label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}

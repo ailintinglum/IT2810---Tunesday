@@ -21,11 +21,11 @@ export default function SongsTableList({
     <div className={className}>
       {/* header */}
       <div className="mt-8 grid grid-cols-[minmax(12rem,1fr)_minmax(8rem,1fr)_minmax(10rem,1fr)_minmax(8rem,1fr)_6rem] items-end text-xl font-bold text-[#FF7C2B] tracking-wide border-b border-[#FC517C] pb-1">
-        <span className="text-left">Title</span>
-        <span className="-ml-0.5">Artist</span>
-        <span className="-ml-0.5">Album</span>
-        <span className="-ml-0.5">Genre</span>
-        <span className="text-right">Length</span>
+        <span className="text-left">Title</span> 
+        <span className="-ml-0.6">Artist</span>
+        <span className="-ml-0.6 hidden md:block">Album</span>
+        <span className="-ml-0.6 hidden md:block">Genre</span>
+        <span className="text-right hidden md:block">Length</span>
       </div>
 
       {loading ? (
@@ -55,9 +55,9 @@ export default function SongsTableList({
                   <span className=" text-[#FFF6DF]">{song.title}</span>
                 </div>
                 <div className="text-[#FFF6DF]">{song.artist ?? "—"}</div>
-                <div className="text-[#FFF6DF]">{song.album ?? "—"}</div>
-                <div className="text-[#FFF6DF]">{song.genre ?? "—"}</div>
-                <div className="text-right text-[#FFF6DF]">{song.duration || "0:00"}</div>
+                <div className="text-[#FFF6DF] hidden md:block">{song.album ?? "—"}</div>
+                <div className="text-[#FFF6DF] hidden md:block">{song.genre ?? "—"}</div>
+                <div className="text-[#FFF6DF] text-right hidden md:block">{song.duration || "0:00"}</div>
               </button>
               <div className="h-px w-full bg-[#FC517C]" />
             </li>

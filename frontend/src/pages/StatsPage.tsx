@@ -13,8 +13,8 @@ export default function StatsPage() {
       <div className="fixed top-4 right-4 z-50">
         <HomeButton />
       </div>
-
-      <h1 className="text-[48px] md:text-[80px] lg:text-[100px] xl:text-[120px] font-extrabold leading-none tracking-tight text-center mb-12">
+      
+      <h1 className="text-1xl sm:text-3xl md:text-3xl lg:text-3xl font-extrabold leading-none tracking-tight text-left mb-12">
         STATS OF THE MONTH
       </h1>
 

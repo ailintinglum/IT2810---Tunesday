@@ -29,11 +29,11 @@ export default function SideBar() {
   const playlists: Playlist[] = data?.playlists ?? [];
 
   return (
-    <>
-      {/* Mobile overlay */}
+    <div id="SideBar" className="hidden md:block fixed top-0 left-0 h-screen z-20">
+      {/* Mobile overlay background - only for tablet when sidebar might overlay */}
       {isOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-10 md:hidden"
+        <div 
+          className="lg:hidden fixed inset-0 bg-black bg-opacity-50 z-10"
           onClick={toggleSidebar}
         />
       )}
@@ -75,42 +75,42 @@ export default function SideBar() {
                 />
               </div>
 
-              <div className="-mt-2 overflow-y-auto scrollbar-hide pb-4">
-                <ul className="mt-4 flex flex-col gap-5">
-                  {loading && <li className="text-[#FFF6DF]/70">Loading playlists…</li>}
-                  {error && <li className="text-red-400">Failed to load playlists</li>}
-                  {!loading && !error && playlists.length === 0 && (
-                    <li className="text-[#FFF6DF]/70 italic">No playlists yet</li>
-                  )}
-                  {playlists.map((pl) => (
-                    <li key={pl.id}>
-                      <button
-                        type="button"
-                        className="group flex items-center gap-2 text-left"
-                        onClick={() => navigate(`/playlist/custom/${encodeURIComponent(pl.name)}`)}
-                      >
-                        {pl.songs?.[0]?.cover ? (
-                          <img
-                            src={pl.songs[0].cover}
-                            alt={`${pl.name} cover`}
-                            className="h-8 w-8 rounded-md object-cover bg-[#2E3335] group-hover:opacity-90 transition"
-                          />
-                        ) : (
-                          <div className="h-8 w-8 rounded-md bg-[#2E3335] group-hover:opacity-90 transition" />
-                        )}
-                        <span className="text-[#FFF6DF] text-xl transition-colors truncate group-hover:text-[#FF7C2B]">
-                          {pl.name}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </>
-          )}
+            <div className="-mt-2 overflow-y-auto scrollbar-hide pb-4">
+              <ul className="mt-4 flex flex-col gap-3 md:gap-5">
+                {loading && <li className="text-[#FFF6DF]/70 text-sm md:text-base">Loading playlists…</li>}
+                {error && <li className="text-red-400 text-sm md:text-base">Failed to load playlists</li>}
+                {!loading && !error && playlists.length === 0 && (
+                  <li className="text-[#FFF6DF]/70 italic text-sm md:text-base">No playlists yet</li>
+                )}
+                {playlists.map((pl) => (
+                  <li key={pl.id}>
+                    <button
+                      type="button"
+                      className="group flex items-center gap-2 text-left w-full"
+                      onClick={() => navigate(`/playlist/custom/${encodeURIComponent(pl.name)}`)}
+                    >
+                      {pl.songs?.[0]?.cover ? (
+                        <img
+                          src={pl.songs[0].cover}
+                          alt={`${pl.name} cover`}
+                          className="h-6 w-6 md:h-8 md:w-8 rounded-md object-cover bg-[#2E3335] group-hover:opacity-90 transition flex-shrink-0"
+                        />
+                      ) : (
+                        <div className="h-6 w-6 md:h-8 md:w-8 rounded-md bg-[#2E3335] group-hover:opacity-90 transition flex-shrink-0" />
+                      )}
+                      <span className="text-[#FFF6DF] text-lg md:text-xl transition-colors truncate group-hover:text-[#FF7C2B]">
+                        {pl.name}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </>
+        )}
         </aside>
       </div>
-    </>
+    </div>
   );
 
 }

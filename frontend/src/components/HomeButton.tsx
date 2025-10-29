@@ -14,7 +14,7 @@ export function HomeButton() {
     <button 
       type="button"
       className="
-        flex items-center justify-center
+        hidden md:flex items-center justify-center
         size-15 rounded-full
         bg-[#1a1b1e] hover:bg-[#2a2b2e] 
         border border-[#121415] hover:border-[#FC517C]

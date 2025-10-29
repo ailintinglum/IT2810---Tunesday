@@ -51,25 +51,33 @@ export default function PlaylistPage() {
   );
 
   return (
-    <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF]">
-      <div className="fixed top-4 right-4 z-50">
+    <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] pb-20 md:pb-0">
+      <div className="fixed top-12 right-6 md:top-8 md:right-8 z-50">
         <HomeButton />
       </div>
 
-      <div className="mx-auto w-full max-w-7xl px-12 py-8">
-        <div className="flex items-end gap-6">
-          {isCustom ? (
-            coverSrc ? (
-              <img
-                src={coverSrc}
-                alt={`${playlistName} cover`}
-                className="h-50 w-50 rounded-lg object-cover bg-[#242424]"
-              />
-            ) : (
-              <img alt="" className="h-50 w-50 rounded-lg object-cover bg-[#242424]" />
-            )
-          ) : null}
-          <h1 className="leading-none font-extrabold tracking-wide text-[150px]">{playlistName}</h1>
+      <div className="w-full px-2 md:px-4 lg:px-8 py-2 md:py-4 lg:py-6">
+        {/* Responsive Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6 mb-6">
+          {isCustom && (
+            <div className="flex-shrink-0">
+              {coverSrc ? (
+                <img
+                  src={coverSrc}
+                  alt={`${playlistName} cover`}
+                  className="h-32 w-32 sm:h-40 sm:w-40 md:h-48 md:w-48 lg:h-50 lg:w-50 rounded-lg object-cover bg-[#242424]"
+                />
+              ) : (
+                <div className="h-32 w-32 sm:h-40 sm:w-40 md:h-48 md:w-48 lg:h-50 lg:w-50 rounded-lg bg-[#242424]" />
+              )}
+            </div>
+          )}
+          
+          <div className="min-w-0 flex-1">
+            <h1 className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl break-words">
+              {playlistName}
+            </h1>
+          </div>
         </div>
 
         <div className="mt-6 flex items-end gap-5">
@@ -79,6 +87,7 @@ export default function PlaylistPage() {
           <ShuffleButton active={shuffleOn} onClick={() => setShuffleOn((v) => !v)} />
         </div>
 
+        {/* Songs Table */}
         <SelectedSongWindow>
           {(onSelect) => (
             <SongsTableList
