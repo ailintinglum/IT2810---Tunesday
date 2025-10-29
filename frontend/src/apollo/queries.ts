@@ -1,5 +1,6 @@
 import { gql, useQuery } from "@apollo/client";
 import type { Song } from "../types/Song";
+import type { SongSortMode } from "@/types/SongFilters";
 
 // Fragment for consistent song fields
 export const SONG_FRAGMENT = gql`
@@ -8,10 +9,8 @@ export const SONG_FRAGMENT = gql`
     title
     artist
     album
-    duration
     genre
     cover
-    year
     favourite
   }
 `;
@@ -19,15 +18,21 @@ export const SONG_FRAGMENT = gql`
 // Enhanced paginated songs query with filtering and sorting
 export const GET_SONGS = gql`
   ${SONG_FRAGMENT}
-  query GetSongs(
-    $first: Int
-    $offset: Int = 0
-    $filter: FilterInput
-    $sort: SortInput
-  ) {
-    songs(first: $first, offset: $offset, filter: $filter, sort: $sort) {
+  query GetSongs($first: Int, $offset: Int = 0, $filter: FilterInput, $sort: SortInput, $sortMode: SongSortMode) {
+    songs(first: $first, offset: $offset, filter: $filter, sort: $sort, sortMode: $sortMode) {
       songs {
         ...SongFields
+      }
+      totalCount
+      filters {
+        artists {
+          value
+          count
+        }
+        genres {
+          value
+          count
+        }
       }
     }
   }
@@ -263,6 +268,7 @@ export interface GetSongsVariables {
     field: "TITLE" | "ARTIST" | "ALBUM" | "GENRE" | "YEAR" | "PLAYS";
     order: "ASC" | "DESC";
   };
+  sortMode?: SongSortMode;
 }
 
 export type SongInput = Omit<Song, "id">
