@@ -8,10 +8,8 @@ export const SONG_FRAGMENT = gql`
     title
     artist
     album
-    duration
     genre
     cover
-    year
     favourite
   }
 `;
@@ -28,6 +26,17 @@ export const GET_SONGS = gql`
     songs(first: $first, offset: $offset, filter: $filter, sort: $sort) {
       songs {
         ...SongFields
+      }
+      totalCount
+      filters {
+        artists {
+          value
+          count
+        }
+        genres {
+          value
+          count
+        }
       }
     }
   }

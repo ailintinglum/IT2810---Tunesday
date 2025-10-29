@@ -49,6 +49,140 @@ export interface Context {
 
 export type Song = DbSong;
 
+export interface FilterOption {
+  value: string;
+  count: number;
+}
+
+export interface SongFilters {
+  artists: FilterOption[];
+  genres: FilterOption[];
+}
+
+interface SongFilterInput {
+  search?: string;
+  genre?: string;
+  artist?: string;
+  genres?: string[];
+  artists?: string[];
+  year?: number;
+}
+
+interface AggregatedFacet {
+  _id: string;
+  count: number;
+}
+
+interface SongsFacetResult {
+  artists: AggregatedFacet[];
+  genres: AggregatedFacet[];
+}
+
+const SEARCHABLE_FIELDS: Array<keyof Pick<DbSong, "title" | "artist" | "album" | "genre">> = [
+  "title",
+  "artist",
+  "album",
+  "genre",
+];
+
+function normalizeValues(single?: string, multiple?: string[]): string[] | undefined {
+  const values = new Set<string>();
+  if (Array.isArray(multiple)) {
+    multiple.forEach((value) => {
+      const trimmed = value?.trim();
+      if (trimmed) values.add(trimmed);
+    });
+  }
+  if (typeof single === "string") {
+    const trimmed = single.trim();
+    if (trimmed) values.add(trimmed);
+  }
+  return values.size > 0 ? Array.from(values) : undefined;
+}
+
+function escapeRegex(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function createSearchConditions(term: string): Filter<DbSong>[] {
+  const regex = new RegExp(escapeRegex(term), "i");
+  return SEARCHABLE_FIELDS.map((field) => ({ [field]: regex })) as Filter<DbSong>[];
+}
+
+function buildSongQueries(filter?: SongFilterInput) {
+  const songMatch: Filter<DbSong> = {};
+  const facetMatch: Filter<DbSong> = {};
+
+  if (!filter) {
+    return { songMatch, facetMatch };
+  }
+
+  const { search, year } = filter;
+  if (search && search.trim().length > 0) {
+    const trimmed = search.trim();
+    songMatch.$or = createSearchConditions(trimmed);
+    facetMatch.$or = createSearchConditions(trimmed);
+  }
+
+  if (typeof year === "number") {
+    songMatch.year = year;
+    facetMatch.year = year;
+  }
+
+  const genres = normalizeValues(filter.genre, filter.genres);
+  if (genres) {
+    songMatch.genre = { $in: genres };
+  }
+
+  const artists = normalizeValues(filter.artist, filter.artists);
+  if (artists) {
+    songMatch.artist = { $in: artists };
+  }
+
+  return { songMatch, facetMatch };
+}
+
+async function loadSongFacets(
+  songsCollection: Collection<DbSong>,
+  facetMatch: Filter<DbSong>,
+): Promise<SongFilters> {
+  const pipeline: object[] = [];
+
+  if (Object.keys(facetMatch).length > 0) {
+    pipeline.push({ $match: facetMatch });
+  }
+
+  pipeline.push({
+    $facet: {
+      artists: [
+        { $group: { _id: "$artist", count: { $sum: 1 } } },
+        { $match: { _id: { $nin: [null, ""] } } },
+        { $sort: { count: -1, _id: 1 } },
+      ],
+      genres: [
+        { $group: { _id: "$genre", count: { $sum: 1 } } },
+        { $match: { _id: { $nin: [null, ""] } } },
+        { $sort: { count: -1, _id: 1 } },
+      ],
+    },
+  });
+
+  const [raw] = await songsCollection
+    .aggregate<SongsFacetResult>(pipeline)
+    .toArray();
+
+  const toFilterOptions = (items: AggregatedFacet[] = []): FilterOption[] =>
+    items.map((item) => ({
+      value: item._id,
+      count: item.count,
+    }));
+
+  return {
+    artists: toFilterOptions(raw?.artists ?? []),
+    genres: toFilterOptions(raw?.genres ?? []),
+  };
+}
+
 function toSong(doc: DbSong): ApiSong {
   const res: ApiSong = {
     id: doc._id.toHexString(),
@@ -74,30 +208,17 @@ export const resolvers = {
       args: {
         first?: number;
         offset?: number;
-        filter?: { search?: string; genre?: string; artist?: string; year?: number };
+        filter?: SongFilterInput;
         sort?: { field: "TITLE" | "ARTIST" | "ALBUM" | "GENRE" | "YEAR"; order: "ASC" | "DESC" };
       },
       { songsCollection }: Context,
     ): Promise<{
       songs: ApiSong[];
       totalCount: number;
+      filters: SongFilters;
     }> => {
       const { first, offset = 0, filter, sort } = args;
-      const query: Filter<DbSong> = {};
-      if (filter) {
-        if (filter.search) {
-          query.$text = { $search: filter.search };
-        }
-        if (filter.genre) {
-          query.genre = filter.genre;
-        }
-        if (filter.artist) {
-          query.artist = filter.artist;
-        }
-        if (filter.year) {
-          query.year = filter.year;
-        }
-      }
+      const { songMatch, facetMatch } = buildSongQueries(filter);
 
       const sortObj: Record<string, 1 | -1> = {};
       if (sort) {
@@ -114,18 +235,20 @@ export const resolvers = {
         }
       }
 
-      let cursor = songsCollection.find(query);
+      let cursor = songsCollection.find(songMatch);
       if (Object.keys(sortObj).length > 0) cursor = cursor.sort(sortObj);
       if (offset && offset > 0) cursor = cursor.skip(offset);
       if (first && first > 0) cursor = cursor.limit(first);
 
-      const [docs, totalCount] = await Promise.all([
+      const [docs, totalCount, filters] = await Promise.all([
         cursor.toArray(),
-        songsCollection.countDocuments(query),
+        songsCollection.countDocuments(songMatch),
+        loadSongFacets(songsCollection, facetMatch),
       ]);
       return {
         songs: docs.map(toSong),
-        totalCount
+        totalCount,
+        filters,
       };
     },
     // Removed redundant block of code
@@ -166,7 +289,12 @@ export const resolvers = {
       { query, limit = 50 }: { query: string; limit?: number },
       { songsCollection }: Context,
     ): Promise<ApiSong[]> => {
-      let cursor = songsCollection.find({ $text: { $search: query } } as Filter<DbSong>);
+      const trimmed = query.trim();
+      if (!trimmed) return [];
+
+      const searchFilter: Filter<DbSong> = { $or: createSearchConditions(trimmed) };
+
+      let cursor = songsCollection.find(searchFilter);
       if (limit && limit > 0) {
         cursor = cursor.limit(limit);
       }

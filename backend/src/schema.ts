@@ -23,6 +23,17 @@ export const typeDefs = /* GraphQL */ `
   type SongsConnection {
     songs: [Song!]!
     totalCount: Int!
+    filters: SongFilterOptions!
+  }
+
+  type FilterOption {
+    value: String!
+    count: Int!
+  }
+
+  type SongFilterOptions {
+    artists: [FilterOption!]!
+    genres: [FilterOption!]!
   }
 
   type TopSongStats {
@@ -75,6 +86,8 @@ export const typeDefs = /* GraphQL */ `
     search: String
     genre: String
     artist: String
+    genres: [String!]
+    artists: [String!]
     year: Int
   }
 

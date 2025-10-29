@@ -1,33 +1,40 @@
-import { useMemo, useState } from "react";
+import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
 import SelectedSongWindow from "@/components/SelectedSongWindow";
 import { HomeButton } from "@/components/HomeButton";
 import { useSongs } from "@/hooks/useSongs";
 import SongsTableList from "@/components/SongsTableList";
-import type { SearchableSong } from "../types/SearchableSong";
+import type { Song } from "@/types/Song";
 import SearchField from "@/components/SearchField";
-
-function matchesQuery(song: SearchableSong, q: string): boolean {
-  const queryLower = q.toLowerCase();
-  const fields = [song.title, song.album, song.artist, song.genre].filter(
-    (v): v is string => typeof v === "string" && v.length > 0
-  );
-  return fields.some((f) => f.toLowerCase().includes(queryLower));
-}
+import { useSearchFilters } from "@/hooks/useSearchFilters";
+import SearchFiltersPanel from "@/components/SearchFiltersPanel";
 
 export default function SearchResultsPage() {
   const [params] = useSearchParams();
   const query = (params.get("q") || "").trim();
 
-  const { songs, loading, error } = useSongs();
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const {
+    selectedArtists,
+    selectedGenres,
+    toggleArtist,
+    toggleGenre,
+    clearAll,
+    hasSelection,
+    filterInput,
+  } = useSearchFilters(query);
 
-  const filteredSongs = useMemo<SearchableSong[]>(() => {
-    const list = songs as SearchableSong[];
-    if (!query) return list;
-    return list.filter((s) => matchesQuery(s, query));
-  }, [songs, query]);
+  const { songs, loading, error, filters, totalCount } = useSongs({
+    first: 200,
+    filter: filterInput,
+  });
+
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  useEffect(() => {
+    setIsSearchOpen(false);
+  }, [query]);
+
+  const songItems = songs as Song[];
 
   return (
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] pb-20 md:pb-0">
@@ -38,27 +45,47 @@ export default function SearchResultsPage() {
         <SearchField onOpenChange={setIsSearchOpen} />
       </div>
 
-      <div className={`mx-auto w-full max-w-7xl md:px-12 md:py-8 transition-opacity duration-200 ${isSearchOpen ? "opacity-0 pointer-events-none" : "opacity-100"} ${isSearchOpen ? "p-0" : "p-0"}`}>
-        <div className="flex items-end justify-between gap-6">
+      <div
+        className={`mx-auto w-full max-w-full px-4 md:px-10 md:py-8 transition-opacity duration-200 ${isSearchOpen ? "opacity-0 pointer-events-none" : "opacity-100"} ${isSearchOpen ? "p-0" : "p-0"}`}
+      >
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <h1 className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl">
             {query ? `Results for "${query}"` : "Search"}
           </h1>
-          <div className="text-[#FFF6DF]/70 text-xl self-end pb-2">
-            {loading ? "" : `${filteredSongs.length} result${filteredSongs.length === 1 ? "" : "s"}`}
+          <div className="text-[#FFF6DF]/70 text-xl self-end pb-2 whitespace-nowrap ml-auto">
+            {loading ? "" : `${totalCount} result${totalCount === 1 ? "" : "s"}`}
           </div>
         </div>
 
-        <SelectedSongWindow>
-          {(onSelect) => (
-            <SongsTableList
-              songs={filteredSongs}
-              loading={loading}
-              error={error as { message?: string } | null}
-              onSelect={onSelect}
-              className="mt-2"
+        <div className="mt-6 flex flex-col-reverse gap-6 md:flex-row md:items-start">
+          <div className="flex-1 min-w-0 order-2 md:order-1">
+            <SelectedSongWindow>
+              {(onSelect) => (
+                <SongsTableList
+                  songs={songItems}
+                  loading={loading}
+                  error={error as { message?: string } | null}
+                  onSelect={onSelect}
+                  className="mt-2"
+                />
+              )}
+            </SelectedSongWindow>
+          </div>
+
+          <div className="order-1 md:order-2 md:w-56 lg:w-60 flex-shrink-0">
+            <SearchFiltersPanel
+              query={query}
+              filters={filters}
+              selectedArtists={selectedArtists}
+              selectedGenres={selectedGenres}
+              onToggleArtist={toggleArtist}
+              onToggleGenre={toggleGenre}
+              onClear={clearAll}
+              hasActiveFilters={hasSelection}
+              className="w-full"
             />
-          )}
-        </SelectedSongWindow>
+          </div>
+        </div>
       </div>
     </ResponsiveLayout>
   );
