@@ -6,8 +6,21 @@ type Props = {
   onSelect?: (song: Song) => void;
 };
 
+/**
+ * The SongList component displays a horizontally scrollable list of songs under a category header.
+ * 
+ * The component renders a categorized row of songs (for example "pop", "rock" etc.), 
+ * with the songs displayed as a card showing the cover image, title and artist. The
+ * list scrolls horizontally, making it ideal for browsing large music collections organized by genre.
+ * 
+ * Features:
+ * - Horizontal scrolling layout for easy browsing
+ * - Hover effects: cards scale up and show background on interaction
+ * - Click handling: triggers onSelect callback when a song is clicked. onSelect gets
+ * passed down from parent component (like SongBrowser).
+ */
 export default function SongList({ songs: songsProp = [], category, onSelect }: Props) {
-  // Use provided songs
+  // Uses the provided songs and category
   const songsToShow = songsProp;
   const categoryName = category || "CATEGORY";
   return (

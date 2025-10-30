@@ -23,7 +23,7 @@ function App() {
         {/* Buttons */}
         <div className="flex flex-col items-center gap-2 w-full mx-auto md:w-auto md:mt-2 md:absolute md:top-6 md:right-8 md:items-end self-center">
           {/* Search */}
-          <div className="hidden md:block">
+          <div className="mt-10 hidden md:block">
             <SearchField />
           </div>
 

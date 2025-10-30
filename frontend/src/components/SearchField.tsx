@@ -6,7 +6,26 @@ interface SearchFieldProps {
   onOpenChange?: (isOpen: boolean) => void;
 }
 
-//This function returns a searchfield component that looks like a searchglass. when you click on it, the searchfield appears
+/**
+ * The SearcField component provides an interactive search input for users to search for songs.
+ * It appears as a search icon, and when clicked it expands into a search field.
+ * 
+ * Features:
+ *  - Uses the onOpenChange prop (optional, function) that is a callback function triggered when
+ * the searchfield opens and closes. It recieves a boolean indicating the open state.
+ *  - Toggleable search field: click the search icon to open, X icon to close
+ *  - Handles keyboard actions: 
+ *    - Enter: triggers search
+ *    - Escape: closes the search field
+ *  - Closes automatically when clicking outside the compoent.
+ *  - Uses "useNavigate" from react-router to navigate
+ *  - Responsive design:
+ *    - The searchbar becomes fullscreen on mobiles.
+ * 
+ * Accessibility:
+ *  - Uses aria-lable and title attributes on buttons
+ * 
+ */
 export default function SearchField({ onOpenChange }: SearchFieldProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -77,9 +96,8 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
         <>
           {/* Mobile fullscreen searchbar */}
           <div
-            className={`fixed top-0 left-0 w-full z-50 bg-[#121415] flex items-center gap-2 px-4 py-3 transition-all duration-200 ${
-              isOpen ? "translate-y-0" : "-translate-y-full"
-            } md:hidden`}
+            className={`fixed top-0 left-0 w-full z-50 bg-[#121415] flex items-center gap-2 px-4 py-3 transition-all duration-200 ${isOpen ? "translate-y-0" : "-translate-y-full"
+              } md:hidden`}
           >
             <input
               type="text"
@@ -112,15 +130,15 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
                 autoFocus
                 className="w-80 bg-[#FFF6DF] text-black px-3 py-2 rounded-full text-sm pr-10"
               />
-            <button
-              type="button"
-              onClick={handleClose}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#121415] hover:text-[#FF7C2B] cursor-pointer"
-              title="Close"
-            >
-              <X size={20} />
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={handleClose}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#121415] hover:text-[#FF7C2B] cursor-pointer"
+                title="Close"
+              >
+                <X size={20} />
+              </button>
+            </div>
             <button
               type="button"
               onClick={handleSearch}

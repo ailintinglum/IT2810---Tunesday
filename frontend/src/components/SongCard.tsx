@@ -1,3 +1,4 @@
+import { useCallback, useMemo } from "react";
 import FavouriteButton from "./FavouriteButton";
 
 type SongCardProps = {
@@ -11,6 +12,24 @@ type SongCardProps = {
   isFavorited?: boolean;
   onFavoriteClick?: () => void;
 };
+
+/**
+ * The SongCard component displays a stylized card showing a song with more details like
+ * title, artist, album, duration and cover image.
+ * 
+ * Features:
+ *  - Takes in the props containing all the information about the song and action handles.
+ *  - Renders the FavouriteButton-component. Making it able to favourite songs.
+ *  - Click events are handled seperatley for the card and the favourite button, so
+ * when the favourite button i clicked, it does not activate the clickevent for the rest of
+ * the
+ * 
+ * Optimization and sustainibility
+ *  - formattedDuration and titleFontSized is memoized to avoid recalculating duration
+ * and font size on every render unless the 'duration' or 'title' props changes.
+ *  - handleFavouriteClick is memoized to prevent creating a new function on every
+ * render, which improves performance when this component is used.
+ */
 
 function formatDuration(seconds?: number | string) {
   if (seconds == null) return "-";
@@ -46,7 +65,19 @@ export default function SongCard({
   isFavorited = false,
   onFavoriteClick,
 }: SongCardProps) {
-  console.log('SongCard duration:', duration, typeof duration); // Add this line
+
+  const formattedDuration = useMemo(() => formatDuration(duration), [duration]);
+
+  const titleFontSize = useMemo(() => getTitleFontSize(title), [title]);
+
+  const handleFavoriteClick = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      onFavoriteClick?.();
+    },
+    [onFavoriteClick]
+  );
+
   return (
     <div
       role="button"
@@ -59,13 +90,7 @@ export default function SongCard({
       ].join(" ")}
     >
       {/* Favourite button */}
-      <div
-        className="absolute top-4 right-4 z-20"
-        onClick={(e) => {
-          e.stopPropagation();
-          onFavoriteClick?.();
-        }}
-      >
+      <div className="absolute top-4 right-4 z-20" onClick={handleFavoriteClick}>
         <FavouriteButton isFavorited={isFavorited} />
       </div>
 
@@ -84,7 +109,7 @@ export default function SongCard({
 
       <div className="text-center">
         <h2
-          className={`${getTitleFontSize(title)} font-extrabold text-[#FFF6DF] tracking-wide min-h-[3rem] flex items-center justify-center`}
+          className={`${titleFontSize} font-extrabold text-[#FFF6DF] tracking-wide min-h-[3rem] flex items-center justify-center`}
         >
           {title}
         </h2>
@@ -98,11 +123,11 @@ export default function SongCard({
         <div className="grid grid-cols-2 gap-6 text-lg">
           <div>
             <div className="text-[#FFF6DF]/70">Album:</div>
-            <div className="text-[#FFF6DF]">{album ?? "-"}</div>
+            <div className="text-[#FFF6DF]">{album}</div>
           </div>
           <div className="text-right">
             <div className="text-[#FFF6DF]/70">Time:</div>
-            <div className="text-[#FFF6DF]">{formatDuration(duration)}</div>
+            <div className="text-[#FFF6DF]">{formattedDuration}</div>
           </div>
         </div>
       </div>

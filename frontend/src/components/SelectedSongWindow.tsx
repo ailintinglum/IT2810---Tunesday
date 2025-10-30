@@ -10,12 +10,18 @@ type ManagerProps = {
   children: (onSelect: (song: Song) => void) => ReactNode;
 };
 
-function durationToSeconds(d?: string) {
-  if (!d) return undefined;
-  const parts = d.split(":").map(Number);
-  if (parts.length === 2 && parts.every(Number.isFinite)) {
-    return parts[0] * 60 + parts[1];
+function durationToSeconds(d?: string | number) {
+  if (d == null) return undefined;
+
+  if (typeof d === "number") return d;
+
+  if (typeof d === "string") {
+    const parts = d.split(":").map(Number);
+    if (parts.length === 2 && parts.every(Number.isFinite)) {
+      return parts[0] * 60 + parts[1];
+    }
   }
+
   return undefined;
 }
 

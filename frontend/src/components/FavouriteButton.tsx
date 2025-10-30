@@ -4,8 +4,17 @@ interface FavouriteButtonProps {
   isFavorited?: boolean;
 }
 
-//This component renders a button with a heart icon that indicates whether a song object is favourited or not.
-////If the isFavorited prop is true, the heart icon is filled with color, otherwise it is outlined.
+/**
+ * The FavouriteButton Component renders a clickable heart icon that indicates visually if an item
+ * (for exsample a song) is marked as favourited by user. It uses the Heart icon from the
+ * Lucid-react library.
+ * 
+ * Features:
+ * - Has the props isFavourited (boolean) to determine if the heart icon should be filled (true)
+ * or just outlined (false).
+ * adjustable size and stroke for flexibility
+ * 
+ */
 export default function FavouriteButton({ isFavorited = false }: FavouriteButtonProps) {
   return (
     <button
