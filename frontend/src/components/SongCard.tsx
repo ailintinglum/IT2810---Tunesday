@@ -24,7 +24,7 @@ type SongCardProps = {
  * when the favourite button i clicked, it does not activate the clickevent for the rest of
  * the
  * 
- * Optimization and sustainibility
+ * Optimization and sustainability
  *  - formattedDuration and titleFontSized is memoized to avoid recalculating duration
  * and font size on every render unless the 'duration' or 'title' props changes.
  *  - handleFavouriteClick is memoized to prevent creating a new function on every

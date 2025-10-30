@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import {
   LineChart,
   Line,
@@ -19,24 +20,30 @@ interface ListeningChartProps {
 
 export function ListeningChart({ data }: ListeningChartProps) {
   // Aggregate totals per hour so the chart always spans midnight -> 11 PM.
-  const hourlyTotals = new Array(24).fill(0);
+  const chartData = useMemo(() => {
+    const hourlyTotals = new Array(24).fill(0);
 
-  for (const point of data) {
-    const parsed = new Date(point.time);
-    if (Number.isNaN(parsed.getTime())) continue;
-    const hour = parsed.getHours();
-    if (hour >= 0 && hour < 24) {
-      hourlyTotals[hour] += point.totalListenSec;
+    for (const point of data) {
+      const parsed = new Date(point.time);
+      if (Number.isNaN(parsed.getTime())) continue;
+      const hour = parsed.getHours();
+      if (hour >= 0 && hour < 24) {
+        hourlyTotals[hour] += point.totalListenSec;
+      }
     }
-  }
 
-  const chartData = hourlyTotals.map((seconds, hour) => ({
-    time: formatHourLabel(hour),
-    minutes: Math.round(seconds / 60),
-  }));
+    return hourlyTotals.map((seconds, hour) => ({
+      time: formatHourLabel(hour),
+      minutes: Math.round(seconds / 60),
+    }));
+  }, [data]);
 
   return (
-    <div className="w-full rounded-md bg-[#1a1f20] p-6 shadow-xl">
+    <div
+      className="w-full rounded-md bg-[#1a1f20] p-6 shadow-xl"
+      role="img"
+      aria-label="Line chart showing listening time in minutes per hour"
+    >
       <div className="h-[260px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={chartData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
