@@ -1,3 +1,4 @@
+// GraphQL resolvers
 import { Collection, ObjectId, Db, Filter } from "mongodb";
 
 export interface DbSong {
@@ -78,6 +79,10 @@ interface SongsFacetResult {
   genres: AggregatedFacet[];
 }
 
+// The timezone used to round timestamps so analytics stay consistent everywhere the system is deployed
+const APP_TIMEZONE = process.env.APP_TIMEZONE ?? process.env.TZ ?? "UTC";
+
+// MongoDB fields evaluated during free-text search operations.
 const SEARCHABLE_FIELDS: Array<keyof Pick<DbSong, "title" | "artist" | "album" | "genre">> = [
   "title",
   "artist",
@@ -85,6 +90,7 @@ const SEARCHABLE_FIELDS: Array<keyof Pick<DbSong, "title" | "artist" | "album" |
   "genre",
 ];
 
+// Accepts either a scalar string or an array and returns a trimmed, de-duplicated list.
 function normalizeValues(single?: string, multiple?: string[]): string[] | undefined {
   const values = new Set<string>();
   if (Array.isArray(multiple)) {
@@ -100,15 +106,18 @@ function normalizeValues(single?: string, multiple?: string[]): string[] | undef
   return values.size > 0 ? Array.from(values) : undefined;
 }
 
+// Escape user input to keep regex behavior safe, like MongoDB suggests.
 function escapeRegex(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+// Build an $or clause that tests the search term against each human-facing song field.
 function createSearchConditions(term: string): Filter<DbSong>[] {
   const regex = new RegExp(escapeRegex(term), "i");
   return SEARCHABLE_FIELDS.map((field) => ({ [field]: regex })) as Filter<DbSong>[];
 }
 
+// Produce two related match objects: one for fetching song documents, one for faceting.
 function buildSongQueries(filter?: SongFilterInput) {
   const songMatch: Filter<DbSong> = {};
   const facetMatch: Filter<DbSong> = {};
@@ -142,6 +151,7 @@ function buildSongQueries(filter?: SongFilterInput) {
   return { songMatch, facetMatch };
 }
 
+// Compute genre/artist facet counts to feed the filter UI in a single aggregation pass
 async function loadSongFacets(
   songsCollection: Collection<DbSong>,
   facetMatch: Filter<DbSong>,
@@ -183,6 +193,7 @@ async function loadSongFacets(
   };
 }
 
+// Convert a MongoDB song record into the GraphQL API representation
 function toSong(doc: DbSong): ApiSong {
   const res: ApiSong = {
     id: doc._id.toHexString(),
@@ -202,7 +213,7 @@ function toSong(doc: DbSong): ApiSong {
 
 export const resolvers = {
   Query: {
-    // Paginated songs with optional filter and sort
+    // Core listing resolver: applies text filters, sorting and returns facets + totals.
     songs: async (
       _parent: unknown,
       args: {
@@ -221,6 +232,7 @@ export const resolvers = {
       const { first, offset = 0, filter, sort, sortMode } = args;
       const { songMatch, facetMatch } = buildSongQueries(filter);
 
+      // Translate GraphQL sort inputs into MongoDB sort instructions and respect defaults.
       const sortObj: Record<string, 1 | -1> = {};
       const fieldMap: Record<string, string> = {
         TITLE: "title",
@@ -241,11 +253,13 @@ export const resolvers = {
         }
       }
 
+      // Compose a MongoDB cursor so pagination and sorting happen server-side
       let cursor = songsCollection.find(songMatch);
       if (Object.keys(sortObj).length > 0) cursor = cursor.sort(sortObj);
       if (offset && offset > 0) cursor = cursor.skip(offset);
       if (first && first > 0) cursor = cursor.limit(first);
 
+      // Fetch rows, total counts, and facet metadata concurrently to reduce latency
       const [docs, totalCount, filters] = await Promise.all([
         cursor.toArray(),
         songsCollection.countDocuments(songMatch),
@@ -257,8 +271,7 @@ export const resolvers = {
         filters,
       };
     },
-    // Removed redundant block of code
-
+    // Fetch all playlists ordered by creation date for playlist overview screens
     playlists: async (
       _parent: unknown,
       _args: unknown,
@@ -274,6 +287,7 @@ export const resolvers = {
       }));
     },
 
+    // Resolve a single playlist by case-sensitive name, enabling deep-link navigation
     playlistByName: async (
       _parent: unknown,
       { name }: { name: string },
@@ -308,6 +322,7 @@ export const resolvers = {
       return docs.map(toSong);
     },
 
+    // Return songs explicitly marked as favourites
     favouriteSongs: async (
       _parent: unknown,
       _args: unknown,
@@ -317,6 +332,7 @@ export const resolvers = {
       return docs.map(toSong);
     },
 
+    // Monthly leaderboard: identifies the single song with the highest accumulated listen time
     topSongThisMonth: async (
       _parent: unknown,
       _args: unknown,
@@ -358,6 +374,7 @@ export const resolvers = {
       };
     },
 
+    // Monthly leaderboard: returns the top three artists
     topArtistsThisMonth: async (
       _parent: unknown,
       _args: unknown,
@@ -394,7 +411,7 @@ export const resolvers = {
           if (!songDoc) {
             songDoc = await songsCollection.findOne(
               {
-                artist: { $regex: r._id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" },
+                artist: { $regex: escapeRegex(r._id), $options: "i" },
                 cover: { $exists: true, $ne: "" },
               },
               { projection: { cover: 1 }, sort: { _id: 1 } }
@@ -412,6 +429,7 @@ export const resolvers = {
       return results;
     },
 
+    // Hourly aggregation for today's listening activity, used to plot the timeline chart.
     listeningTimelineThisMonth: async (
       _parent: unknown,
       _args: unknown,
@@ -419,18 +437,28 @@ export const resolvers = {
     ) => {
       const playsCol = db.collection("stats");
 
-      const monthStart = new Date();
-      monthStart.setDate(1);
-      monthStart.setHours(0, 0, 0, 0);
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+
+      const tomorrowStart = new Date(todayStart);
+      tomorrowStart.setDate(todayStart.getDate() + 1);
 
       const pipeline = [
-        { $match: { startedAt: { $gte: monthStart.toISOString() } } },
+        {
+          $match: {
+            startedAt: {
+              $gte: todayStart.toISOString(),
+              $lt: tomorrowStart.toISOString(),
+            },
+          },
+        },
         {
           $addFields: {
             bucket: {
               $dateTrunc: {
                 date: { $toDate: "$startedAt" },
                 unit: "hour",
+                timezone: APP_TIMEZONE,
               },
             },
           },
@@ -452,20 +480,26 @@ export const resolvers = {
       }));
     },
 
-    // <-- NY
+    // Combined analytics resolver powering the dashboard summary cards and timeline.
     monthlyStats: async (
       _parent: unknown,
       _args: unknown,
       { db, songsCollection }: Context,
     ) => {
-      // 1. Finn månedstart
+      // Pin the start of the current month so downstream queries are consistently scoped.
       const monthStart = new Date();
       monthStart.setDate(1);
       monthStart.setHours(0, 0, 0, 0);
 
+      // Track today's acitvity for the listening timeline chart
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+      const tomorrowStart = new Date(todayStart);
+      tomorrowStart.setDate(todayStart.getDate() + 1);
+
       const playsCol = db.collection("stats");
 
-      // --- TOP SONG (gjenbruker samme pipeline som topSongThisMonth)
+      // shows top song
       const topSongRows = await playsCol
         .aggregate([
           { $match: { startedAt: { $gte: monthStart.toISOString() } } },
@@ -500,13 +534,12 @@ export const resolvers = {
             artist: songDoc.artist,
             cover: songDoc.cover ?? null,
             year: songDoc.year ?? null,
-            // vi kaller det "playCount" i MonthlyTopSong, men det er egentlig minutter
             playCount: Math.round(best.totalListenSec / 60),
           };
         }
       }
 
-      // --- TOP ARTISTS (gjenbruker topArtistsThisMonth-pipeline)
+      // shows top 3 artists
       const topArtistRows = await playsCol
         .aggregate([
           { $match: { startedAt: { $gte: monthStart.toISOString() } } },
@@ -532,7 +565,7 @@ export const resolvers = {
           if (!songDoc) {
             songDoc = await songsCollection.findOne(
               {
-                artist: { $regex: r._id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" },
+                artist: { $regex: escapeRegex(r._id), $options: "i" },
                 cover: { $exists: true, $ne: "" },
               },
               { projection: { cover: 1 }, sort: { _id: 1 } }
@@ -542,22 +575,31 @@ export const resolvers = {
           return {
             artist: r._id,
             cover: songDoc?.cover ?? null,
-            // samme greie: minutter lyttet
+            // Convert seconds to minutes
             playCount: Math.round(r.totalListenSec / 60),
           };
         })
       );
 
-      // --- TIMELINE (gjenbruker listeningTimelineThisMonth, men mappet)
+      // --- TIMELINE 
+      // reusing listeningTimelineThisMonth but reshape the payload for the dashboard
       const timelineRows = await playsCol
         .aggregate([
-          { $match: { startedAt: { $gte: monthStart.toISOString() } } },
+          {
+            $match: {
+              startedAt: {
+                $gte: todayStart.toISOString(),
+                $lt: tomorrowStart.toISOString(),
+              },
+            },
+          },
           {
             $addFields: {
               bucket: {
                 $dateTrunc: {
                   date: { $toDate: "$startedAt" },
                   unit: "hour",
+                  timezone: APP_TIMEZONE,
                 },
               },
             },
@@ -574,7 +616,7 @@ export const resolvers = {
 
       const listeningTimeline = timelineRows.map((r) => ({
         date: r._id.toISOString(),
-        count: Math.round(r.totalListenSec / 60), // minutter i denne timen
+        count: Math.round(r.totalListenSec / 60), // minutes of listening captured in this hour
       }));
 
       return {
@@ -586,6 +628,8 @@ export const resolvers = {
   },
 
   Playlist: {
+    // Resolve the playlist's song list while preserving the original order
+    // ignoring bad IDs
     songs: async (
       parent: ApiPlaylist,
       _args: unknown,
@@ -616,6 +660,7 @@ export const resolvers = {
   },
 
   Mutation: {
+    // change the boolean favourite flag and return the API representation
     toggleFavourite: async (
       _parent: unknown,
       { id }: { id: string },
@@ -643,6 +688,7 @@ export const resolvers = {
       return toSong(updated);
     },
 
+    // Insert a new playlist document and echo it using API types
     createPlaylist: async (
       _parent: unknown,
       { input }: { input: { name: string; songIds?: string[] } },
@@ -669,6 +715,7 @@ export const resolvers = {
       };
     },
 
+    // Ensure a song exists in a playlist without duplicating entries
     addSongToPlaylist: async (
       _parent: unknown,
       { playlistId, songId }: { playlistId: string; songId: string },
@@ -691,6 +738,7 @@ export const resolvers = {
       };
     },
 
+    // Persist a playback event so analytics resolvers can aggregate listening behaviour.
     logPlay: async (
       _parent: unknown,
       { songId, durationSec }: { songId: string; durationSec: number },
