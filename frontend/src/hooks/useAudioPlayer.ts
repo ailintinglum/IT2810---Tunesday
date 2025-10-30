@@ -20,13 +20,19 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
 
   // Whenever the active song changes we trigger the log mutation with a defensive parse of the duration string.
   useEffect(() => {
-    if (!currentSong) return;
+    if (!currentSong || !currentSong.duration) return;
 
-    const parts = currentSong.duration?.split(":").map(Number);
-    const seconds =
-      parts && parts.length === 2 && parts.every((n) => Number.isFinite(n))
-        ? parts[0] * 60 + parts[1]
-        : 0;
+    // Handle duration as string (MM:SS format) or number (seconds)
+    let seconds = 0;
+    if (typeof currentSong.duration === "string") {
+      const parts = currentSong.duration.split(":").map(Number);
+      seconds =
+        parts && parts.length === 2 && parts.every((n) => Number.isFinite(n))
+          ? parts[0] * 60 + parts[1]
+          : 0;
+    } else if (typeof currentSong.duration === "number") {
+      seconds = currentSong.duration;
+    }
 
     logPlay({
       variables: {
@@ -79,10 +85,11 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
           setPlaying(true);
         })
         .catch((err) => {
-          console.error("Couldn't start to play song", err);
+          console.error("Couldn't start to play song:", err);
+          setPlaying(false);
         });
     },
-    [songsWithAudio, shuffleOn, shuffledIndices]
+    [songsWithAudio, shuffleOn, shuffledIndices],
   );
 
   // External controls exposed to pages. Each one delegates to playSongAtIndex so shuffle stays consistent.
