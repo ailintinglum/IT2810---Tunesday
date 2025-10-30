@@ -1,7 +1,6 @@
-import { useSongGrouping } from "@/hooks/useSongGrouping";
 import SongList from "@/components/SongList";
 import type { Song } from "../types/Song";
-import { useSongs } from "@/hooks/useSongs";
+import { useGroupedSongs } from "@/hooks/useGroupedSongs";
 
 interface SongBrowserProps {
   onSelect?: (song: Song) => void;
@@ -10,9 +9,7 @@ interface SongBrowserProps {
 
 // Render song groups by genre
 export default function SongBrowser({ onSelect, className = "" }: SongBrowserProps) {
-  const { songs, loading, error } = useSongs();
-
-  const groupedSongs = useSongGrouping("genre", songs);
+  const { groupedSongs, loading, error } = useGroupedSongs();
 
   if (loading) {
     return (

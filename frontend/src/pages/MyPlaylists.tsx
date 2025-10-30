@@ -25,7 +25,7 @@ export default function MyPlaylists() {
   const playlists: Playlist[] = data?.playlists ?? [];
 
   return (
-    <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] pb-20 md:pb-0">
+    <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] font-sans font-bold pb-20 md:pb-0">
       <div className="fixed top-4 right-4 z-50">
         <HomeButton />
       </div>
@@ -35,7 +35,7 @@ export default function MyPlaylists() {
           <h1 className="text-1xl sm:text-3xl md:text-3xl lg:text-3xl font-extrabold text-[#FFF6DF]">My Playlists</h1>
           {!creating && <CreateButton onClick={() => setCreating(true)} />}
         </div>
-        
+
         <PlaylistCreateSection
           creating={creating}
           onAdd={handleAddPlaylist}
@@ -44,7 +44,7 @@ export default function MyPlaylists() {
 
         {loading && <p className="text-[#FFF6DF]/70">Loading playlists...</p>}
         {error && <p className="text-red-400">Failed to load playlists</p>}
-        
+
         <ul className="space-y-2 mt-6 w-full">
           {playlists.map((playlist) => (
             <li
