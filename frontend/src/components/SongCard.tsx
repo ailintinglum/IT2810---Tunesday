@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
-import FavouriteButton from "../components/buttons/FavouriteButton";
+import { Heart } from "lucide-react";
+import MainButton from "./MainButton";
 
 type SongCardProps = {
   title: string;
@@ -19,7 +20,7 @@ type SongCardProps = {
  * 
  * Features:
  *  - Takes in the props containing all the information about the song and action handles.
- *  - Renders the FavouriteButton-component. Making it able to favourite songs.
+ *  - Renders a heart-styled MainButton so songs can be marked as favourites.
  *  - Click events are handled seperatley for the card and the favourite button, so
  * when the favourite button i clicked, it does not activate the clickevent for the rest of
  * the
@@ -77,6 +78,7 @@ export default function SongCard({
     },
     [onFavoriteClick]
   );
+  const favouriteAriaLabel = isFavorited ? "Remove from favourites" : "Add to favourites";
 
   return (
     <div
@@ -91,7 +93,24 @@ export default function SongCard({
     >
       {/* Favourite button */}
       <div className="absolute top-4 right-4 z-20" onClick={handleFavoriteClick}>
-        <FavouriteButton isFavorited={isFavorited} />
+        <MainButton
+          aria-label={favouriteAriaLabel}
+          aria-pressed={isFavorited}
+          className="transition-transform duration-200 hover:scale-110"
+          size="sm"
+          sizeClassName="h-auto w-auto"
+          iconSizeOverride={28}
+          variant="plain"
+          tone="pink"
+          icon={(iconSize) => (
+            <Heart
+              size={iconSize}
+              strokeWidth={1.5}
+              fill={isFavorited ? "#FC517C" : "none"}
+              color="#FC517C"
+            />
+          )}
+        />
       </div>
 
       <div className="relative rounded-xl overflow-hidden bg-neutral-800/70 aspect-square mb-6">

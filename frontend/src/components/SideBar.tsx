@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeftFromLine, ArrowRightFromLine } from "lucide-react";
+import { ArrowLeftFromLine, ArrowRightFromLine, Plus } from "lucide-react";
 import { useSidebar } from "@/contexts/SidebarContext";
 import { useMutation, useQuery } from "@apollo/client";
 import { CREATE_PLAYLIST, GET_PLAYLISTS } from "@/apollo/queries";
-import CreateButton from "../components/buttons/CreateButton";
 import PlaylistCreateSection from "./PlaylistCreateSection";
+import MainButton from "./MainButton";
 import type { Playlist } from "@/types/Playlist";
 
 //The SideBar component is responsible for displaying the sidebar that contains the user's playlists.
@@ -57,7 +57,7 @@ export default function SideBar() {
 
           {/* Open state */}
 
-          {/*When the sidebar is open, it looks like this. The sidebar imports the CreateButton and PlaylistCreateSection components 
+          {/*When the sidebar is open, it looks like this. The sidebar renders a MainButton alongside the PlaylistCreateSection component 
           to handle the creating of new playlists.The sidebarcomponent then maps all the playlists from the database (const data) fetched 
           with the GET_PLAYLISTS query at the top of the file. This file also handles the logic behind how the first song added to the playlist
           decideds the playlist's cover image*/}
@@ -66,7 +66,17 @@ export default function SideBar() {
               <div className="pt-15">
                 <div className="flex items-center justify-between mb-3 border-b-1 border-[#FF7C2B] pb-1">
                   <h3 className="text-2xl text-[#FFF6DF] font-bold">My playlists</h3>
-                  {!creating && <CreateButton onClick={() => setCreating(true)} />}
+                  {!creating && (
+                    <MainButton
+                      onClick={() => setCreating(true)}
+                      aria-label="Create playlist"
+                      className="shrink-0 -mt-1"
+                      size="xs"
+                      tone="orange"
+                      variant="outlineFill"
+                      icon={(iconSize) => <Plus size={iconSize} strokeWidth={2.2} />}
+                    />
+                  )}
                 </div>
 
                 <PlaylistCreateSection

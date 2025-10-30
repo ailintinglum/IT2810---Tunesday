@@ -1,15 +1,19 @@
 import "./App.css";
 
+import { useNavigate } from "react-router-dom";
+import { Heart } from "lucide-react";
 import SongBrowser from "@/components/SongBrowser";
 import SelectedSongWindow from "@/components/SelectedSongWindow";
 import SearchField from "@/components/SearchField";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
-import FavouritesPageButton from "./components/buttons/FavouritesPageButton";
-import StatsPageButton from "./components/buttons/StatsButton";
+import MainButton from "@/components/MainButton";
 
 function App() {
   //For filterbutton
 
+  const navigate = useNavigate();
+  const goToFavourites = () => navigate("/favourites");
+  const goToStats = () => navigate("/stats");
 
   return (
     <div className="bg-[#121415] min-h-screen relative">
@@ -29,12 +33,39 @@ function App() {
 
           {/* Favorites */}
           <div className="hidden md:block">
-            <FavouritesPageButton />
+            <MainButton
+              onClick={goToFavourites}
+              aria-label="Favourites"
+              title="Favourites"
+              className="mr-5"
+              size="md"
+              sizeClassName="h-auto w-auto"
+              iconSizeOverride={30}
+              variant="plain"
+              tone="cream"
+              icon={(iconSize) => (
+                <Heart size={iconSize} color="currentColor" className="transition-colors" />
+              )}
+            />
           </div>
 
           {/* Stats */}
           <div className="hidden md:block">
-            <StatsPageButton />
+            <MainButton
+              onClick={goToStats}
+              aria-label="View stats"
+              className="text-[#FFF6DF] mr-2"
+              size="md"
+              tone="cream"
+              variant="plain"
+              icon={() => (
+                <div className="flex items-end justify-center gap-[4px] transition-colors duration-150">
+                  <span className="block bg-current rounded-[2px]" style={{ width: "6px", height: "20px" }} />
+                  <span className="block bg-current rounded-[2px]" style={{ width: "6px", height: "34px" }} />
+                  <span className="block bg-current rounded-[2px]" style={{ width: "6px", height: "22px" }} />
+                </div>
+              )}
+            />
           </div>
         </div>
       </div>
