@@ -1,14 +1,11 @@
 import { useState } from "react";
+import { Play, Pause, Shuffle, SkipBack, SkipForward, Home } from "lucide-react";
+import { useParams, useNavigate } from "react-router-dom";
 import { useSongs } from "@/hooks/useSongs";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
-import PlayButton from "@/components/PlayButton";
-import ShuffleButton from "@/components/ShuffleButton";
-import PreviousButton from "@/components/PreviousButton";
-import NextButton from "@/components/NextButton";
+import MainButton from "@/components/MainButton";
 import SelectedSongWindow from "@/components/SelectedSongWindow";
-import { HomeButton } from "@/components/HomeButton";
-import { useParams } from "react-router-dom";
 import { useQuery } from "@apollo/client";
 import { GET_PLAYLIST_BY_NAME } from "@/apollo/queries";
 import type { Song } from "@/types/Song";
@@ -16,6 +13,8 @@ import SongsTableList from "@/components/SongsTableList";
 
 export default function PlaylistPage() {
   const { name: routeName } = useParams<{ name?: string }>();
+  const navigate = useNavigate();
+  const goHome = () => navigate("/");
   const isCustom = !!routeName;
 
   const playlistName = routeName ? decodeURIComponent(routeName) : "Random songs";
@@ -49,11 +48,35 @@ export default function PlaylistPage() {
     listSongs,
     shuffleOn
   );
+  const playAriaLabel = playing ? "Pause" : "Play";
+  const shuffleTone = shuffleOn ? "orange" : "pink";
+  const shuffleButtonClassName = [
+    "inline-grid items-center justify-center transition-colors translate-y-1 sm:translate-y-2",
+    shuffleOn ? "hover:text-[#FF7C2B]" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] pb-20 md:pb-0">
       <div className="fixed top-12 right-6 md:top-8 md:right-8 z-50">
-        <HomeButton />
+        <MainButton
+          onClick={goHome}
+          aria-label="Gå tilbake til hjemmesiden"
+          title="Tilbake til hjem"
+          size="lg"
+          sizeClassName="size-15"
+          iconSizeOverride={30}
+          variant="plain"
+          tone="orange"
+          className={[
+            "hidden md:flex items-center justify-center bg-[#1a1b1e] hover:bg-[#2a2b2e]",
+            "border border-[#121415] hover:border-[#FC517C] text-[#FF7C2B] hover:text-[#FF7C2B]",
+            "hover:scale-105 hover:shadow-lg hover:shadow-[#FF7C2B]/20 transition-all duration-200",
+            "focus:ring-0 focus-visible:ring-[#FC517C]/20 cursor-pointer",
+          ].join(" ")}
+          icon={(iconSize) => <Home size={iconSize} />}
+        />
       </div>
 
       <div className="w-full px-2 md:px-4 lg:px-8 py-2 md:py-4 lg:py-6">
@@ -81,10 +104,45 @@ export default function PlaylistPage() {
         </div>
 
         <div className="mt-6 flex items-end gap-5">
-          <PreviousButton onClick={previous} disabled={!hasSongs} />
-          <PlayButton playing={playing} onClick={togglePlayPause} />
-          <NextButton onClick={next} disabled={!hasSongs} />
-          <ShuffleButton active={shuffleOn} onClick={() => setShuffleOn((v) => !v)} />
+          <MainButton
+            onClick={previous}
+            aria-label="Previous song"
+            disabled={!hasSongs}
+            size="sm"
+            variant="outline"
+            icon={(iconSize) => <SkipBack size={iconSize} />}
+          />
+          <MainButton
+            onClick={togglePlayPause}
+            aria-label={playAriaLabel}
+            size="lg"
+            variant="outline"
+            icon={(iconSize) =>
+              playing ? (
+                <Pause size={iconSize} />
+              ) : (
+                <Play size={iconSize} className="translate-x-0.5" />
+              )
+            }
+          />
+          <MainButton
+            onClick={next}
+            aria-label="Next song"
+            disabled={!hasSongs}
+            size="sm"
+            variant="outline"
+            icon={(iconSize) => <SkipForward size={iconSize} />}
+          />
+          <MainButton
+            aria-label="Shuffle"
+            aria-pressed={shuffleOn}
+            onClick={() => setShuffleOn((v) => !v)}
+            size="lg"
+            variant="plain"
+            tone={shuffleTone}
+            className={shuffleButtonClassName}
+            icon={(iconSize) => <Shuffle size={iconSize} />}
+          />
         </div>
 
         {/* Songs Table */}

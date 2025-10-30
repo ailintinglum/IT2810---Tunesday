@@ -1,5 +1,7 @@
+import { useNavigate } from "react-router-dom";
+import { Home } from "lucide-react";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
-import { HomeButton } from "@/components/HomeButton";
+import MainButton from "@/components/MainButton";
 import { ListeningChart } from "@/components/ListeningChart";
 import { TopSongCard } from "@/components/TopSongCard";
 import { TopArtistsList } from "@/components/TopArtists";
@@ -7,11 +9,30 @@ import { useMonthlyStats } from "@/apollo/queries";
 
 export default function StatsPage() {
   const { topSong, topArtists, timeline, loading, error } = useMonthlyStats();
+  const navigate = useNavigate();
+  const goHome = () => navigate("/");
+  const homeButtonClassName = [
+    "hidden md:flex items-center justify-center bg-[#1a1b1e] hover:bg-[#2a2b2e]",
+    "border border-[#121415] hover:border-[#FC517C] text-[#FF7C2B] hover:text-[#FF7C2B]",
+    "hover:scale-105 hover:shadow-lg hover:shadow-[#FF7C2B]/20 transition-all duration-200",
+    "focus:ring-0 focus-visible:ring-[#FC517C]/20 cursor-pointer",
+  ].join(" ");
 
   return (
     <ResponsiveLayout className="min-h-screen bg-[#0f1617] text-[#FFF6DF] px-6 py-8 md:px-12">
       <div className="fixed top-4 right-4 z-50">
-        <HomeButton />
+        <MainButton
+          onClick={goHome}
+          aria-label="Gå tilbake til hjemmesiden"
+          title="Tilbake til hjem"
+          size="lg"
+          sizeClassName="size-15"
+          iconSizeOverride={30}
+          variant="plain"
+          tone="orange"
+          className={homeButtonClassName}
+          icon={(iconSize) => <Home size={iconSize} />}
+        />
       </div>
       
       <h1 className="text-1xl sm:text-3xl md:text-3xl lg:text-3xl font-extrabold leading-none tracking-tight text-left mb-12">
@@ -56,4 +77,3 @@ export default function StatsPage() {
     </ResponsiveLayout>
   );
 }
-

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
+import { Plus } from "lucide-react";
 import SongCard from "./SongCard";
-import CreateButton from "./CreateButton";
+import MainButton from "./MainButton";
 import { useMutation, useQuery } from "@apollo/client";
 import type { Reference } from "@apollo/client";
 import { GET_PLAYLISTS, ADD_SONG_TO_PLAYLIST, TOGGLE_FAVOURITE } from "../apollo/queries";
@@ -118,7 +119,15 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
               }}
             />
             <div className="relative flex justify-center -mt-8">
-              <CreateButton onClick={() => setMenuOpen((v) => !v)} />
+              <MainButton
+                onClick={() => setMenuOpen((v) => !v)}
+                aria-label="Create playlist"
+                className="shrink-0 -mt-1"
+                size="xs"
+                tone="orange"
+                variant="outlineFill"
+                icon={(iconSize) => <Plus size={iconSize} strokeWidth={2.2} />}
+              />
               {menuOpen && (
                 <div
                   role="menu"
