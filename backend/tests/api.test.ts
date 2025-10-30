@@ -14,8 +14,8 @@ import {
 
 type GraphQLData<T> = NonNullable<T>;
 
-// This test file is a full end-to-end test of the public GraphQL API.
-// Pre-generated ObjectIds we will reuse for deterministic assertions.
+// This test file is a full end-to-end test of the public GraphQL API
+// Pre-generated ObjectIds we will reuse for deterministic assertions
 const songIds = {
   aurora: new ObjectId("65b0c0a0a0a0a0a0a0a0a0a1"),
   midnight: new ObjectId("65b0c0a0a0a0a0a0a0a0a0a2"),
@@ -70,7 +70,7 @@ describe("GraphQL API end-to-end", () => {
   let songsCollection: Collection<DbSong>;
   let server: ApolloServer<Context>;
 
-  // This simulates a client making a query/mutation.
+  // simulates a client making a query/mutation
   async function runOperation<T>(
     query: string,
     variables?: Record<string, unknown>,
@@ -87,7 +87,7 @@ describe("GraphQL API end-to-end", () => {
 
     const { singleResult } = response.body;
 
-    // If the GraphQL operation had any resolver errors, fail loudly here so the test doesn't silently pass with partial data.
+    // If the GraphQL operation had any resolver errors, fail loudly here so the test doesn't silently pass with partial data
     if (singleResult.errors?.length) {
       throw new Error(singleResult.errors.map((e) => e.message).join("\n"));
     }
@@ -99,7 +99,7 @@ describe("GraphQL API end-to-end", () => {
     return singleResult.data;
   }
 
-  // reset DB state before each test run.
+  // reset DB state before each test run
   async function seedDatabase() {
     await Promise.all([
       songsCollection.deleteMany({}),
@@ -132,7 +132,7 @@ describe("GraphQL API end-to-end", () => {
       genre: "text",
     });
 
-    // 5. Spin up a real ApolloServer using our schema + resolvers.
+    // Spin up an ApolloServer using the real schema + resolvers.
     server = new ApolloServer<Context>({
       typeDefs,
       resolvers,
@@ -153,47 +153,80 @@ describe("GraphQL API end-to-end", () => {
     await seedDatabase();
   });
 
-  // Query.songs with pagination / filtering / sorting
-  it("returns paginated and sorted songs with filter applied", async () => {
-    const data = await runOperation<{
-      songs: { songs: ApiSong[]; totalCount: number };
-    }>(
-      `
-        query Songs($first: Int, $offset: Int, $filter: FilterInput, $sort: SortInput) {
-          songs(first: $first, offset: $offset, filter: $filter, sort: $sort) {
-            totalCount
-            songs {
-              id
-              title
-              artist
-              genre
-              year
+  // Covers Query.songs end to end including filter facets and custom sort modes
+  it("returns filtered song pages with accurate facets and sort modes", async () => {
+    const SONGS_QUERY = `
+      query Songs($first: Int, $offset: Int, $filter: FilterInput, $sort: SortInput, $sortMode: SongSortMode) {
+        songs(first: $first, offset: $offset, filter: $filter, sort: $sort, sortMode: $sortMode) {
+          totalCount
+          songs {
+            id
+            title
+            artist
+            genre
+            year
+          }
+          filters {
+            genres {
+              value
+              count
+            }
+            artists {
+              value
+              count
             }
           }
         }
-      `,
-      {
-        first: 2,
-        offset: 0,
-        filter: { search: "Aurora", genre: "Pop" },
-        sort: { field: "TITLE", order: "DESC" },
-      },
-    );
+      }
+    `;
 
-    // We expect exactly one match: Aurora Skies (Pop).
-    expect(data.songs.totalCount).toBe(1);
-    expect(data.songs.songs).toHaveLength(1);
-    expect(data.songs.songs[0]).toMatchObject({
-      id: songIds.aurora.toHexString(),
-      title: "Aurora Skies",
-      artist: "Freya Sol",
-      genre: "Pop",
-      year: 2024,
+    const filtered = await runOperation<{
+      songs: {
+        totalCount: number;
+        songs: Pick<ApiSong, "id" | "title" | "artist" | "genre" | "year">[];
+        filters: {
+          genres: { value: string; count: number }[];
+          artists: { value: string; count: number }[];
+        };
+      };
+    }>(SONGS_QUERY, {
+      first: 5,
+      offset: 0,
+      filter: { search: "Aurora", genre: "Pop" },
+      sort: { field: "TITLE", order: "DESC" },
     });
+
+    expect(filtered.songs.totalCount).toBe(1);
+    expect(filtered.songs.songs).toEqual([
+      expect.objectContaining({
+        id: songIds.aurora.toHexString(),
+        title: "Aurora Skies",
+        artist: "Freya Sol",
+        genre: "Pop",
+        year: 2024,
+      }),
+    ]);
+    expect(filtered.songs.filters.genres).toEqual([{ value: "Pop", count: 1 }]);
+    expect(filtered.songs.filters.artists).toEqual([{ value: "Freya Sol", count: 1 }]);
+
+    const alphabetical = await runOperation<{
+      songs: {
+        songs: Pick<ApiSong, "id" | "title">[];
+      };
+    }>(SONGS_QUERY, {
+      first: 2,
+      offset: 0,
+      sortMode: "TITLE_ASC",
+    });
+
+    expect(alphabetical.songs.songs.map((song) => song.title)).toEqual([
+      "Aurora Skies",
+      "Fjord Echoes",
+    ]);
   });
 
-  // Playlist + favourites round trip (mutations + follow-up queries reflect the updates)
-  it("allows managing favourites and playlists through the API", async () => {
+  // Covers playlist lifecycle, favourite toggling, playlist resolvers, and Query.playlists ordering
+  it("manages favourites and playlists across queries and resolvers", async () => {
     const toggle = await runOperation<{
       toggleFavourite: ApiSong;
     }>(
@@ -209,13 +242,11 @@ describe("GraphQL API end-to-end", () => {
       { id: songIds.aurora.toHexString() },
     );
 
-    // After toggling, Aurora Skies should now be favourite: true
     expect(toggle.toggleFavourite).toMatchObject({
       id: songIds.aurora.toHexString(),
       favourite: true,
     });
 
-    // Query favouriteSongs should now return Aurora.
     const favourites = await runOperation<{
       favouriteSongs: ApiSong[];
     }>(
@@ -233,7 +264,6 @@ describe("GraphQL API end-to-end", () => {
       expect.objectContaining({ id: songIds.aurora.toHexString() }),
     ]);
 
-    // Create a playlist containing Aurora.
     const createdPlaylist = await runOperation<{
       createPlaylist: ApiPlaylist;
     }>(
@@ -260,7 +290,6 @@ describe("GraphQL API end-to-end", () => {
       songIds.aurora.toHexString(),
     ]);
 
-    // Add another song to that same playlist.
     const updatedPlaylist = await runOperation<{
       addSongToPlaylist: ApiPlaylist;
     }>(
@@ -279,13 +308,15 @@ describe("GraphQL API end-to-end", () => {
       },
     );
 
-    // After update, the playlist should contain BOTH aurora + fjord.
     expect(updatedPlaylist.addSongToPlaylist.songIds).toEqual([
       songIds.aurora.toHexString(),
       songIds.fjord.toHexString(),
     ]);
 
-    // Fetch playlistByName and confirm songs are returned in the correct order.
+    await db
+      .collection("playlists")
+      .updateOne({ _id: new ObjectId(playlistId) }, { $push: { songIds: "bad-id" } });
+
     const playlist = await runOperation<{
       playlistByName: ApiPlaylist & { songs: ApiSong[] };
     }>(
@@ -305,21 +336,62 @@ describe("GraphQL API end-to-end", () => {
       { name: "Focus Flow" },
     );
 
-    expect(playlist.playlistByName?.songIds).toEqual([
+    expect(playlist.playlistByName?.songs.map((song) => song.id)).toEqual([
       songIds.aurora.toHexString(),
       songIds.fjord.toHexString(),
     ]);
 
-    // playlistByName.songs should be resolved via Playlist.songs resolver,
-    // keeping the same order as songIds.
-    expect(playlist.playlistByName?.songs.map((s) => s.id)).toEqual([
-      songIds.aurora.toHexString(),
-      songIds.fjord.toHexString(),
+    const secondPlaylist = await runOperation<{
+      createPlaylist: ApiPlaylist;
+    }>(
+      `
+        mutation CreatePlaylist($input: CreatePlaylistInput!) {
+          createPlaylist(input: $input) {
+            id
+            name
+            songIds
+            createdAt
+          }
+        }
+      `,
+      {
+        input: {
+          name: "Ambient Breaks",
+          songIds: [songIds.midnight.toHexString()],
+        },
+      },
+    );
+
+    expect(secondPlaylist.createPlaylist.songIds).toEqual([
+      songIds.midnight.toHexString(),
+    ]);
+
+    const playlistOverview = await runOperation<{
+      playlists: ApiPlaylist[];
+    }>(
+      `
+        query AllPlaylists {
+          playlists {
+            id
+            name
+            songIds
+            createdAt
+          }
+        }
+      `,
+    );
+
+    expect(playlistOverview.playlists.map((p) => p.name)).toEqual([
+      "Ambient Breaks",
+      "Focus Flow",
     ]);
   });
 
-  // Error handling for invalid IDs in mutations
-  it("rejects operations on missing entities with clear errors", async () => {
+  // Covers negative mutation paths for missing songs and playlists
+  it("rejects operations on missing resources with clear errors", async () => {
+    const missingSongId = new ObjectId().toHexString();
+    const missingPlaylistId = new ObjectId().toHexString();
+
     await expect(
       runOperation(
         `
@@ -329,11 +401,10 @@ describe("GraphQL API end-to-end", () => {
             }
           }
         `,
-        { id: new ObjectId().toHexString() },
+        { id: missingSongId },
       ),
     ).rejects.toThrow("Song not found");
 
-    // addSongToPlaylist with a non-existent playlist should throw "Playlist not found after update".
     await expect(
       runOperation(
         `
@@ -343,14 +414,43 @@ describe("GraphQL API end-to-end", () => {
             }
           }
         `,
-        { playlistId: new ObjectId().toHexString(), songId: songIds.aurora.toHexString() },
+        { playlistId: missingPlaylistId, songId: songIds.aurora.toHexString() },
       ),
     ).rejects.toThrow("Playlist not found after update");
+
+    await expect(
+      runOperation(
+        `
+          mutation LogPlay($songId: ID!, $duration: Int!) {
+            logPlay(songId: $songId, durationSec: $duration)
+          }
+        `,
+        { songId: missingSongId, duration: 180 },
+      ),
+    ).rejects.toThrow("Song not found");
   });
 
-  // 4. Queries should "fail gracefully" when nothing matches
-  it("returns empty search and null playlist lookups when nothing matches", async () => {
-    const search = await runOperation<{
+  // Covers searchSongs resolver including fuzzy matches and blank-query guard rails.
+  it("searches songs and ignores blank queries", async () => {
+    const results = await runOperation<{
+      searchSongs: ApiSong[];
+    }>(
+      `
+        query SearchSongs($query: String!) {
+          searchSongs(query: $query) {
+            id
+            title
+          }
+        }
+      `,
+      { query: "Express" },
+    );
+
+    expect(results.searchSongs.map((song) => song.id)).toEqual([
+      songIds.midnight.toHexString(),
+    ]);
+
+    const empty = await runOperation<{
       searchSongs: ApiSong[];
     }>(
       `
@@ -360,36 +460,20 @@ describe("GraphQL API end-to-end", () => {
           }
         }
       `,
-      { query: "nonexistent track" },
+      { query: "    " },
     );
 
-    expect(search.searchSongs).toHaveLength(0);
-
-    const playlist = await runOperation<{
-      playlistByName: ApiPlaylist | null;
-    }>(
-      `
-        query PlaylistByName($name: String!) {
-          playlistByName(name: $name) {
-            id
-          }
-        }
-      `,
-      { name: "Unknown Playlist" },
-    );
-
-    expect(playlist.playlistByName).toBeNull();
+    expect(empty.searchSongs).toEqual([]);
   });
 
-  // 5. Stats flow: log plays for some songs, ask for topSongThisMonth, ask for monthlyStats
-  it("aggregates listening statistics for the current month", async () => {
-    // We'll simulate listening to "Midnight Express" multiple times
-    const playDurations = [180, 240, 120];
+  // Covers analytics resolvers: top song, top artists, hourly timeline, and monthly rollups
+  it("aggregates playback analytics across queries", async () => {
+    const midnightDurations = [180, 240, 120];
+    const auroraDurations = [360];
+    const fjordDurations = [60];
 
-    for (const duration of playDurations) {
-      await runOperation<{
-        logPlay: boolean;
-      }>(
+    for (const duration of midnightDurations) {
+      await runOperation(
         `
           mutation LogPlay($songId: ID!, $duration: Int!) {
             logPlay(songId: $songId, durationSec: $duration)
@@ -399,18 +483,33 @@ describe("GraphQL API end-to-end", () => {
       );
     }
 
-    await runOperation<{
-      logPlay: boolean;
-    }>(
-      `
-        mutation LogPlay($songId: ID!, $duration: Int!) {
-          logPlay(songId: $songId, durationSec: $duration)
-        }
-      `,
-      { songId: songIds.aurora.toHexString(), duration: 360 },
-    );
+    for (const duration of auroraDurations) {
+      await runOperation(
+        `
+          mutation LogPlay($songId: ID!, $duration: Int!) {
+            logPlay(songId: $songId, durationSec: $duration)
+          }
+        `,
+        { songId: songIds.aurora.toHexString(), duration },
+      );
+    }
 
-    // Ask the server which song was "top" this month in terms of total listening seconds.
+    for (const duration of fjordDurations) {
+      await runOperation(
+        `
+          mutation LogPlay($songId: ID!, $duration: Int!) {
+            logPlay(songId: $songId, durationSec: $duration)
+          }
+        `,
+        { songId: songIds.fjord.toHexString(), duration },
+      );
+    }
+
+    const totalThisHour =
+      midnightDurations.reduce((sum, value) => sum + value, 0) +
+      auroraDurations.reduce((sum, value) => sum + value, 0) +
+      fjordDurations.reduce((sum, value) => sum + value, 0);
+
     const topSong = await runOperation<{
       topSongThisMonth: {
         id: string;
@@ -429,22 +528,71 @@ describe("GraphQL API end-to-end", () => {
       `,
     );
 
-    // We expect "Midnight Express" to win because we listened to it 540s total vs Aurora's 360s.
     expect(topSong.topSongThisMonth).toMatchObject({
       id: songIds.midnight.toHexString(),
       title: "Midnight Express",
-      totalListenSec: playDurations.reduce((sum, value) => sum + value, 0),
+      totalListenSec: midnightDurations.reduce((sum, value) => sum + value, 0),
     });
 
-    // Now ask monthlyStats: topSong (with minutes), topArtists, listeningTimeline grouped by time bucket
+    const topArtists = await runOperation<{
+      topArtistsThisMonth: { artist: string; totalListenSec: number; cover: string | null }[];
+    }>(
+      `
+        query TopArtistsThisMonth {
+          topArtistsThisMonth {
+            artist
+            totalListenSec
+            cover
+          }
+        }
+      `,
+    );
+
+    expect(topArtists.topArtistsThisMonth).toEqual([
+      {
+        artist: "Oslo Lines",
+        totalListenSec: midnightDurations.reduce((sum, value) => sum + value, 0),
+        cover: "https://example.com/midnight.jpg",
+      },
+      {
+        artist: "Freya Sol",
+        totalListenSec: auroraDurations[0],
+        cover: "https://example.com/aurora.jpg",
+      },
+      {
+        artist: "Mari Wave",
+        totalListenSec: fjordDurations[0],
+        cover: "https://example.com/fjord.jpg",
+      },
+    ]);
+
+    const timeline = await runOperation<{
+      listeningTimelineThisMonth: { time: string; totalListenSec: number }[];
+    }>(
+      `
+        query ListeningTimelineThisMonth {
+          listeningTimelineThisMonth {
+            time
+            totalListenSec
+          }
+        }
+      `,
+    );
+
+    expect(timeline.listeningTimelineThisMonth.length).toBeGreaterThan(0);
+    expect(
+      timeline.listeningTimelineThisMonth.map((point) => point.totalListenSec),
+    ).toContain(totalThisHour);
+
     const monthlyStats = await runOperation<{
       monthlyStats: {
         topSong: {
           title: string;
           artist: string;
-          playCount: number; // minutes listened
+          cover: string | null;
+          playCount: number;
         } | null;
-        topArtists: { artist: string; playCount: number }[];
+        topArtists: { artist: string; cover: string | null; playCount: number }[];
         listeningTimeline: { date: string; count: number }[];
       };
     }>(
@@ -454,10 +602,12 @@ describe("GraphQL API end-to-end", () => {
             topSong {
               title
               artist
+              cover
               playCount
             }
             topArtists {
               artist
+              cover
               playCount
             }
             listeningTimeline {
@@ -472,18 +622,35 @@ describe("GraphQL API end-to-end", () => {
     expect(monthlyStats.monthlyStats.topSong).toMatchObject({
       title: "Midnight Express",
       artist: "Oslo Lines",
-      playCount: Math.round(playDurations.reduce((sum, value) => sum + value, 0) / 60),
+      cover: "https://example.com/midnight.jpg",
+      playCount: Math.round(
+        midnightDurations.reduce((sum, value) => sum + value, 0) / 60,
+      ),
     });
 
-    // topArtists should include both artists we listened to.
-    const artistNames = monthlyStats.monthlyStats.topArtists.map((artist) => artist.artist);
-    expect(artistNames).toContain("Oslo Lines");
-    expect(artistNames).toContain("Freya Sol");
+    expect(monthlyStats.monthlyStats.topArtists).toEqual([
+      {
+        artist: "Oslo Lines",
+        cover: "https://example.com/midnight.jpg",
+        playCount: Math.round(
+          midnightDurations.reduce((sum, value) => sum + value, 0) / 60,
+        ),
+      },
+      {
+        artist: "Freya Sol",
+        cover: "https://example.com/aurora.jpg",
+        playCount: Math.round(auroraDurations[0] / 60),
+      },
+      {
+        artist: "Mari Wave",
+        cover: "https://example.com/fjord.jpg",
+        playCount: Math.round(fjordDurations[0] / 60),
+      },
+    ]);
 
-    // Timeline should not be empty and should only contain valid non-negative counts.
     expect(monthlyStats.monthlyStats.listeningTimeline.length).toBeGreaterThan(0);
     expect(
-      monthlyStats.monthlyStats.listeningTimeline.every((point) => point.count >= 0),
-    ).toBe(true);
+      monthlyStats.monthlyStats.listeningTimeline.map((point) => point.count),
+    ).toContain(Math.round(totalThisHour / 60));
   });
 });

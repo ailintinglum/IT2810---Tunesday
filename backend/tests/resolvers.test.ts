@@ -90,7 +90,7 @@ describe("resolvers", () => {
   });
 
   describe("Query.songs", () => {
-    // Offset beyond total should yield an empty slice while keeping count intact.
+    // Offset beyond total should yield an empty slice while keeping count intact
     it("returns empty array when offset exceeds total", async () => {
       const result = await resolvers.Query.songs(
         null,
@@ -102,7 +102,7 @@ describe("resolvers", () => {
       expect(result.songs).toHaveLength(0);
     });
 
-    // Combined search term and genre filters resolve the specific matching track.
+    // Combined search term and genre filters resolve the specific matching track
     it("applies search and genre filtering together", async () => {
       const result = await resolvers.Query.songs(
         null,
@@ -187,7 +187,7 @@ describe("resolvers", () => {
   });
 
   describe("Query.playlistByName", () => {
-    // Missing playlists report null rather than throwing.
+    // Missing playlists report null rather than throwing
     it("returns null when playlist is not found", async () => {
       const playlist = await resolvers.Query.playlistByName(
         null,
@@ -200,7 +200,7 @@ describe("resolvers", () => {
   });
 
   describe("Mutation.toggleFavourite", () => {
-    // Mutating a non-existent song surfaces the resolver error.
+    // Mutating a non-existent song surfaces the resolver error
     it("throws when toggling a non-existing song", async () => {
       await expect(
         resolvers.Mutation.toggleFavourite(
@@ -213,7 +213,7 @@ describe("resolvers", () => {
   });
 
   describe("Mutation.addSongToPlaylist", () => {
-    // Add to playlist fails cleanly if the playlist is missing.
+    // Add to playlist fails cleanly if the playlist is missing
     it("throws when playlist does not exist", async () => {
       await expect(
         resolvers.Mutation.addSongToPlaylist(
@@ -226,7 +226,7 @@ describe("resolvers", () => {
   });
 
   describe("Mutation.logPlay", () => {
-    // Log play must reject unknown song IDs.
+    // Log play must reject unknown song IDs
     it("fails if song cannot be located", async () => {
       await expect(
         resolvers.Mutation.logPlay(
@@ -237,7 +237,7 @@ describe("resolvers", () => {
       ).rejects.toThrow("Song not found");
     });
 
-    // Successful log play writes a stats document for later aggregation.
+    // Successful log play writes a stats document for later aggregation
     it("records stats documents for valid songs", async () => {
       const ctx = getContext();
 
@@ -263,7 +263,7 @@ describe("resolvers", () => {
       expect(stats.listeningTimeline).toHaveLength(0);
     });
 
-    // Sample stats populate top song/audio timeline with non-negative counts.
+    // Sample stats populate top song/audio timeline with non-negative counts
     it("aggregates top song and artists when stats exist", async () => {
       const playsCol = db.collection("stats");
       await playsCol.insertMany([

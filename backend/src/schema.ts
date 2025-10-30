@@ -10,6 +10,7 @@ export const typeDefs = /* GraphQL */ `
     genre: String!
     cover: String!
     audioUrl: String
+    year: Int
     favourite: Boolean
   }
 
