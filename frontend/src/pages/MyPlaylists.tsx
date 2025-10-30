@@ -5,8 +5,8 @@ import ResponsiveLayout from "@/components/ResponsiveLayout";
 import type { Playlist } from "@/types/Playlist";
 import { GET_PLAYLISTS, CREATE_PLAYLIST } from "@/apollo/queries";
 import { useMutation, useQuery } from "@apollo/client";
-import CreateButton from "@/components/CreateButton";
-import { HomeButton } from "@/components/HomeButton";
+import CreateButton from "@/components/buttons/CreateButton";
+import { HomeButton } from "@/components/buttons/HomeButton";
 
 export default function MyPlaylists() {
   const [creating, setCreating] = useState(false);

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import SongCard from "./SongCard";
-import CreateButton from "./CreateButton";
+import CreateButton from "../components/buttons/CreateButton";
 import { useMutation, useQuery } from "@apollo/client";
 import type { Reference } from "@apollo/client";
 import { GET_PLAYLISTS, ADD_SONG_TO_PLAYLIST, TOGGLE_FAVOURITE } from "../apollo/queries";

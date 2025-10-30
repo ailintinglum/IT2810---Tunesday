@@ -4,7 +4,7 @@ import { ArrowLeftFromLine, ArrowRightFromLine } from "lucide-react";
 import { useSidebar } from "@/contexts/SidebarContext";
 import { useMutation, useQuery } from "@apollo/client";
 import { CREATE_PLAYLIST, GET_PLAYLISTS } from "@/apollo/queries";
-import CreateButton from "./CreateButton";
+import CreateButton from "../components/buttons/CreateButton";
 import PlaylistCreateSection from "./PlaylistCreateSection";
 import type { Playlist } from "@/types/Playlist";
 

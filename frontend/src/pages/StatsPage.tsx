@@ -1,5 +1,5 @@
 import ResponsiveLayout from "@/components/ResponsiveLayout";
-import { HomeButton } from "@/components/HomeButton";
+import { HomeButton } from "@/components/buttons/HomeButton";
 import { ListeningChart } from "@/components/ListeningChart";
 import { TopSongCard } from "@/components/TopSongCard";
 import { TopArtistsList } from "@/components/TopArtists";

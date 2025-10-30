@@ -4,8 +4,8 @@ import SongBrowser from "@/components/SongBrowser";
 import SelectedSongWindow from "@/components/SelectedSongWindow";
 import SearchField from "@/components/SearchField";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
-import FavouritesPageButton from "./components/FavouritesPageButton";
-import StatsPageButton from "./components/StatsButton";
+import FavouritesPageButton from "./components/buttons/FavouritesPageButton";
+import StatsPageButton from "./components/buttons/StatsButton";
 
 function App() {
   //For filterbutton

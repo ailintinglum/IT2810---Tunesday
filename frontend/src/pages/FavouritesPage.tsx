@@ -1,7 +1,7 @@
 import { useQuery } from "@apollo/client";
 import { GET_FAVOURITES } from "@/apollo/queries";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
-import { HomeButton } from "@/components/HomeButton";
+import { HomeButton } from "@/components/buttons/HomeButton";
 import SelectedSongWindow from "@/components/SelectedSongWindow";
 import SongsTableList from "@/components/SongsTableList";
 import type { Song } from "@/types/Song";

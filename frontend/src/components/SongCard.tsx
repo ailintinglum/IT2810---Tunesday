@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import FavouriteButton from "./FavouriteButton";
+import FavouriteButton from "../components/buttons/FavouriteButton";
 
 type SongCardProps = {
   title: string;

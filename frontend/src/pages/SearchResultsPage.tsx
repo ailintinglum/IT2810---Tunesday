@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
 import SelectedSongWindow from "@/components/SelectedSongWindow";
-import { HomeButton } from "@/components/HomeButton";
+import { HomeButton } from "@/components/buttons/HomeButton";
 import { useSongs } from "@/hooks/useSongs";
 import SongsTableList from "@/components/SongsTableList";
 import type { Song } from "@/types/Song";
