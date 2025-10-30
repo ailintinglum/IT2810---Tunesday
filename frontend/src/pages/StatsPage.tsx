@@ -44,7 +44,7 @@ export default function StatsPage() {
       </div>
 
       <div className="max-w-6xl mx-auto w-full mb-24">
-        <h2 className="text-2xl mb-6 text-[#FFF6DF]">This month's listening</h2>
+        <h2 className="text-2xl mb-6 text-[#FFF6DF]">Today's listening</h2>
         {timeline.length > 0 ? (
           <div className="w-full h-[400px]">
             <ListeningChart data={timeline} />
@@ -56,3 +56,4 @@ export default function StatsPage() {
     </ResponsiveLayout>
   );
 }
+

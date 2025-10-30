@@ -6,7 +6,7 @@ export const typeDefs = /* GraphQL */ `
     title: String!
     artist: String!
     album: String!
-    duration: String
+    duration: Int!
     genre: String!
     cover: String!
     audioUrl: String

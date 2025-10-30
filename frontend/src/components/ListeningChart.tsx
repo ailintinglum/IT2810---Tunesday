@@ -18,13 +18,21 @@ interface ListeningChartProps {
 }
 
 export function ListeningChart({ data }: ListeningChartProps) {
-  // gjør om sekunder -> minutter og ISO -> "Oct 28"
-  const chartData = data.map((point) => ({
-    time: new Date(point.time).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-    }),
-    minutes: Math.round(point.totalListenSec / 60),
+  // Aggregate totals per hour so the chart always spans midnight -> 11 PM.
+  const hourlyTotals = new Array(24).fill(0);
+
+  for (const point of data) {
+    const parsed = new Date(point.time);
+    if (Number.isNaN(parsed.getTime())) continue;
+    const hour = parsed.getHours();
+    if (hour >= 0 && hour < 24) {
+      hourlyTotals[hour] += point.totalListenSec;
+    }
+  }
+
+  const chartData = hourlyTotals.map((seconds, hour) => ({
+    time: formatHourLabel(hour),
+    minutes: Math.round(seconds / 60),
   }));
 
   return (
@@ -38,6 +46,9 @@ export function ListeningChart({ data }: ListeningChartProps) {
               dataKey="time"
               stroke="#FFF6DF"
               tick={{ fill: "#FFF6DF" }}
+              interval={2}
+              minTickGap={10}
+              tickMargin={8}
               style={{ fontSize: "14px" }}
             />
 
@@ -67,7 +78,7 @@ export function ListeningChart({ data }: ListeningChartProps) {
             />
 
             <Line
-              type="monotone"
+              type="linear"
               dataKey="minutes"
               stroke="#FF7C2B"
               strokeWidth={3}
@@ -80,3 +91,10 @@ export function ListeningChart({ data }: ListeningChartProps) {
     </div>
   );
 }
+
+function formatHourLabel(hour: number): string {
+  const normalized = hour % 12 || 12;
+  const period = hour < 12 ? "AM" : "PM";
+  return `${normalized} ${period}`;
+}
+

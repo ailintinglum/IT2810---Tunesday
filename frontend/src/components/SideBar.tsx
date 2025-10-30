@@ -20,7 +20,6 @@ export default function SideBar() {
     refetchQueries: [{ query: GET_PLAYLISTS }],
   });
 
-
   async function handleAddPlaylist(name: string) {
     await createPlaylist({ variables: { input: { name } } });
     setCreating(false);
@@ -32,7 +31,7 @@ export default function SideBar() {
     <div id="SideBar" className="hidden md:block fixed top-0 left-0 h-screen z-20">
       {/* Mobile overlay background - only for tablet when sidebar might overlay */}
       {isOpen && (
-        <div 
+        <div
           className="lg:hidden fixed inset-0 bg-black bg-opacity-50 z-10"
           onClick={toggleSidebar}
         />
@@ -47,12 +46,14 @@ export default function SideBar() {
         >
           <button
             onClick={toggleSidebar}
-            className={`absolute top-1/2 -translate-y-1/2 bg-[#151819] rounded-full text-[#FF7C2B] p-1 border-2 border-[#FC517C] transition-all duration-300 ${isOpen ? "right-4 sm:right-0 sm:translate-x-1/2" : "right-0 translate-x-1/2"
-              }`}
+            aria-label={isOpen ? "Close sidebar" : "Open sidebar"}
+            title={isOpen ? "Close sidebar" : "Open sidebar"}
+            className={`absolute top-1/2 -translate-y-1/2 bg-[#151819] rounded-full text-[#FF7C2B] p-1 border-2 border-[#FC517C] transition-all duration-300 cursor-pointer ${
+              isOpen ? "right-4 sm:right-0 sm:translate-x-1/2" : "right-0 translate-x-1/2"
+            }`}
           >
             {isOpen ? <ArrowLeftFromLine size={36} /> : <ArrowRightFromLine size={36} />}
           </button>
-
 
           {/* Open state */}
 
@@ -75,42 +76,47 @@ export default function SideBar() {
                 />
               </div>
 
-            <div className="-mt-2 overflow-y-auto scrollbar-hide pb-4">
-              <ul className="mt-4 flex flex-col gap-3 md:gap-5">
-                {loading && <li className="text-[#FFF6DF]/70 text-sm md:text-base">Loading playlists…</li>}
-                {error && <li className="text-red-400 text-sm md:text-base">Failed to load playlists</li>}
-                {!loading && !error && playlists.length === 0 && (
-                  <li className="text-[#FFF6DF]/70 italic text-sm md:text-base">No playlists yet</li>
-                )}
-                {playlists.map((pl) => (
-                  <li key={pl.id}>
-                    <button
-                      type="button"
-                      className="group flex items-center gap-2 text-left w-full"
-                      onClick={() => navigate(`/playlist/custom/${encodeURIComponent(pl.name)}`)}
-                    >
-                      {pl.songs?.[0]?.cover ? (
-                        <img
-                          src={pl.songs[0].cover}
-                          alt={`${pl.name} cover`}
-                          className="h-6 w-6 md:h-8 md:w-8 rounded-md object-cover bg-[#2E3335] group-hover:opacity-90 transition flex-shrink-0"
-                        />
-                      ) : (
-                        <div className="h-6 w-6 md:h-8 md:w-8 rounded-md bg-[#2E3335] group-hover:opacity-90 transition flex-shrink-0" />
-                      )}
-                      <span className="text-[#FFF6DF] text-lg md:text-xl transition-colors truncate group-hover:text-[#FF7C2B]">
-                        {pl.name}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </>
-        )}
+              <div className="-mt-2 overflow-y-auto scrollbar-hide pb-4">
+                <ul className="mt-4 flex flex-col gap-3 md:gap-5">
+                  {loading && (
+                    <li className="text-[#FFF6DF]/70 text-sm md:text-base">Loading playlists…</li>
+                  )}
+                  {error && (
+                    <li className="text-red-400 text-sm md:text-base">Failed to load playlists</li>
+                  )}
+                  {!loading && !error && playlists.length === 0 && (
+                    <li className="text-[#FFF6DF]/70 italic text-sm md:text-base">
+                      No playlists yet
+                    </li>
+                  )}
+                  {playlists.map((pl) => (
+                    <li key={pl.id}>
+                      <button
+                        type="button"
+                        className="group flex items-center gap-2 text-left w-full"
+                        onClick={() => navigate(`/playlist/custom/${encodeURIComponent(pl.name)}`)}
+                      >
+                        {pl.songs?.[0]?.cover ? (
+                          <img
+                            src={pl.songs[0].cover}
+                            alt={`${pl.name} cover`}
+                            className="h-6 w-6 md:h-8 md:w-8 rounded-md object-cover bg-[#2E3335] group-hover:opacity-90 transition flex-shrink-0"
+                          />
+                        ) : (
+                          <div className="h-6 w-6 md:h-8 md:w-8 rounded-md bg-[#2E3335] group-hover:opacity-90 transition flex-shrink-0" />
+                        )}
+                        <span className="text-[#FFF6DF] text-lg md:text-xl transition-colors truncate group-hover:text-[#FF7C2B]">
+                          {pl.name}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </>
+          )}
         </aside>
       </div>
     </div>
   );
-
 }

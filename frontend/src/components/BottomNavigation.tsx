@@ -31,7 +31,7 @@ export default function BottomNavigation() {
       icon: <BarChart size={25} />,
       path: "/stats",
     },
-    
+
   ];
 
   return (
@@ -40,11 +40,10 @@ export default function BottomNavigation() {
         <button
           key={item.label}
           onClick={() => navigate(item.path)}
-          className={`flex flex-col items-center text-xs font-bold transition-colors ${
-            location.pathname === item.path
+          className={`flex flex-col items-center text-xs  transition-colors ${location.pathname === item.path
               ? "text-[#FF7C2B]"
               : "text-[#FFF6DF] hover:text-[#FF7C2B]"
-          }`}
+            }`}
         >
           {item.icon}
           <span className="mt-1">{item.label}</span>

@@ -6,14 +6,27 @@ type Props = {
   onSelect?: (song: Song) => void;
 };
 
+/**
+ * The SongList component displays a horizontally scrollable list of songs under a category header.
+ * 
+ * The component renders a categorized row of songs (for example "pop", "rock" etc.), 
+ * with the songs displayed as a card showing the cover image, title and artist. The
+ * list scrolls horizontally, making it ideal for browsing large music collections organized by genre.
+ * 
+ * Features:
+ * - Horizontal scrolling layout for easy browsing
+ * - Hover effects: cards scale up and show background on interaction
+ * - Click handling: triggers onSelect callback when a song is clicked. onSelect gets
+ * passed down from parent component (like SongBrowser).
+ */
 export default function SongList({ songs: songsProp = [], category, onSelect }: Props) {
-  // Use provided songs
+  // Uses the provided songs and category
   const songsToShow = songsProp;
-  const categoryName = category || "KATEGORI";
+  const categoryName = category || "CATEGORY";
   return (
     <div className="mt-1.5 md:mt-5 w-full">
       <div className="flex flex-col gap-1 mb-2">
-        <h3 className="text-[#FFF6DF] flex text-lg">{categoryName.toUpperCase()}</h3>
+        <h3 className="text-[#FFF6DF] flex text-2xl">{categoryName.toUpperCase()}</h3>
         <div className="border-t border-[#FC517C] w-75 md:w-150" />
       </div>
       <div className="mt-1 md:mt-4 w-full">
@@ -24,17 +37,17 @@ export default function SongList({ songs: songsProp = [], category, onSelect }: 
               key={song.id}
               type="button"
               onClick={() => onSelect?.(song)}
-              className="flex flex-col items-center rounded-xl transition-transform duration-300 cursor-pointer"
+              className="flex flex-col h-60 items-center rounded-xl transition-all duration-300 cursor-pointer hover:scale-110 hover:bg-[#1b1d1e] pt-3"
             >
               <img
                 src={song.cover}
                 alt={song.title}
                 className="w-28 h-28 md:w-36 md:h-36 object-cover rounded-lg"
               />
-              <span className="text-[#FFF6DF] text-center text-sm md:text-lg font-semibold truncate w-32 md:w-48 font-family-['Arial'] mt-1 md:mt-3">
+              <span className="text-[#e7dfcc] text-center text-sm md:text-lg truncate w-32 md:w-48 font-sans mt-1 md:mt-3">
                 {song.title}
               </span>
-              <span className="text-[#767676] text-center text-xs md:text-base truncate w-32 md:w-48">
+              <span className="text-[#767676] text-center text-xs md:text-base font-sans truncate w-32 md:w-48">
                 {song.artist}
               </span>
             </button>

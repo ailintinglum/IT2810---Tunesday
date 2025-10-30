@@ -10,12 +10,18 @@ type ManagerProps = {
   children: (onSelect: (song: Song) => void) => ReactNode;
 };
 
-function durationToSeconds(d?: string) {
-  if (!d) return undefined;
-  const parts = d.split(":").map(Number);
-  if (parts.length === 2 && parts.every(Number.isFinite)) {
-    return parts[0] * 60 + parts[1];
+function durationToSeconds(d?: string | number) {
+  if (d == null) return undefined;
+
+  if (typeof d === "number") return d;
+
+  if (typeof d === "string") {
+    const parts = d.split(":").map(Number);
+    if (parts.length === 2 && parts.every(Number.isFinite)) {
+      return parts[0] * 60 + parts[1];
+    }
   }
+
   return undefined;
 }
 
@@ -86,7 +92,7 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
               title={selected.title}
               artist={selected.artist}
               album={selected.album}
-              durationSec={durationToSeconds(selected.duration)}
+              duration={durationToSeconds(selected.duration)}
               coverUrl={selected.cover}
               isFavorited={selected.favourite}
               onFavoriteClick={() => {
@@ -111,7 +117,7 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
                 setSelected(null);
               }}
             />
-            <div className="relative flex justify-center -mt-10">
+            <div className="relative flex justify-center -mt-8">
               <CreateButton onClick={() => setMenuOpen((v) => !v)} />
               {menuOpen && (
                 <div

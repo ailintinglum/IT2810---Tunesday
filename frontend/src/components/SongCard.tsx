@@ -1,11 +1,11 @@
+import { useCallback, useMemo } from "react";
 import FavouriteButton from "./FavouriteButton";
-
 
 type SongCardProps = {
   title: string;
   artist?: string;
   album?: string;
-  durationSec?: number;
+  duration?: number;
   coverUrl?: string;
   onClick?: () => void;
   className?: string;
@@ -13,16 +13,37 @@ type SongCardProps = {
   onFavoriteClick?: () => void;
 };
 
-function formatDuration(seconds?: number) {
+/**
+ * The SongCard component displays a stylized card showing a song with more details like
+ * title, artist, album, duration and cover image.
+ * 
+ * Features:
+ *  - Takes in the props containing all the information about the song and action handles.
+ *  - Renders the FavouriteButton-component. Making it able to favourite songs.
+ *  - Click events are handled seperatley for the card and the favourite button, so
+ * when the favourite button i clicked, it does not activate the clickevent for the rest of
+ * the
+ * 
+ * Optimization and sustainibility
+ *  - formattedDuration and titleFontSized is memoized to avoid recalculating duration
+ * and font size on every render unless the 'duration' or 'title' props changes.
+ *  - handleFavouriteClick is memoized to prevent creating a new function on every
+ * render, which improves performance when this component is used.
+ */
+
+function formatDuration(seconds?: number | string) {
   if (seconds == null) return "-";
-  if (seconds >= 60) {
-    const m = Math.floor(seconds / 60);
-    const s = Math.round(seconds % 60)
+  const numSeconds = typeof seconds === "string" ? parseInt(seconds, 10) : seconds;
+  if (isNaN(numSeconds)) return "-";
+
+  if (numSeconds >= 60) {
+    const m = Math.floor(numSeconds / 60);
+    const s = Math.round(numSeconds % 60)
       .toString()
       .padStart(2, "0");
     return `${m}:${s}`;
   }
-  return `${seconds.toFixed(2)} sec`;
+  return `${numSeconds.toFixed(2)} sec`;
 }
 
 function getTitleFontSize(title: string) {
@@ -37,13 +58,26 @@ export default function SongCard({
   title,
   artist,
   album,
-  durationSec,
+  duration,
   coverUrl,
   onClick,
   className = "",
   isFavorited = false,
   onFavoriteClick,
 }: SongCardProps) {
+
+  const formattedDuration = useMemo(() => formatDuration(duration), [duration]);
+
+  const titleFontSize = useMemo(() => getTitleFontSize(title), [title]);
+
+  const handleFavoriteClick = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      onFavoriteClick?.();
+    },
+    [onFavoriteClick]
+  );
+
   return (
     <div
       role="button"
@@ -56,13 +90,7 @@ export default function SongCard({
       ].join(" ")}
     >
       {/* Favourite button */}
-      <div
-        className="absolute top-4 right-4 z-20"
-        onClick={(e) => {
-          e.stopPropagation();
-          onFavoriteClick?.();
-        }}
-      >
+      <div className="absolute top-4 right-4 z-20" onClick={handleFavoriteClick}>
         <FavouriteButton isFavorited={isFavorited} />
       </div>
 
@@ -81,7 +109,7 @@ export default function SongCard({
 
       <div className="text-center">
         <h2
-          className={`${getTitleFontSize(title)} font-extrabold text-[#FFF6DF] tracking-wide min-h-[3rem] flex items-center justify-center`}
+          className={`${titleFontSize} font-extrabold text-[#FFF6DF] tracking-wide min-h-[3rem] flex items-center justify-center`}
         >
           {title}
         </h2>
@@ -90,14 +118,17 @@ export default function SongCard({
 
       <div className="h-0.5 my-4 bg-[#FC517C] rounded-full" />
 
-      <div className="grid grid-cols-2 gap-6 text-lg">
-        <div>
-          <div className="text-[#FFF6DF]/70">Album:</div>
-          <div className="text-[#FFF6DF]">{album ?? "-"}</div>
-        </div>
-        <div className="text-right">
-          <div className="text-[#FFF6DF]/70">Time:</div>
-          <div className="text-[#FFF6DF]">{formatDuration(durationSec)}</div>
+      <div className="text-lg">
+        {/* Album on the left, Duration on the right - same vertical level */}
+        <div className="grid grid-cols-2 gap-6 text-lg">
+          <div>
+            <div className="text-[#FFF6DF]/70">Album:</div>
+            <div className="text-[#FFF6DF]">{album}</div>
+          </div>
+          <div className="text-right">
+            <div className="text-[#FFF6DF]/70">Time:</div>
+            <div className="text-[#FFF6DF]">{formattedDuration}</div>
+          </div>
         </div>
       </div>
     </div>

@@ -1,8 +1,10 @@
+// SongsTableList renders a sortable table of tracks and highlights whichever song is currently playing.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import SongTableHeader, { type SongTableColumn, type SortOption } from "./SongTableHeader";
 import type { Song } from "../types/Song";
 import type { SongSortMode, SongSortField } from "../types/SongFilters";
 
+// All optional props so the list can operate in different modes
 type Props = {
   songs?: Song[];
   loading?: boolean;
@@ -13,6 +15,7 @@ type Props = {
   onSortChange?: (mode: SongSortMode) => void;
   sortField?: SongSortField | null;
   onSortFieldChange?: (field: SongSortField | null) => void;
+  activeSongId?: string | null;
 };
 
 const SORTABLE_COLUMNS: SongTableColumn[] = ["TITLE", "ARTIST", "ALBUM", "GENRE"];
@@ -37,12 +40,12 @@ export default function SongsTableList({
   onSortChange,
   sortField,
   onSortFieldChange,
+  activeSongId,
 }: Props) {
   const errorMessage = error?.message;
 
-  const [internalSortMode, setInternalSortMode] = useState<SongSortMode>(
-    sortMode ?? "BEST_MATCH",
-  );
+  // Internal sort state mirrors external props when supplied so the caller can either fully manage sorting or not
+  const [internalSortMode, setInternalSortMode] = useState<SongSortMode>(sortMode ?? "BEST_MATCH");
   const [internalSortField, setInternalSortField] = useState<SongSortField | null>(
     sortField ?? null,
   );
@@ -103,14 +106,15 @@ export default function SongsTableList({
     [setSortModeValue, setSortFieldValue],
   );
 
+  // Decide which set of songs to render: if parent controls sorting we keep their order, otherwise we sort locally.
   const displayedSongs = useMemo(() => {
     if (isControlledSort) return songs;
 
     const targetColumn = isSortableColumn(internalSortField)
       ? internalSortField
       : internalSortMode === "TITLE_ASC"
-      ? "TITLE"
-      : null;
+        ? "TITLE"
+        : null;
 
     if (!targetColumn) return songs;
 
@@ -124,8 +128,8 @@ export default function SongsTableList({
         return aValue - bValue;
       }
 
-      const safeA = typeof aValue === "string" ? aValue : aValue ?? "";
-      const safeB = typeof bValue === "string" ? bValue : bValue ?? "";
+      const safeA = typeof aValue === "string" ? aValue : (aValue ?? "");
+      const safeB = typeof bValue === "string" ? bValue : (bValue ?? "");
 
       return String(safeA).localeCompare(String(safeB), undefined, { sensitivity: "base" });
     });
@@ -133,6 +137,7 @@ export default function SongsTableList({
 
   return (
     <div className={className}>
+      {/* Header exposes sort controls; selections feed back via callbacks so the parent can persist choices if desired. */}
       <SongTableHeader
         activeSortMode={resolvedSortMode}
         activeSortField={resolvedSortField}
@@ -140,37 +145,56 @@ export default function SongsTableList({
       />
 
       {loading ? (
+        // Waiting state keeps the layout stable while data arrives.
         <div className="mt-8 text-center text-[#FFF6DF]/70">Loading…</div>
       ) : errorMessage ? (
+        // API errors surface directly to the user so testers can report issues with precise messages.
         <div className="mt-8 text-center text-red-400">Error: {errorMessage}</div>
       ) : songs.length === 0 ? (
+        // Explicit empty state avoids an abrupt blank area when filters remove all songs.
         <div className="mt-10 text-center italic text-[#FFF6DF]/70">
           <div className="mb-8 h-px w-full bg-[#FC517C]" />
           No songs found.
         </div>
       ) : (
         <ul className="mt-2">
-          {displayedSongs.map((song) => (
-            <li key={song.id} className="border-b border-[#FC517C] last:border-b-0">
-              <button
-                type="button"
-                onClick={() => onSelect?.(song)}
-                className="grid w-full grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-center gap-4 py-3 text-left transition hover:bg-white/5"
+          {displayedSongs.map((song) => {
+            const isActive = activeSongId === song.id;
+            const softShade = isActive ? "text-[#FFC2D1]" : "text-[#FFF6DF]";
+            // Each row is a button so users can trigger playback; the active row differs from the others so that a user know which song that is being played
+            return (
+              <li
+                key={song.id}
+                className="border-b border-[#FC517C] last:border-b-0 transition-colors"
               >
-                <div className="flex items-center gap-5">
-                  <img
-                    src={song.cover}
-                    alt=""
-                    className="h-10 w-10 rounded-md bg-[#242424] object-cover"
-                  />
-                  <span className="text-[#FFF6DF]">{song.title}</span>
-                </div>
-                <div className="text-[#FFF6DF]">{song.artist ?? "—"}</div>
-                <div className="hidden text-[#FFF6DF] md:block">{song.album ?? "—"}</div>
-                <div className="hidden text-[#FFF6DF] md:block">{song.genre ?? "—"}</div>
-              </button>
-            </li>
-          ))}
+                <button
+                  type="button"
+                  onClick={() => onSelect?.(song)}
+                  aria-current={isActive ? "true" : undefined}
+                  className={[
+                    "grid w-full grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-center gap-4 py-3 text-left transition-colors",
+                    isActive ? "bg-[#FC517C]/10 hover:bg-[#FC517C]/10" : "hover:bg-white/5",
+                  ].join(" ")}
+                >
+                  <div className="flex items-center gap-5">
+                    <img
+                      src={song.cover}
+                      alt=""
+                      className="h-10 w-10 rounded-md bg-[#242424] object-cover"
+                    />
+                    <span className={`font-sans font-bold ${softShade}`}>{song.title}</span>
+                  </div>
+                  <div className={`font-sans  ${softShade}`}>{song.artist ?? "—"}</div>
+                  <div className={["hidden md:block font-sans ", softShade].join(" ")}>
+                    {song.album ?? "—"}
+                  </div>
+                  <div className={["hidden md:block font-sans ", softShade].join(" ")}>
+                    {song.genre ?? "—"}
+                  </div>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

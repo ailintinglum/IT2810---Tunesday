@@ -20,7 +20,7 @@ export default function ShuffleButton({
   const iconSize = { sm: 20, md: 24, lg: 28 }[size];
   const colorCls = active
     ? "text-[#FF7C2B]"
-    : "text-[#FC517C] hover:text-[#FF7C2B]";
+    : "text-[#FC517C] hover:text-[#FF7C2B] cursor-pointer";
 
   return (
     <button

@@ -12,6 +12,7 @@ export const SONG_FRAGMENT = gql`
     genre
     cover
     favourite
+    duration
   }
 `;
 
