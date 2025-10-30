@@ -19,7 +19,7 @@ export interface ApiSong {
   title: string;
   artist: string;
   album: string;
-  duration?: string;
+  duration?: number;
   genre: string;
   cover: string;
   year?: number;
@@ -191,8 +191,15 @@ function toSong(doc: DbSong): ApiSong {
     album: doc.album,
     genre: doc.genre,
     cover: doc.cover,
+
   };
-  if (doc.duration !== undefined) res.duration = doc.duration;
+  if (doc.duration !== undefined) {
+    const [mStr, sStr] = doc.duration.split(":").map(Number);
+    const m = Number(mStr) || 0;
+    const s = Number(sStr) || 0;
+    const totalSeconds = m * 60 + s;
+    res.duration = totalSeconds;
+  }
   if (doc.year !== undefined) res.year = doc.year;
   if (doc.audioUrl !== undefined) res.audioUrl = doc.audioUrl;
   if (doc.favourite !== undefined) res.favourite = doc.favourite;

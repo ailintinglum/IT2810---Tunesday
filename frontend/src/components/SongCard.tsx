@@ -4,13 +4,28 @@ type SongCardProps = {
   title: string;
   artist?: string;
   album?: string;
-  durationSec?: number;
+  duration?: number;
   coverUrl?: string;
   onClick?: () => void;
   className?: string;
   isFavorited?: boolean;
   onFavoriteClick?: () => void;
 };
+
+function formatDuration(seconds?: number | string) {
+  if (seconds == null) return "-";
+  const numSeconds = typeof seconds === "string" ? parseInt(seconds, 10) : seconds;
+  if (isNaN(numSeconds)) return "-";
+
+  if (numSeconds >= 60) {
+    const m = Math.floor(numSeconds / 60);
+    const s = Math.round(numSeconds % 60)
+      .toString()
+      .padStart(2, "0");
+    return `${m}:${s}`;
+  }
+  return `${numSeconds.toFixed(2)} sec`;
+}
 
 function getTitleFontSize(title: string) {
   const length = title.length;
@@ -24,12 +39,14 @@ export default function SongCard({
   title,
   artist,
   album,
+  duration,
   coverUrl,
   onClick,
   className = "",
   isFavorited = false,
   onFavoriteClick,
 }: SongCardProps) {
+  console.log('SongCard duration:', duration, typeof duration); // Add this line
   return (
     <div
       role="button"
@@ -77,9 +94,16 @@ export default function SongCard({
       <div className="h-0.5 my-4 bg-[#FC517C] rounded-full" />
 
       <div className="text-lg">
-        <div className="flex items-left justify-left gap-2">
-          <span className="text-[#FFF6DF]/70">Album:</span>
-          <span className="text-[#FFF6DF]">{album ?? "-"}</span>
+        {/* Album on the left, Duration on the right - same vertical level */}
+        <div className="grid grid-cols-2 gap-6 text-lg">
+          <div>
+            <div className="text-[#FFF6DF]/70">Album:</div>
+            <div className="text-[#FFF6DF]">{album ?? "-"}</div>
+          </div>
+          <div className="text-right">
+            <div className="text-[#FFF6DF]/70">Time:</div>
+            <div className="text-[#FFF6DF]">{formatDuration(duration)}</div>
+          </div>
         </div>
       </div>
     </div>

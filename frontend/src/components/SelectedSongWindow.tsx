@@ -86,7 +86,7 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
               title={selected.title}
               artist={selected.artist}
               album={selected.album}
-              durationSec={durationToSeconds(selected.duration)}
+              duration={durationToSeconds(selected.duration)}
               coverUrl={selected.cover}
               isFavorited={selected.favourite}
               onFavoriteClick={() => {

@@ -13,7 +13,7 @@ export default function SongList({ songs: songsProp = [], category, onSelect }: 
   return (
     <div className="mt-1.5 md:mt-5 w-full">
       <div className="flex flex-col gap-1 mb-2">
-        <h3 className="text-[#FFF6DF] flex text-lg">{categoryName.toUpperCase()}</h3>
+        <h3 className="text-[#FFF6DF] flex text-2xl">{categoryName.toUpperCase()}</h3>
         <div className="border-t border-[#FC517C] w-75 md:w-150" />
       </div>
       <div className="mt-1 md:mt-4 w-full">
@@ -31,10 +31,10 @@ export default function SongList({ songs: songsProp = [], category, onSelect }: 
                 alt={song.title}
                 className="w-28 h-28 md:w-36 md:h-36 object-cover rounded-lg"
               />
-              <span className="text-[#FFF6DF] text-center text-sm md:text-lg truncate w-32 md:w-48 font-family-['Arial'] mt-1 md:mt-3">
+              <span className="text-[#e7dfcc] text-center text-sm md:text-lg truncate w-32 md:w-48 font-sans mt-1 md:mt-3">
                 {song.title}
               </span>
-              <span className="text-[#767676] text-center text-xs md:text-base truncate w-32 md:w-48">
+              <span className="text-[#767676] text-center text-xs md:text-base font-sans truncate w-32 md:w-48">
                 {song.artist}
               </span>
             </button>
