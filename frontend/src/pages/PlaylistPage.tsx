@@ -84,7 +84,11 @@ export default function PlaylistPage() {
           <PreviousButton onClick={previous} disabled={!hasSongs} />
           <PlayButton playing={playing} onClick={togglePlayPause} />
           <NextButton onClick={next} disabled={!hasSongs} />
-          <ShuffleButton active={shuffleOn} onClick={() => setShuffleOn((v) => !v)} />
+          <ShuffleButton
+            active={shuffleOn}
+            onClick={() => setShuffleOn((v) => !v)}
+            className="translate-y-1 sm:translate-y-4"
+          />
         </div>
 
         {/* Songs Table */}
