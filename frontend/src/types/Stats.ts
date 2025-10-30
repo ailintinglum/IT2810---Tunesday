@@ -1,3 +1,6 @@
+// Definition of statistics-related types
+
+// Definition of TopSong statistics type
 export type TopSongStats = {
   id: string;
   title: string;
@@ -8,12 +11,14 @@ export type TopSongStats = {
   totalListenSec: number;
 };
 
+// Definition of Artist statistics type
 export type ArtistStat = {
   artist: string;
   totalListenSec: number;
   cover?: string | null;
 };
 
+// Definition of Timeline statistics type
 export type TimelinePoint = {
   time: string;
   totalListenSec: number;

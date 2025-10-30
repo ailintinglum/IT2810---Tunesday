@@ -1,7 +1,19 @@
 import { useCallback, useMemo } from "react";
 import { Heart } from "lucide-react";
 import MainButton from "./MainButton";
-import type { SongCardProps } from "../types/SongCardProps";
+
+// Props type definition for the SongCard component
+export type SongCardProps = {
+  title: string;
+  artist?: string;
+  album?: string;
+  duration?: number;
+  coverUrl?: string;
+  onClick?: () => void;
+  className?: string;
+  isFavorited?: boolean;
+  onFavoriteClick?: () => void;
+}
 
 /**
  * formatDuration converts seconds into a human-readable string format.

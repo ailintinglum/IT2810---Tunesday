@@ -7,10 +7,31 @@ import { TopSongCard } from "@/components/TopSongCard";
 import { TopArtistsList } from "@/components/TopArtists";
 import { useMonthlyStats } from "@/apollo/queries";
 
+/**
+ * StatsPage displays the user's listening statistics for the month.
+ * It includes the top song, top artists, and a timeline of listening activity.
+ * 
+ * Features:
+ * - Top song display
+ * - Top artists list
+ * - Listening activity chart
+ *
+ * Accessibility:
+ * - Aria-labels and titles for buttons
+ *
+ * @returns A React component that displays the user's monthly listening stats.
+ */
 export default function StatsPage() {
+  // Fetch monthly stats using a custom hook
   const { topSong, topArtists, timeline, loading, error } = useMonthlyStats();
+
+  // navigate function for routing to home page
   const navigate = useNavigate();
+
+  // Function to navigate to home page
   const goHome = () => navigate("/");
+
+  // Class names for the home button styling, used in the className tag for the MainButton component. Hidden on mobile screens, otherwise displayed in the top right corner
   const homeButtonClassName = [
     "hidden md:flex items-center justify-center bg-[#1a1b1e] hover:bg-[#2a2b2e]",
     "border border-[#121415] hover:border-[#FC517C] text-[#FF7C2B] hover:text-[#FF7C2B]",
@@ -19,6 +40,7 @@ export default function StatsPage() {
   ].join(" ");
 
   return (
+    // The StatsPage component uses the ResponsiveLayout component to maintain consistent layout and styling across the application.
     <ResponsiveLayout className="min-h-screen bg-[#0f1617] text-[#FFF6DF] px-6 py-8 md:px-12">
       <div className="fixed top-4 right-4 z-50">
         <MainButton
@@ -68,7 +90,7 @@ export default function StatsPage() {
         <h2 className="text-2xl mb-6 text-[#FFF6DF]">Today's listening</h2>
         {timeline.length > 0 ? (
           <div className="w-full h-[400px]">
-            <ListeningChart data={timeline} />
+            <ListeningChart data={timeline} /> 
           </div>
         ) : (
           <div className="text-[#FFF6DF]/60 italic">No listening activity yet</div>

@@ -1,11 +1,22 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
+// Define types for size, variant, and tone of the MainButton
 type MainButtonSize = "xs" | "sm" | "md" | "lg";
 type MainButtonVariant = "outline" | "solid" | "outlineFill" | "plain";
 type MainButtonTone = "pink" | "orange" | "cream";
 
+// Define the type for the icon render function
 type IconRenderer = (iconSize: number) => ReactNode;
 
+/**
+ * Props for the MainButton component
+ * size: Size of the button (default: "sm")
+ * variant: Visual variant of the button (default: "outline")
+ * tone: Color tone of the button (default: "pink")
+ * icon: Function that renders the icon, receiving the calculated icon size
+ * sizeClassName: Optional custom size class for the button
+ * iconSizeOverride: Optional override for the icon size
+ */
 export interface MainButtonProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
   size?: MainButtonSize;
@@ -16,6 +27,10 @@ export interface MainButtonProps
   iconSizeOverride?: number;
 }
 
+/**
+ * Mapping of size prop to corresponding button and icon sizes
+ * Used to ensure consistent sizing across different button sizes
+ */
 const sizeStyles: Record<MainButtonSize, { button: string; icon: number }> = {
   xs: { button: "h-7 w-7", icon: 18 },
   sm: { button: "h-10 w-10", icon: 20 },
@@ -23,6 +38,12 @@ const sizeStyles: Record<MainButtonSize, { button: string; icon: number }> = {
   lg: { button: "h-16 w-16", icon: 28 },
 };
 
+/**
+ * Mapping of tone and variant combinations to corresponding CSS classes
+ * This allows for easy theming of the MainButton component based on its tone and variant props
+ * Each combination defines border, background, text colors, and hover states
+ * The classes are designed to ensure good contrast and visual feedback on interaction
+ */
 const toneVariantClasses: Record<MainButtonTone, Partial<Record<MainButtonVariant, string>>> = {
   pink: {
     outline: "border-2 border-[#FC517C] text-[#FC517C] hover:bg-[#FC517C]/10 cursor-pointer",

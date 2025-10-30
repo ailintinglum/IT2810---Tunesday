@@ -1,5 +1,4 @@
-//This is our projects Song-type. It it reused in most of our homemade components and 
-// defines how a song looks like in this project.
+//This is our projects Song-type. It it reused in most of our homemade components and defines what a song looks like in this project.
 export type Song = {
   id: string;
   title: string;

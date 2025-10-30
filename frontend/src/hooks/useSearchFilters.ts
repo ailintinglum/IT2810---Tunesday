@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import type { SongFilterInput } from "@/types/SongFilters";
 
+// Handler type for toggling filter selections
 type ToggleHandler = (value: string) => void;
 
+// State and handlers returned by useSearchFilters hook
 type SearchFilterState = {
   selectedArtists: string[];
   selectedGenres: string[];
@@ -13,15 +15,25 @@ type SearchFilterState = {
   filterInput: SongFilterInput;
 };
 
+/**
+ * useSearchFilters is a custom hook that manages search filters for artists and genres.
+ * @param searchQuery - The current search query string
+ * @returns An object containing the current filter state and helper functions
+ */
 export function useSearchFilters(searchQuery: string): SearchFilterState {
+  // State for selected artists and genres
   const [selectedArtists, setSelectedArtists] = useState<string[]>([]);
+
+  // State for selected genres
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
 
+  // Reset selected filters when the search query changes
   useEffect(() => {
     setSelectedArtists([]);
     setSelectedGenres([]);
   }, [searchQuery]);
 
+  // Handlers to toggle artist and genre selections
   const toggleArtist: ToggleHandler = (artist) => {
     setSelectedArtists((prev) =>
       prev.includes(artist)
@@ -30,6 +42,7 @@ export function useSearchFilters(searchQuery: string): SearchFilterState {
     );
   };
 
+  // Handler to toggle genre selection
   const toggleGenre: ToggleHandler = (genre) => {
     setSelectedGenres((prev) =>
       prev.includes(genre)
@@ -38,11 +51,13 @@ export function useSearchFilters(searchQuery: string): SearchFilterState {
     );
   };
 
+  // Handler to clear all selected filters
   const clearAll = () => {
     setSelectedArtists([]);
     setSelectedGenres([]);
   };
 
+  // Memoized filter input object for querying
   const filterInput = useMemo<SongFilterInput>(
     () => ({
       search: searchQuery || undefined,

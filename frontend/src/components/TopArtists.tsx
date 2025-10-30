@@ -14,6 +14,9 @@ interface TopArtistsListProps {
  *  
  * Features:
  * - Each image has a alt text using the artists name for screen readers for accessibility.
+ *
+ * @param artists - Array of artist statistics to display
+ * @returns A grid layout of top artists with their cover images and names
  */
 export function TopArtistsList({ artists }: TopArtistsListProps) {
   return (

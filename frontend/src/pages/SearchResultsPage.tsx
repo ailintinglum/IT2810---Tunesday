@@ -12,11 +12,36 @@ import { useSearchFilters } from "@/hooks/useSearchFilters";
 import SearchFiltersPanel from "@/components/SearchFiltersPanel";
 import type { SongSortMode, SongSortField } from "@/types/SongFilters";
 
+/**
+ * SearchResultsPage is the page that displays the search results for a given query.
+ * It uses the useSearchParams hook to get the query from the URL and the useSongs hook to fetch the songs.
+ * 
+ * Features:
+ * - Displays search results based on user query
+ * - Includes filtering options for artists and genres
+ * - Allows sorting of results by various criteria
+ * - Responsive design with mobile and desktop layouts
+ * - Allows the user to search on mobile devices using a search field
+ *
+ * Accessibility:
+ * - Aria-labels and titles for buttons
+ *
+ * @returns A React component that displays the search results.
+ */
 export default function SearchResultsPage() {
+  // Get search query from URL parameters
   const [params] = useSearchParams();
+
+  // navigate function for routing to home page
   const navigate = useNavigate();
+
+  // Extract and trim the search query
   const query = (params.get("q") || "").trim();
+
+  // Function to navigate to home page
   const goHome = () => navigate("/");
+
+  // styling for the home button
   const homeButtonClassName = [
     "hidden md:flex items-center justify-center bg-[#1a1b1e] hover:bg-[#2a2b2e]",
     "border border-[#121415] hover:border-[#FC517C] text-[#FF7C2B] hover:text-[#FF7C2B]",
@@ -24,6 +49,7 @@ export default function SearchResultsPage() {
     "focus:ring-0 focus-visible:ring-[#FC517C]/20 cursor-pointer",
   ].join(" ");
 
+  // Custom hook to manage search filters
   const {
     selectedArtists,
     selectedGenres,
@@ -34,9 +60,11 @@ export default function SearchResultsPage() {
     filterInput,
   } = useSearchFilters(query);
 
+  // State for sorting mode and field
   const [sortMode, setSortMode] = useState<SongSortMode>("BEST_MATCH");
   const [sortField, setSortField] = useState<SongSortField | null>(null);
 
+  // Fetch songs based on search query, filters, and sorting
   const { songs, loading, error, filters, totalCount } = useSongs({
     first: 200,
     filter: filterInput,
@@ -44,6 +72,7 @@ export default function SearchResultsPage() {
     sort: sortField ? { field: sortField, order: "ASC" } : undefined,
   });
 
+  // State to manage mobile search field visibility
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   useEffect(() => {
     setIsSearchOpen(false);
@@ -51,11 +80,14 @@ export default function SearchResultsPage() {
     setSortField(null);
   }, [query]);
 
+  // Cast songs to Song[] type for SongsTableList
   const songItems = songs as Song[];
 
   return (
+    // The SearchResultsPage component uses the ResponsiveLayout component to maintain consistent layout and styling across the application.
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] pb-20 md:pb-0">
-      {/* Desktop home button */}
+      {/* Desktop home button
+      When on a desk top, ensure the button is visible in the top right corner*/}
       <div className="fixed top-4 right-4 z-50 hidden md:block">
         <MainButton
           onClick={goHome}

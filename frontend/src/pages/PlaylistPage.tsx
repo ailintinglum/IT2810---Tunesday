@@ -11,15 +11,39 @@ import { GET_PLAYLIST_BY_NAME } from "@/apollo/queries";
 import type { Song } from "@/types/Song";
 import SongsTableList from "@/components/SongsTableList";
 
+/**
+ * PlaylistPage is the page that shows a single playlist.
+ * It uses the query GET_PLAYLIST_BY_NAME to get the data from the backend.
+ * 
+ * Features
+ * - Displays the playlist name and cover
+ * - Allows users to play, pause, skip, and shuffle songs
+ * 
+ * Accessibility
+ * - Aria-labels and titles for buttons
+ * 
+ * @returns A React component that displays the playlist.
+ */
 export default function PlaylistPage() {
+  // Get the playlist name from the route parameters
   const { name: routeName } = useParams<{ name?: string }>();
+
+  // navigate function for routing to home page
   const navigate = useNavigate();
+
+  // Function to navigate to home page
   const goHome = () => navigate("/");
+
+  // Determine if the playlist is a custom playlist or the default "Random songs"
   const isCustom = !!routeName;
 
+  // Decode the playlist name from the URL or use "Random songs" as default
   const playlistName = routeName ? decodeURIComponent(routeName) : "Random songs";
+
+  // State for shuffle mode
   const [shuffleOn, setShuffleOn] = useState(false);
 
+  // Fetch songs using the custom hook
   const { songs: randomSongs, loading: loadingAll, error: errorAll } = useSongs();
 
   // Custom: playlist with resolved songs
@@ -33,6 +57,7 @@ export default function PlaylistPage() {
     fetchPolicy: "cache-and-network",
   });
 
+  // Determine the list of songs to display
   const listSongs = (
     isCustom ? (playlistData?.playlistByName?.songs ?? []) : randomSongs
   ) as Song[];
@@ -44,12 +69,19 @@ export default function PlaylistPage() {
     ? (playlistData?.playlistByName?.songs?.find((s: Song) => !!s.cover)?.cover ?? null)
     : null;
 
+  // Audio player hook for managing playback
   const { playing, currentSong, togglePlayPause, next, previous, hasSongs } = useAudioPlayer(
     listSongs,
     shuffleOn
   );
+
+  // Aria-label for play/pause button
   const playAriaLabel = playing ? "Pause" : "Play";
+
+  // Tone for shuffle button
   const shuffleTone = shuffleOn ? "orange" : "pink";
+
+  // Class names for shuffle button styling
   const shuffleButtonClassName = [
     "inline-grid items-center justify-center transition-colors translate-y-1 sm:translate-y-2",
     shuffleOn ? "hover:text-[#FF7C2B]" : "",
@@ -58,8 +90,10 @@ export default function PlaylistPage() {
     .join(" ");
 
   return (
+    // The PlaylistPage component uses the ResponsiveLayout component to maintain consistent layout and styling across the application.
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] pb-20 md:pb-0">
       <div className="fixed top-12 right-6 md:top-8 md:right-8 z-50">
+        {/* main button, hidden on mobile screens */}
         <MainButton
           onClick={goHome}
           aria-label="Gå tilbake til hjemmesiden"
