@@ -9,18 +9,34 @@ In this release, we also focused a lot on sustanability.
 
 ### Key Features
 
-- **Listeing to songs** The feature of listening to songs is now available.
-- **Responsive layout** The website is now looking good on smaller screens.
+- **Listning to songs** The feature of listening to songs is now available.
+- **Filtering and sorting searchresults** The user can now search for a song, artist or genre, and then filter the results based on artists and genre. They can also sort the results alphabetically or after the best match.
+- **Responsive layout** The website is now looking good on smaller screens, with a indicidually design navbar for phones.
 - **Favorites** The user can now like songs and see their likes songs.
-- **Sustainablity** 
+- **Statistics** The user can now see their own stats over their favoruite song, most listened to artists and how much they have listened to music on Tunesday.
+- **Sustainablity** We have implemented a lot more of optimized and sustainable code. We have used a lot of useMemo and useCallback to make sure the website does not render functions and calculations more than it needs to. We have also implemented more types like `Playlist.ts`to make sure the same code is not duplicated over and over.
 - **Tests** 
+
+
+
 
 
 ### User stories
 
 For release 3, we have continued implementing the user stories from release 2 in addition to adding some new user stories:
 
-- As a user I want to play and listen to the songs in my playlist.
-- As a user I want to be able to use the website on smaller screens
+- As a user I want to press the play button so the songs start playing, so I can listen to any song in the app
+- As a user I want to be able to sort and filter the results I recieve when searching for songs.
+- As a user I want the app to adjust to the size of my screen, so I can get a nice user interface whether I use the app on my laptop or my phone
+- As a user I want to press the shuffle button, so I can change the order of the songs in my playlists to random
 - As a user I want to be able to favorite songs and see all my favorited songs.
+- As a user I want to see some listening statistics, so I can get an overview of my listening
 - As a developer I want to make the application effective, optimal and sustainable.
+- As a developer I want to be able to test the application, both frontend and backend, to make sure everything works as it should.
+
+## Release 2 Project Structure
+
+## For Further Releases
+
+
+## Development process

@@ -1,16 +1,23 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Plus, Home } from "lucide-react";
 import PlaylistCreateSection from "../components/PlaylistCreateSection";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
 import type { Playlist } from "@/types/Playlist";
 import { GET_PLAYLISTS, CREATE_PLAYLIST } from "@/apollo/queries";
 import { useMutation, useQuery } from "@apollo/client";
-import CreateButton from "@/components/CreateButton";
-import { HomeButton } from "@/components/HomeButton";
+import MainButton from "@/components/MainButton";
 
 export default function MyPlaylists() {
   const [creating, setCreating] = useState(false);
   const navigate = useNavigate();
+  const goHome = () => navigate("/");
+  const homeButtonClassName = [
+    "hidden md:flex items-center justify-center bg-[#1a1b1e] hover:bg-[#2a2b2e]",
+    "border border-[#121415] hover:border-[#FC517C] text-[#FF7C2B] hover:text-[#FF7C2B]",
+    "hover:scale-105 hover:shadow-lg hover:shadow-[#FF7C2B]/20 transition-all duration-200",
+    "focus:ring-0 focus-visible:ring-[#FC517C]/20 cursor-pointer",
+  ].join(" ");
 
   const { data, loading, error } = useQuery(GET_PLAYLISTS);
   const [createPlaylist] = useMutation(CREATE_PLAYLIST, {
@@ -27,13 +34,36 @@ export default function MyPlaylists() {
   return (
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] font-sans font-bold pb-20 md:pb-0">
       <div className="fixed top-4 right-4 z-50">
-        <HomeButton />
+        <MainButton
+          onClick={goHome}
+          aria-label="Gå tilbake til hjemmesiden"
+          title="Tilbake til hjem"
+          size="lg"
+          sizeClassName="size-15"
+          iconSizeOverride={30}
+          variant="plain"
+          tone="orange"
+          className={homeButtonClassName}
+          icon={(iconSize) => <Home size={iconSize} />}
+        />
       </div>
       <div className="w-full py-8 px-4">
         {/* Header med tittel og knapp side ved side */}
         <div className="flex items-center gap-4 mb-6">
-          <h1 className="text-1xl sm:text-3xl md:text-3xl lg:text-3xl font-extrabold text-[#FFF6DF]">My Playlists</h1>
-          {!creating && <CreateButton onClick={() => setCreating(true)} />}
+          <h1 className="text-1xl sm:text-3xl md:text-3xl lg:text-3xl font-extrabold text-[#FFF6DF]">
+            My Playlists
+          </h1>
+          {!creating && (
+            <MainButton
+              onClick={() => setCreating(true)}
+              aria-label="Create playlist"
+              className="shrink-0 -mt-1"
+              size="xs"
+              tone="orange"
+              variant="outlineFill"
+              icon={(iconSize) => <Plus size={iconSize} strokeWidth={2.2} />}
+            />
+          )}
         </div>
 
         <PlaylistCreateSection

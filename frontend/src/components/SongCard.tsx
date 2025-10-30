@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
-import FavouriteButton from "./FavouriteButton";
+import { Heart } from "lucide-react";
+import MainButton from "./MainButton";
 import type { SongCardProps } from "../types/SongCardProps";
 
 /**
@@ -99,6 +100,7 @@ export default function SongCard({
     },
     [onFavoriteClick]
   );
+  const favouriteAriaLabel = isFavorited ? "Remove from favourites" : "Add to favourites";
 
   // Render the SongCard component
   return (
@@ -116,7 +118,24 @@ export default function SongCard({
       {/* Favourite control positioned in the top-right of the card.
       It uses its own click handler so it does not close the card modal. */}
       <div className="absolute top-4 right-4 z-20" onClick={handleFavoriteClick}>
-        <FavouriteButton isFavorited={isFavorited} />
+        <MainButton
+          aria-label={favouriteAriaLabel}
+          aria-pressed={isFavorited}
+          className="transition-transform duration-200 hover:scale-110"
+          size="sm"
+          sizeClassName="h-auto w-auto"
+          iconSizeOverride={28}
+          variant="plain"
+          tone="pink"
+          icon={(iconSize) => (
+            <Heart
+              size={iconSize}
+              strokeWidth={1.5}
+              fill={isFavorited ? "#FC517C" : "none"}
+              color="#FC517C"
+            />
+          )}
+        />
       </div>
 
       {/* Cover area: preserve aspect ratio and hide broken images gracefully */}
