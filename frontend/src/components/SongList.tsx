@@ -24,7 +24,7 @@ export default function SongList({ songs: songsProp = [], category, onSelect }: 
               key={song.id}
               type="button"
               onClick={() => onSelect?.(song)}
-              className="flex flex-col items-center rounded-xl transition-transform duration-300 cursor-pointer"
+              className="flex flex-col h-60 items-center rounded-xl transition-all duration-300 cursor-pointer hover:scale-110 hover:bg-[#1b1d1e] pt-3"
             >
               <img
                 src={song.cover}

@@ -1,20 +1,15 @@
 import "./App.css";
-import { useState } from "react";
-import type { FilterType } from "./hooks/useSongGrouping";
+
 import SongBrowser from "@/components/SongBrowser";
 import SelectedSongWindow from "@/components/SelectedSongWindow";
 import SearchField from "@/components/SearchField";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
 import FavouritesPageButton from "./components/FavouritesPageButton";
-import FilterButton from "./components/FilterButton";
 import StatsPageButton from "./components/StatsButton";
 
 function App() {
   //For filterbutton
-  const [filterType, setFilterType] = useState<FilterType>("genre");
-  function toggleFilter() {
-    setFilterType((prev) => (prev === "genre" ? "artist" : "genre"));
-  }
+
 
   return (
     <div className="bg-[#121415] min-h-screen relative">
@@ -41,13 +36,6 @@ function App() {
           <div className="hidden md:block">
             <StatsPageButton />
           </div>
-
-          {/* Filter */}
-          <FilterButton
-            currentFilter={filterType}
-            nextFilter={filterType === "genre" ? "Artist" : "Genre"}
-            onToggle={toggleFilter}
-          />
         </div>
       </div>
 
@@ -55,9 +43,7 @@ function App() {
       <ResponsiveLayout className="flex flex-col bg-[#121415] pt-0 md:pt-20">
         <main className="w-full flex justify-start">
           <SelectedSongWindow>
-            {(onSelect) => (
-              <SongBrowser onSelect={onSelect} filterType={filterType} />
-            )}
+            {(onSelect) => <SongBrowser onSelect={onSelect} />}
           </SelectedSongWindow>
         </main>
       </ResponsiveLayout>
