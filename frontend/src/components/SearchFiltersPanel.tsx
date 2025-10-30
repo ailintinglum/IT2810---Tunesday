@@ -1,6 +1,17 @@
 import { useState } from "react";
 import type { SongFilterOptions, FilterOption } from "@/types/SongFilters";
 
+/**
+ * Props for SearchFiltersPanel component
+ * filters: available filter options for artists and genres
+ * selectedArtists: currently selected artist filters
+ * selectedGenres: currently selected genre filters
+ * onToggleArtist: callback to toggle artist filter selection
+ * onToggleGenre: callback to toggle genre filter selection
+ * onClear: callback to clear all selected filters
+ * hasActiveFilters: indicates if there are any active filters
+ * className: optional additional CSS classes for styling
+ */
 type Props = {
   query: string;
   filters: SongFilterOptions;
@@ -13,6 +24,19 @@ type Props = {
   className?: string;
 };
 
+/**
+ * SearchFiltersPanel component displays filtering options for songs based on artists and genres.
+ * It allows users to select/deselect filters and clear all selections.
+ * @param filters - available filter options for artists and genres
+ * @param selectedArtists - currently selected artist filters
+ * @param selectedGenres - currently selected genre filters
+ * @param onToggleArtist - callback to toggle artist filter selection
+ * @param onToggleGenre - callback to toggle genre filter selection
+ * @param onClear - callback to clear all selected filters
+ * @param hasActiveFilters - indicates if there are any active filters
+ * @param className - optional additional CSS classes for styling
+ * @returns a sidebar panel with filter sections for artists and genres
+ */
 function FilterSection({
   title,
   options,
@@ -30,6 +54,7 @@ function FilterSection({
 
   const sectionId = `filter-${title.toLowerCase()}`;
 
+  // Render a collapsible filter section
   return (
     <div>
       <button

@@ -9,6 +9,9 @@ interface ResponsiveLayoutProps {
 /**
  * ResponsiveLayout component that automatically adjusts margins based on sidebar state and screen size
  * This encapsulates all the sidebar-responsive logic in one reusable component
+ * @param children - The content to be wrapped by the responsive layout
+ * @param className - Optional additional CSS classes for styling
+ * @returns A div that adjusts its left margin based on whether the sidebar is open and the screen size
  */
 export default function ResponsiveLayout({ children, className = '' }: ResponsiveLayoutProps) {
   const { isOpen } = useSidebar();

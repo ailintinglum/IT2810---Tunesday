@@ -46,26 +46,49 @@ export default function SearchResultsPage() {
 
   return (
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] pb-20 md:pb-0">
+      {/* Desktop home button */}
       <div className="fixed top-4 right-4 z-50 hidden md:block">
         <HomeButton />
       </div>
+
+      {/* Mobile search field (controls isSearchOpen) */}
       <div className="fixed top-15 right-4 z-50 block md:hidden">
         <SearchField onOpenChange={setIsSearchOpen} />
       </div>
 
+      {/* Page content - hide when mobile search is open */}
       <div
-        className={`mx-auto w-full max-w-full px-4 md:px-10 md:py-8 transition-opacity duration-200 ${isSearchOpen ? "opacity-0 pointer-events-none" : "opacity-100"} ${isSearchOpen ? "p-0" : "p-0"}`}
+        className={`mx-auto w-full max-w-full px-4 md:px-10 md:py-8 transition-opacity duration-200 ${
+          isSearchOpen ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
       >
+        {/* Title + result count */}
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h1 className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl">
+          <h1 className="leading-none font-extrabold tracking-wide text-3xl md:text-[88px]">
             {query ? `Results for "${query}"` : "Search"}
           </h1>
-          <div className="text-[#FFF6DF]/70 text-xl self-end pb-2 whitespace-nowrap ml-auto">
+          <div className="text-[#FFF6DF]/70 text-xl self-end pb-2 whitespace-nowrap">
             {loading ? "" : `${totalCount} result${totalCount === 1 ? "" : "s"}`}
           </div>
         </div>
 
-        <div className="mt-6 flex flex-col-reverse gap-6 md:flex-row md:items-start">
+        {/* Mobile-only: filters under the title */}
+        <div className="mt-4 block md:hidden">
+          <SearchFiltersPanel
+            query={query}
+            filters={filters}
+            selectedArtists={selectedArtists}
+            selectedGenres={selectedGenres}
+            onToggleArtist={toggleArtist}
+            onToggleGenre={toggleGenre}
+            onClear={clearAll}
+            hasActiveFilters={hasSelection}
+            className="w-full"
+          />
+        </div>
+
+        {/* Main content: songs (full width on mobile) + desktop side filters */}
+        <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-start">
           <div className="flex-1 min-w-0 order-2 md:order-1">
             <SelectedSongWindow>
               {(onSelect) => (
@@ -84,7 +107,8 @@ export default function SearchResultsPage() {
             </SelectedSongWindow>
           </div>
 
-          <div className="order-1 md:order-2 md:w-56 lg:w-60 flex-shrink-0">
+          {/* Desktop-only side filter panel */}
+          <div className="order-1 md:order-2 md:w-56 lg:w-60 flex-shrink-0 hidden md:block">
             <SearchFiltersPanel
               query={query}
               filters={filters}
