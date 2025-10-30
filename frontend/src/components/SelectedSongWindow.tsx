@@ -7,10 +7,20 @@ import type { Reference } from "@apollo/client";
 import { GET_PLAYLISTS, ADD_SONG_TO_PLAYLIST, TOGGLE_FAVOURITE } from "../apollo/queries";
 import type { Song } from "../types/Song";
 
+/**
+ * Props for SelectedSongWindow component
+ * @property children - A render prop that provides a function to select a song
+ * When onSelect is called with a song, the SelectedSongWindow will display that song's details
+ */
 type ManagerProps = {
   children: (onSelect: (song: Song) => void) => ReactNode;
 };
 
+/**
+ * Converts a duration string or number to seconds.
+ * @param d - The duration to convert, either as a string (e.g. "3:45") or a number (in seconds).
+ * @returns The duration in seconds, or undefined if the input is invalid.
+ */
 function durationToSeconds(d?: string | number) {
   if (d == null) return undefined;
 
@@ -26,6 +36,14 @@ function durationToSeconds(d?: string | number) {
   return undefined;
 }
 
+/**
+ * SelectedSongWindow component displays a modal window with details of a selected song.
+ * It allows users to add the song to a playlist or toggle its favourite status.
+ * Accessibility:
+ * - Aria-labels and roles for dialog and menu
+ * @param children - A render prop that provides a function to select a song
+ * @returns a modal window with song details and options to add to playlist or toggle favourite
+ */
 export default function SelectedSongWindow({ children }: ManagerProps) {
   const [selected, setSelected] = useState<Song | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -34,19 +52,34 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
     fetchPolicy: "cache-and-network",
   });
 
+  /**
+   * addSongToPlaylist mutation to add a song to a specified playlist.
+   * It refetches the GET_PLAYLISTS query to update the UI.
+   * The update function ensures the Apollo cache reflects the change immediately.
+   * 
+   * update(cache, { data }) handles updating the cache after the mutation.
+   * It modifies the specific playlist's songIds field to include the newly added song.
+   * using a Set ensures no duplicate song IDs are added.
+   * @returns a function to call the mutation and an object with the loading state
+   */
   const [addSongToPlaylist, { loading: adding }] = useMutation(ADD_SONG_TO_PLAYLIST, {
     refetchQueries: [{ query: GET_PLAYLISTS }],
     // Ensure UI reflects the change even before a new query runs
     update(cache, { data }) {
       const updated = data?.addSongToPlaylist;
+      // if payload misses id or songIds, do not update cache
       if (!updated?.id || !updated?.songIds) return;
 
       cache.modify({
+        // find playlist-object in the cache through identify (typename + id)
         id: cache.identify({ __typename: "Playlist", id: updated.id }),
         fields: {
+          // songIds can be saved as an array or reference normalized to an array
           songIds(existing: string[] | Reference = []) {
             const current = Array.isArray(existing) ? existing : [];
+            // use a set to ensure unique id's
             const set = new Set(current);
+            // updated.songIds is expected to be an array with string id's
             updated.songIds.forEach((s: string) => set.add(s));
             return Array.from(set);
           },
@@ -55,8 +88,21 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
     },
   });
 
+  /**
+   * toggleFavourite mutation to toggle the favourite status of a song.
+   * @returns a function to call the mutation
+   */
   const [toggleFavourite] = useMutation(TOGGLE_FAVOURITE);
 
+  /**
+   * handleAdd adds the selected song to the specified playlist.
+   * - verifies that the selected song exists and has an id
+   * - calls the addSongToPlaylist mutation with the playlistId and songId
+   * - closes the menu and the selected song window upon success
+   * - updates the browser history to remove any query parameters
+   * @param playlistId The ID of the playlist to add the song to.
+   * @returns A promise that resolves when the mutation is complete.
+   */
   async function handleAdd(playlistId: string) {
     if (!selected?.id) {
       console.warn("Cannot add to playlist: missing song id");
@@ -66,36 +112,47 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
       await addSongToPlaylist({
         variables: { playlistId, songId: selected.id },
       });
+      // close menu and modal after adding
       setMenuOpen(false);
       setSelected(null); // close card
+      // reset URL without causing reload
       window.history.pushState({}, "", `${import.meta.env.BASE_URL || "/"}`);
     } catch (e) {
       console.error(e);
     }
   }
 
+  //
   return (
     <>
+      {/* Render the children with the setSelected function */}
       {children(setSelected)}
+
+      {/* modal only when a song is selected */}
       {selected && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6 ml-0 mr-0"
           role="dialog"
           aria-modal="true"
+          // use song title and artist for accessible label
           aria-label={`${selected.title} by ${selected.artist}`}
+          // close the modal by clicking outside of it 
           onClick={() => {
             setMenuOpen(false);
             setSelected(null);
           }}
         >
+          {/* Modal content - SongCard */}
           <div className="w-96 h-auto" onClick={(e) => e.stopPropagation()}>
             <SongCard
               title={selected.title}
               artist={selected.artist}
               album={selected.album}
+              // convert duration to seconds if necessary
               duration={durationToSeconds(selected.duration)}
               coverUrl={selected.cover}
               isFavorited={selected.favourite}
+              // favorites button: use optimistic response for instant UI feedback
               onFavoriteClick={() => {
                 toggleFavourite({
                   variables: { id: selected.id },
@@ -106,6 +163,7 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
                       favourite: !selected.favourite,
                     },
                   },
+                  // update selected song state on completion
                   onCompleted: (res) => {
                     if (res?.toggleFavourite) {
                       setSelected(res.toggleFavourite);
@@ -113,11 +171,14 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
                   },
                 });
               }}
+              // click song card to close modal
               onClick={() => {
                 setMenuOpen(false);
                 setSelected(null);
               }}
             />
+
+            {/* CreateButton opens a menu where one can choose a playlist */}
             <div className="relative flex justify-center -mt-8">
               <MainButton
                 onClick={() => setMenuOpen((v) => !v)}
@@ -134,14 +195,18 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
                   aria-label="Choose playlist"
                   className="absolute bottom-full mb-3 w-60 rounded-md border border-[#FF7C2B] bg-[#151819] shadow-xl z-10"
                 >
+                  {/* Menu items */}
                   <div className="px-3 py-1 text-m text-[#151819] bg-[#FF7C2B]">
                     {selected.id ? "CHOOSE PLAYLIST" : "Select not linked to a song id"}
                   </div>
+
+                  {/* List of playlists accessed through GET_PLAYLISTS */}
                   <ul className="max-h-35 overflow-y-auto">
                     {(playlistsData?.playlists ?? []).map((pl: { id: string; name: string }) => (
                       <li key={pl.id}>
                         <button
                           type="button"
+                          // deactivate the button while adding or if no song is selected
                           disabled={adding || !selected.id}
                           onClick={() => handleAdd(pl.id)}
                           className="w-full text-left px-3 py-1 text-[#FFF6DF] hover:bg-white/5 disabled:opacity-60"
@@ -150,6 +215,8 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
                         </button>
                       </li>
                     ))}
+
+                    {/* handle no playlists case */}
                     {(!playlistsData?.playlists || playlistsData.playlists.length === 0) && (
                       <li className="px-3 py-1 text-[#FFF6DF]/60 italic">No playlists yet</li>
                     )}

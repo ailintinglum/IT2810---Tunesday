@@ -3,7 +3,16 @@ import type { TopSongStats } from "@/types/Stats";
 interface TopSongCardProps {
   song: TopSongStats;
 }
-
+/**
+ * The TopSongCard component displays a compact, visually appealing card for a single top song
+ * by showing the songs cover image, title and artist.
+ * 
+ * Features:
+ * - alternative text for cover images for accessibility, for exampe alt={song.title}.
+ * 
+ * @param song - The top song statistics to display
+ * @returns A card layout showing the song's cover image, title, and artist
+ */
 export function TopSongCard({ song }: TopSongCardProps) {
   return (
     <div className="flex flex-row items-start gap-5">

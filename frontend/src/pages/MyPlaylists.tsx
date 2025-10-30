@@ -8,10 +8,30 @@ import { GET_PLAYLISTS, CREATE_PLAYLIST } from "@/apollo/queries";
 import { useMutation, useQuery } from "@apollo/client";
 import MainButton from "@/components/MainButton";
 
+/**
+ * MyPlaylists is the page that shows all the user's playlists.
+ * It uses the query GET_PLAYLISTS to get the data from the backend.
+ * 
+ * Features
+ * - Displays a list of the user's playlists
+ * 
+ * Accessibility
+ * - Aria-labels and titles for buttons
+ * 
+ * @returns A React component that displays the user's playlists.
+ */
 export default function MyPlaylists() {
+
+  // State for managing playlist creation form visibility
   const [creating, setCreating] = useState(false);
+
+  // navigate function for routing to playlist pages
   const navigate = useNavigate();
+
+  // Function to navigate to home page
   const goHome = () => navigate("/");
+
+  // Class names for the home button styling, used in the className tag for the MainButton component. Hidden on mobile screens, otherwise displayed in the top right corner
   const homeButtonClassName = [
     "hidden md:flex items-center justify-center bg-[#1a1b1e] hover:bg-[#2a2b2e]",
     "border border-[#121415] hover:border-[#FC517C] text-[#FF7C2B] hover:text-[#FF7C2B]",
@@ -19,16 +39,25 @@ export default function MyPlaylists() {
     "focus:ring-0 focus-visible:ring-[#FC517C]/20 cursor-pointer",
   ].join(" ");
 
+  // Fetch playlists from the server
   const { data, loading, error } = useQuery(GET_PLAYLISTS);
+
+  // Mutation to create a new playlist
   const [createPlaylist] = useMutation(CREATE_PLAYLIST, {
     refetchQueries: [{ query: GET_PLAYLISTS }],
   });
 
+  /**
+   * handleAddPlaylist - handles adding a new playlist
+   * 
+   * @param name - the name of the new playlist
+   */
   async function handleAddPlaylist(name: string) {
     await createPlaylist({ variables: { input: { name } } });
     setCreating(false);
   }
 
+  // Map playlists to the component's state
   const playlists: Playlist[] = data?.playlists ?? [];
 
   return (

@@ -7,6 +7,10 @@ import { LOG_PLAY } from "@/apollo/queries";
  * useAudioPlayer hides all logic needed to drive the browser Audio API.
  * It accepts a playlist and returns a tiny controller object so UI components can stay declarative.
  * The hook intentionally keeps internal state minimal: we only store booleans and ids, never the audio element.
+ * 
+ * @param songs - The list of songs to play from
+ * @param shuffleOn - Whether shuffle mode is enabled
+ * @returns An object containing playback state and control functions
  */
 export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
   // Single audio tag we reuse across event handlers. Keeping it in a ref stops React from re-rendering on playback events.

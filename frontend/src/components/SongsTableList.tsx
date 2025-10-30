@@ -1,10 +1,21 @@
-// SongsTableList renders a sortable table of tracks and highlights whichever song is currently playing.
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import SongTableHeader, { type SongTableColumn, type SortOption } from "./SongTableHeader";
 import type { Song } from "../types/Song";
 import type { SongSortMode, SongSortField } from "../types/SongFilters";
 
-// All optional props so the list can operate in different modes
+/**
+ * The SongTableList component renders a sortable table of songs and higlights the currently playing song.
+ * It integrates with `SongTableHeader`to allow sorting by Title, artist, album and genre.
+ * 
+ * Features:
+ * - Highlights which song is playing by applying a different background to that song. Uses àctiveSongId`for this.
+ * - Each row is a button to allow keyboard navigation and selection of songs for accessibility.
+ * - Active song rows use `aria-current="true"` to indicate the currently playing song
+ * - Uses ùseMemo`to sort songs locally only when necessary for optimization.
+ * - Uses `useCallback` to memoize event handlers and prevent unnecessary re-renders.
+ * 
+ */
 type Props = {
   songs?: Song[];
   loading?: boolean;

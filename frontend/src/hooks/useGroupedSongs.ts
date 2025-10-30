@@ -8,6 +8,7 @@ import type {
   SongSortInput,
 } from "@/types/SongFilters";
 
+// Arguments for useGroupedSongs hook
 type UseGroupedSongsArgs = {
   first?: number;
   offset?: number;
@@ -16,6 +17,10 @@ type UseGroupedSongsArgs = {
   sort?: SongSortInput;
 };
 
+/** Custom hook to fetch and group songs by genre
+ * 
+ * @return An object containing songs, grouped songs, total count, filters, loading state, error state, and refetch function
+ */
 export const useGroupedSongs = ({
   first = 100,
   offset = 0,
@@ -33,6 +38,7 @@ export const useGroupedSongs = ({
     },
   });
 
+  // Extract songs from the query data
   const songs = (data?.songs?.songs as Song[]) || [];
 
   // Group songs by genre

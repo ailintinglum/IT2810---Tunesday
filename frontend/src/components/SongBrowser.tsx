@@ -4,17 +4,31 @@ import { useGroupedSongs } from "@/hooks/useGroupedSongs";
 import { useMemo } from "react";
 import React from "react";
 
+/**
+ * Props for the SongBrowser component
+ * onSelect: Optional callback function when a song is selected
+ * className: Optional additional CSS classes for styling
+*/
 interface SongBrowserProps {
   onSelect?: (song: Song) => void;
   className?: string;
 }
 
+// Memoized SongList to prevent unnecessary re-renders
 const MemoizedSongList = React.memo(SongList);
 
-// Render song groups by genre
+/**
+ * SongBrowser component for displaying and selecting songs
+ * @param onSelect - Callback function for selecting a song
+ * @param className - Optional additional CSS classes for styling
+ * @returns JSX.Element
+ */
 export default function SongBrowser({ onSelect, className = "" }: SongBrowserProps) {
+
+  // Fetch grouped songs using custom hook
   const { groupedSongs, loading, error } = useGroupedSongs();
 
+  // Memoize rendered song groups to optimize performance
   const renderedGroups = useMemo(
     () =>
       Object.entries(groupedSongs).map(([category, categorySongs]) => (
@@ -23,6 +37,7 @@ export default function SongBrowser({ onSelect, className = "" }: SongBrowserPro
     [groupedSongs, onSelect]
   );
 
+  // Handle loading state
   if (loading) {
     return (
       <div
@@ -36,6 +51,7 @@ export default function SongBrowser({ onSelect, className = "" }: SongBrowserPro
     );
   }
 
+  // Handle error state
   if (error) {
     return (
       <div
@@ -50,6 +66,7 @@ export default function SongBrowser({ onSelect, className = "" }: SongBrowserPro
     );
   }
 
+  // Render the SongBrowser component with grouped songs
   return (
     <div className={["flex flex-col items-start w-full text-left", className].join(" ")}>
       {/* Render one SongList per genre */}

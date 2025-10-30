@@ -8,21 +8,39 @@ import SelectedSongWindow from "@/components/SelectedSongWindow";
 import SongsTableList from "@/components/SongsTableList";
 import type { Song } from "@/types/Song";
 
-//FavouritesPage is the page that shows all the users favourited songs. 
-//It uses the query GET_FAVOURITES to get the data from the backend.
+/**
+ * FavouritesPage is the page that shows all the users favourited songs.
+ * It uses the query GET_FAVOURITES to get the data from the backend.
+ * 
+ * Features
+ * - Displays a list of favourited songs
+ * 
+ * Accessibility
+ * - Aria-labels and titles for buttons
+ * 
+ * @returns A React component that displays the user's favourite songs.
+ */
 export default function FavouritesPage() {
+  // navigate function for routing to home page
   const navigate = useNavigate();
+
+  // Function to navigate to home page
   const goHome = () => navigate("/");
+
+  // Class names for the home button styling, used in the className tag for the MainButton component. Hidden on mobile screens, otherwise displayed in the top right corner
   const homeButtonClassName = [
     "hidden md:flex items-center justify-center bg-[#1a1b1e] hover:bg-[#2a2b2e]",
     "border border-[#121415] hover:border-[#FC517C] text-[#FF7C2B] hover:text-[#FF7C2B]",
     "hover:scale-105 hover:shadow-lg hover:shadow-[#FF7C2B]/20 transition-all duration-200",
     "focus:ring-0 focus-visible:ring-[#FC517C]/20 cursor-pointer",
   ].join(" ");
+
+  // Fetch favourite songs from the server
   const { data, loading, error } = useQuery(GET_FAVOURITES, {
     fetchPolicy: "cache-and-network",
   });
 
+  // Extract favourite songs from the query data
   const favouriteSongs: Song[] = data?.favouriteSongs ?? [];
 
   return (

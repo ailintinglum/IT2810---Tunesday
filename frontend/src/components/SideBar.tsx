@@ -8,25 +8,43 @@ import PlaylistCreateSection from "./PlaylistCreateSection";
 import MainButton from "./MainButton";
 import type { Playlist } from "@/types/Playlist";
 
-//The SideBar component is responsible for displaying the sidebar that contains the user's playlists.
-//It allows user to view, create and navigate to their playlists.Scroll down to read more comments explaining.
+/**
+ * The SideBar component is responsible for displaying the sidebar that contains the user's playlists
+ * It allows users to view, create and navigate to their playlists.
+ * 
+ * Accessibility
+ * - Aria-labels and titles for buttons and images
+ * @returns a sidebar component with playlist management features
+ */
 export default function SideBar() {
+  // Sidebar visible on all pages
   const { isOpen, toggleSidebar } = useSidebar();
+
+  // State for managing playlist creation form visibility
   const [creating, setCreating] = useState(false);
+
+  // navigate function for routing to playlist pages
   const navigate = useNavigate();
 
+  // Fetch playlists from the server
   const { data, loading, error } = useQuery(GET_PLAYLISTS);
   const [createPlaylist] = useMutation(CREATE_PLAYLIST, {
     refetchQueries: [{ query: GET_PLAYLISTS }],
   });
 
+  /**
+   * handleAddPlaylist - handles adding a new playlist
+   * @param name - the name of the playlist
+   */
   async function handleAddPlaylist(name: string) {
     await createPlaylist({ variables: { input: { name } } });
     setCreating(false);
   }
 
+  // Map playlists to the component's state
   const playlists: Playlist[] = data?.playlists ?? [];
 
+  // Render the sidebar component
   return (
     <div id="SideBar" className="hidden md:block fixed top-0 left-0 h-screen z-20">
       {/* Mobile overlay background - only for tablet when sidebar might overlay */}
@@ -104,12 +122,16 @@ export default function SideBar() {
                       <button
                         type="button"
                         className="group flex items-center gap-2 text-left w-full"
+                        aria-label={`Go to playlist ${pl.name}`}
+                        title={`Go to playlist ${pl.name}`}
                         onClick={() => navigate(`/playlist/custom/${encodeURIComponent(pl.name)}`)}
                       >
                         {pl.songs?.[0]?.cover ? (
                           <img
                             src={pl.songs[0].cover}
                             alt={`${pl.name} cover`}
+                            aria-label="Playlist cover image"
+                            title="Playlist cover image"
                             className="h-6 w-6 md:h-8 md:w-8 rounded-md object-cover bg-[#2E3335] group-hover:opacity-90 transition flex-shrink-0"
                           />
                         ) : (
