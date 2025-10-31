@@ -36,7 +36,15 @@ For release 3, we have continued implementing the user stories from release 2 in
 
 ## Release 2 Project Structure
 
+The main structure is the same as in release 2, a `frontend`folder with the core functionality and a `backend`folder with the necessary files for running the database and connecting it to the website. The only difference for this release is that we removed the package.json file in the root, and made frontend and backend two separate projects that needs to be started with `npm run dev`seperatley.
+
+
+
 ## For Further Releases
+The functionality we wanted for this website is now done. For further releases we want to focus on good test coverage, more optimalized and sustainable code aswell as documentation and accessibility.
 
 
 ## Development process
+During the initial group meeting for Project 2 - Release 3, we brainstormed and discussed what features we wanted to prioritize being new and more advances logic for filtering and sorting the searchresults. We also wanted to focus on accessibility and favourites.
+
+To structure our workflow, we continued using our GitHub project with todos, issues, and milestones based on the features we aimed to implement. Tasks were divided among group members to facilitate parallel development. Reviewing each others code was still a crucial measure which ensured the quality and effectiveness of our development process.
