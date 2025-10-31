@@ -1,0 +1,132 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Plus, Home } from "lucide-react";
+import PlaylistCreateSection from "../components/PlaylistCreateSection";
+import ResponsiveLayout from "@/components/ResponsiveLayout";
+import type { Playlist } from "@/types/Playlist";
+import { GET_PLAYLISTS, CREATE_PLAYLIST } from "@/apollo/queries";
+import { useMutation, useQuery } from "@apollo/client";
+import MainButton from "@/components/MainButton";
+
+/**
+ * MyPlaylists is the page that shows all the user's playlists.
+ * It uses the query GET_PLAYLISTS to get the data from the backend.
+ * 
+ * Features
+ * - Displays a list of the user's playlists
+ * 
+ * Accessibility
+ * - Aria-labels and titles for buttons
+ * 
+ * @returns A React component that displays the user's playlists.
+ */
+export default function MyPlaylists() {
+
+  // State for managing playlist creation form visibility
+  const [creating, setCreating] = useState(false);
+
+  // navigate function for routing to playlist pages
+  const navigate = useNavigate();
+
+  // Function to navigate to home page
+  const goHome = () => navigate("/");
+
+  // Class names for the home button styling, used in the className tag for the MainButton component. Hidden on mobile screens, otherwise displayed in the top right corner
+  const homeButtonClassName = [
+    "items-center justify-center bg-[#1a1b1e] hover:bg-[#2a2b2e]",
+    "border border-[#121415] hover:border-[#FC517C] text-[#FF7C2B] hover:text-[#FF7C2B]",
+    "hover:scale-105 hover:shadow-lg hover:shadow-[#FF7C2B]/20 transition-all duration-200",
+    "focus:ring-0 focus-visible:ring-[#FC517C]/20 cursor-pointer",
+  ].join(" ");
+
+  // Fetch playlists from the server
+  const { data, loading, error } = useQuery(GET_PLAYLISTS);
+
+  // Mutation to create a new playlist
+  const [createPlaylist] = useMutation(CREATE_PLAYLIST, {
+    refetchQueries: [{ query: GET_PLAYLISTS }],
+  });
+
+  /**
+   * handleAddPlaylist - handles adding a new playlist
+   * 
+   * @param name - the name of the new playlist
+   */
+  async function handleAddPlaylist(name: string) {
+    await createPlaylist({ variables: { input: { name } } });
+    setCreating(false);
+  }
+
+  // Map playlists to the component's state
+  const playlists: Playlist[] = data?.playlists ?? [];
+
+  return (
+    <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] font-sans font-bold pb-20 md:pb-0">
+      <div className="fixed top-4 right-4 z-50 hidden md:block">
+        <MainButton
+          onClick={goHome}
+          aria-label="Go back to homepage"
+          title="Back to homepage"
+          size="lg"
+          sizeClassName="size-15"
+          iconSizeOverride={30}
+          variant="plain"
+          tone="orange"
+          className={homeButtonClassName}
+          icon={(iconSize) => <Home size={iconSize} />}
+        />
+      </div>
+      <div className="w-full py-8 px-4">
+        {/* Header med tittel og knapp side ved side */}
+        <div className="flex items-center gap-4 mb-6">
+          <h1 className="text-1xl sm:text-3xl md:text-3xl lg:text-3xl font-extrabold text-[#FFF6DF]">
+            My Playlists
+          </h1>
+          {!creating && (
+            <MainButton
+              onClick={() => setCreating(true)}
+              aria-label="Create playlist"
+              className="shrink-0 -mt-1"
+              size="xs"
+              tone="orange"
+              variant="outlineFill"
+              icon={(iconSize) => <Plus size={iconSize} strokeWidth={2.2} />}
+            />
+          )}
+        </div>
+
+        <PlaylistCreateSection
+          creating={creating}
+          onAdd={handleAddPlaylist}
+          onCancel={() => setCreating(false)}
+        />
+
+        {loading && <p className="text-[#FFF6DF]/70">Loading playlists...</p>}
+        {error && <p className="text-red-400">Failed to load playlists</p>}
+
+        <ul className="space-y-2 mt-6 w-full">
+          {playlists.map((playlist) => (
+            <li
+              key={playlist.id}
+              className="flex items-center gap-3 p-3 rounded bg-[#232628] hover:bg-[#2E3335] cursor-pointer transition w-full"
+              onClick={() => navigate(`/playlist/custom/${encodeURIComponent(playlist.name)}`)}
+            >
+              {playlist.songs?.[0]?.cover ? (
+                <img
+                  src={playlist.songs[0].cover}
+                  alt={`${playlist.name} cover`}
+                  className="w-10 h-10 rounded object-cover"
+                />
+              ) : (
+                <div className="w-10 h-10 bg-[#444] rounded flex items-center justify-center text-xl text-[#FFF6DF] font-bold">
+                  {playlist.name[0]?.toUpperCase()}
+                </div>
+              )}
+              <span className="text-lg text-[#FFF6DF] font-semibold">{playlist.name}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </ResponsiveLayout>
+  );
+}
