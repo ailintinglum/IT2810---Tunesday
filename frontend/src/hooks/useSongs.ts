@@ -1,5 +1,5 @@
 import { useQuery } from "@apollo/client";
-import { GET_SONGS, GET_SONGS_BY_GENRE, GET_SONGS_BY_ARTIST } from "../apollo/queries";
+import { GET_SONGS } from "../apollo/queries";
 import type { Song } from "@/types/Song";
 import type {
   SongFilterInput,
@@ -50,41 +50,5 @@ export const useSongs = ({
     loading,
     error,
     refetch,
-  };
-};
-
-/**
- * Custom hook to fetch songs by a specific genre.
- * @param genre - The genre to filter songs by
- * @returns An object containing the fetched songs, loading state, and error state
- */
-export const useSongsByGenre = (genre: string) => {
-  const { data, loading, error } = useQuery(GET_SONGS_BY_GENRE, {
-    variables: { genre },
-    skip: !genre,
-  });
-
-  return {
-    songs: (data?.songsByGenre as Song[]) || [],
-    loading,
-    error,
-  };
-};
-
-/**
- * Custom hook to fetch songs by a specific artist.
- * @param artist - The artist to filter songs by
- * @returns An object containing the fetched songs, loading state, and error state
- */
-export const useSongsByArtist = (artist: string) => {
-  const { data, loading, error } = useQuery(GET_SONGS_BY_ARTIST, {
-    variables: { artist },
-    skip: !artist,
-  });
-
-  return {
-    songs: (data?.songsByArtist as Song[]) || [],
-    loading,
-    error,
   };
 };
