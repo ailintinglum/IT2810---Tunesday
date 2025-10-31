@@ -187,7 +187,7 @@ While building our application, we have carefully designed our components and ar
       We use useMemo to save values that are unnecessary to recalculate on every render. 
       For example, in the SongCard component, formatting the song duration and calculating the font size based on the title length are memoized. This ensures that these computations only run when the relevant data (duration or title) changes, reducing unnecessary work for React.
 2. #### Reuse of components
-      In our project we used an achitecture based on reusable components that we use throughout the entire project. `SongCard.tsx`and `ResponsiveLayout.tsx` are examples of these reusable components. We also developed our own types such as `Song.tsx` and `Playlist.ts`so we don't have to create a new type for each file. Our network and database usage is reduced by using pagination and server-side limits as you can see in the GraphQL queries. 
+      In our project we used an achitecture based on reusable components that we use throughout the entire project. `SongCard.tsx`and `ResponsiveLayout.tsx` are examples of these reusable components. We also developed our own types such as `Song.ts` and `Playlist.ts`so we don't have to create a new type for each file. Our network and database usage is reduced by using pagination and server-side limits as you can see in the GraphQL queries. 
 3. #### Caching
       We also use caching with Apollo Client to avoid redundant requests.
 
