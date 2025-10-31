@@ -34,7 +34,7 @@ For release 3, we have continued implementing the user stories from release 2 in
 - As a developer I want to make the application effective, optimal and sustainable.
 - As a developer I want to be able to test the application, both frontend and backend, to make sure everything works as it should.
 
-## Release 2 Project Structure
+## Release 3 Project Structure
 
 The main structure is the same as in release 2, a `frontend`folder with the core functionality and a `backend`folder with the necessary files for running the database and connecting it to the website. The only difference for this release is that we removed the package.json file in the root, and made frontend and backend two separate projects that needs to be started with `npm run dev`seperatley.
 
