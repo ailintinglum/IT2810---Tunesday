@@ -47,14 +47,6 @@ export default function SideBar() {
   // Render the sidebar component
   return (
     <div id="SideBar" className="hidden md:block fixed top-0 left-0 h-screen z-20">
-      {/* Mobile overlay background - only for tablet when sidebar might overlay */}
-      {isOpen && (
-        <div
-          className="lg:hidden fixed inset-0 bg-black bg-opacity-50 z-10"
-          onClick={toggleSidebar}
-        />
-      )}
-
       {/*The sidebar component itself.
       It uses the useSidebar context to manage its open/close stage.
       It also imports the ArrowLeftFromLine and ArrowRightFromLine icons from the lucide-react library*/}
