@@ -1,10 +1,11 @@
-// Ensures the ResponsiveLayout adjusts its left margin based on sidebar state
-// Applies a large margin (ml-56) when the sidebar is open, and a small one (ml-4) when closed
-
 import "@testing-library/jest-dom/vitest";
 import { render } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import React from "react";
+
+/**
+ * Ensures the ResponsiveLayout adjusts its left margin based on sidebar state.
+ * Applies the wide offsets when the sidebar is open, and collapses margins when closed.
+ */
 
 // Reset module and mock state before each test to avoid cross-test interference
 beforeEach(() => {
@@ -15,7 +16,7 @@ beforeEach(() => {
 
 // Helper function that mocks the sidebar state (open/closed) and renders the layout
 async function renderWithIsOpen(isOpen: boolean) {
-  vi.doMock("../src/contexts/SidebarContext", () => ({
+  vi.doMock("../../src/contexts/SidebarContext", () => ({
     useSidebar: () => ({
       isOpen,
       setIsOpen: vi.fn(),
@@ -24,7 +25,7 @@ async function renderWithIsOpen(isOpen: boolean) {
   }));
 
   // Import after mocking so the mock is applied correctly
-  const { default: ResponsiveLayout } = await import("../src/components/ResponsiveLayout");
+  const { default: ResponsiveLayout } = await import("../../src/components/ResponsiveLayout");
   return render(
     <ResponsiveLayout>
       <div>content</div>
