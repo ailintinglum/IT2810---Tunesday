@@ -57,7 +57,7 @@ export default function StatsPage() {
         />
       </div>
 
-      <h1 className="text-1xl sm:text-3xl md:text-3xl lg:text-3xl font-extrabold leading-none tracking-tight text-left mb-12">
+      <h1 className="text-1xl sm:text-3xl md:text-3xl lg:text-3xl font-extrabold leading-none tracking-wide text-left mb-12">
         STATS OF THE MONTH
       </h1>
 

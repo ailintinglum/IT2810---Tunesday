@@ -79,7 +79,7 @@ export default function MyPlaylists() {
       <div className="w-full py-8 px-4">
         {/* Header med tittel og knapp side ved side */}
         <div className="flex items-center gap-4 mb-6">
-          <h1 className="text-1xl sm:text-3xl md:text-3xl lg:text-3xl font-extrabold text-[#FFF6DF]">
+          <h1 className="text-1xl sm:text-3xl md:text-3xl lg:text-3xl tracking-wide font-extrabold text-[#FFF6DF]">
             My Playlists
           </h1>
           {!creating && (

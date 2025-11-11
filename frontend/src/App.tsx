@@ -20,7 +20,7 @@ function App() {
       {/* Header */}
       <div className="relative w-full z-10 text-center text-[17px] md:text-3xl lg:text-3xl xl:text-3xl pt-0 md:pt-4">
         {/* Tittel */}
-        <h1 className="text-[#FFF6DF] text-center font-bold leading-none">
+        <h1 className="text-[#FFF6DF] text-center font-bold leading-none tracking-normal">
           TUNESDAY
         </h1>
 

@@ -11,7 +11,7 @@ import type { Playlist } from "@/types/Playlist";
 /**
  * The SideBar component is responsible for displaying the sidebar that contains the user's playlists
  * It allows users to view, create and navigate to their playlists.
- * 
+ *
  * Accessibility
  * - Aria-labels and titles for buttons and images
  * @returns a sidebar component with playlist management features
@@ -58,7 +58,7 @@ export default function SideBar() {
             onClick={toggleSidebar}
             aria-label={isOpen ? "Close sidebar" : "Open sidebar"}
             title={isOpen ? "Close sidebar" : "Open sidebar"}
-            className={`absolute top-1/2 -translate-y-1/2 bg-[#151819] rounded-full text-[#FF7C2B] p-1 border-2 border-[#FC517C] transition-all duration-300 cursor-pointer ${
+            className={`absolute top-1/2 -translate-y-1/2 bg-[#151819] rounded-full text-[#FF7C2B] p-1 border-2 border-[#FC517C] transition-all duration-300 hover:text-[#FF7C2B] cursor-pointer ${
               isOpen ? "right-4 sm:right-0 sm:translate-x-1/2" : "right-0 translate-x-1/2"
             }`}
           >
@@ -75,7 +75,7 @@ export default function SideBar() {
             <>
               <div className="pt-15">
                 <div className="flex items-center justify-between mb-3 border-b-1 border-[#FF7C2B] pb-1">
-                  <h3 className="text-2xl text-[#FFF6DF] font-bold">My playlists</h3>
+                  <h3 className="text-2xl text-[#FFF6DF] font-bold font-sans">MY PLAYLISTS</h3>
                   {!creating && (
                     <MainButton
                       onClick={() => setCreating(true)}
@@ -113,7 +113,7 @@ export default function SideBar() {
                     <li key={pl.id}>
                       <button
                         type="button"
-                        className="group flex items-center gap-2 text-left w-full"
+                        className="group flex items-center gap-2 text-left w-full cursor-pointer rounded-lg px-1 py-1 hover:bg-[#242424] transition-colors"
                         aria-label={`Go to playlist ${pl.name}`}
                         title={`Go to playlist ${pl.name}`}
                         onClick={() => navigate(`/playlist/custom/${encodeURIComponent(pl.name)}`)}
@@ -124,12 +124,12 @@ export default function SideBar() {
                             alt={`${pl.name} cover`}
                             aria-label="Playlist cover image"
                             title="Playlist cover image"
-                            className="h-6 w-6 md:h-8 md:w-8 rounded-md object-cover bg-[#2E3335] group-hover:opacity-90 transition flex-shrink-0"
+                            className="h-6 w-6 md:h-8 md:w-8 rounded-md object-cover bg-[#2E3335] group-hover:opacity-90 transition flex-shrink-0 cursor-pointer"
                           />
                         ) : (
                           <div className="h-6 w-6 md:h-8 md:w-8 rounded-md bg-[#2E3335] group-hover:opacity-90 transition flex-shrink-0" />
                         )}
-                        <span className="text-[#FFF6DF] text-lg md:text-xl transition-colors truncate group-hover:text-[#FF7C2B]">
+                        <span className="text-[#FFF6DF] text-lg md:text-xl transition-colors truncate group-hover:text-[#FF7C2B] font-sans">
                           {pl.name}
                         </span>
                       </button>

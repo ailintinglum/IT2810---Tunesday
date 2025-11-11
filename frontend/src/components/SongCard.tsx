@@ -93,7 +93,6 @@ export default function SongCard({
   isFavorited = false,
   onFavoriteClick,
 }: SongCardProps) {
-
   // Memoize formatted duration to avoid unnecessary recalculations
   const formattedDuration = useMemo(() => formatDuration(duration), [duration]);
 
@@ -168,11 +167,11 @@ export default function SongCard({
       {/* Title and artist centered for strong visual focus */}
       <div className="text-center">
         <h2
-          className={`${titleFontSize} font-extrabold text-[#FFF6DF] tracking-wide min-h-[3rem] flex items-center justify-center`}
+          className={`${titleFontSize} font-sans uppercase font-extrabold text-[#FFF6DF] tracking-wide min-h-[3rem] flex items-center justify-center`}
         >
           {title}
         </h2>
-        {artist ? <p className="text-lg text-[#FFF6DF]/80 mt-1">{artist}</p> : null}
+        {artist ? <p className="font-sans text-xl text-[#FFF6DF]/80 mt-1">{artist}</p> : null}
       </div>
 
       {/* Divider line */}
@@ -183,12 +182,12 @@ export default function SongCard({
         {/* Album on the left, Duration on the right - same vertical level */}
         <div className="grid grid-cols-2 gap-6 text-lg">
           <div>
-            <div className="text-[#FFF6DF]/70">Album:</div>
-            <div className="text-[#FFF6DF]">{album}</div>
+            <div className="font-sans font-bold text-[#FFF6DF]/70">Album:</div>
+            <div className="font-sans font-bold text-[#FFF6DF]">{album}</div>
           </div>
           <div className="text-right">
-            <div className="text-[#FFF6DF]/70">Time:</div>
-            <div className="text-[#FFF6DF]">{formattedDuration}</div>
+            <div className="font-sans font-bold text-[#FFF6DF]/70">Time:</div>
+            <div className="font-sans font-bold text-[#FFF6DF]">{formattedDuration}</div>
           </div>
         </div>
       </div>

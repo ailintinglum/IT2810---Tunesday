@@ -53,10 +53,10 @@ export default function SongList({ songs: songsProp = [], category, onSelect }: 
                 alt={song.title}
                 className="w-28 h-28 md:w-36 md:h-36 object-cover rounded-lg"
               />
-              <span className="text-[#e7dfcc] text-center text-sm md:text-lg truncate w-32 md:w-48 font-sans mt-1 md:mt-3">
+              <span className="text-[#e7dfcc] uppercase text-center font-bold text-sm md:text-lg truncate w-32 md:w-48 font-sans mt-1 md:mt-3">
                 {song.title}
               </span>
-              <span className="text-[#767676] text-center text-xs md:text-base font-sans truncate w-32 md:w-48">
+              <span className="text-[#a6a2a2] text-center text-xs md:text-base font-sans truncate w-32 md:w-48">
                 {song.artist}
               </span>
             </button>
