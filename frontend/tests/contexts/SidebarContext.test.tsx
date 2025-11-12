@@ -29,4 +29,9 @@ describe("SidebarContext", () => {
       /useSidebar must be used within a SidebarProvider/i,
     );
   });
+
+  it("matches snapshot of context state", () => {
+    const { result } = renderHook(() => useSidebar(), { wrapper });
+    expect(result.current).toMatchSnapshot();
+  });
 });

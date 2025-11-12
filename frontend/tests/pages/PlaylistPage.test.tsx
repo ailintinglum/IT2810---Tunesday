@@ -172,4 +172,9 @@ describe("PlaylistPage", () => {
     expect(previous).toHaveBeenCalled();
     expect(next).toHaveBeenCalled();
   });
+
+  it("matches snapshot with random songs", () => {
+    const { container } = render(<PlaylistPage />);
+    expect(container.firstChild).toMatchSnapshot();
+  });
 });

@@ -92,4 +92,9 @@ describe("SideBar", () => {
 
     expect(screen.queryByLabelText(/input playlist name/i)).not.toBeInTheDocument();
   });
+
+  it("matches snapshot with playlists", () => {
+    const { container } = renderWithProviders();
+    expect(container.firstChild).toMatchSnapshot();
+  });
 });

@@ -95,4 +95,134 @@ describe("SelectedSongWindow", () => {
 
     expect(await screen.findByText(/no playlists yet/i)).toBeInTheDocument();
   });
+
+  it("opens and closes the playlist menu when clicking the plus button", async () => {
+    render(
+      <SelectedSongWindow>
+        {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+      </SelectedSongWindow>,
+    );
+
+    fireEvent.click(screen.getByText(/select song/i)); // open modal
+
+    const createButton = await screen.findByRole("button", { name: /create playlist/i });
+    fireEvent.click(createButton);
+
+    // Menu should be visible
+    expect(screen.getByRole("menu", { name: /choose playlist/i })).toBeInTheDocument();
+
+    // Click again to close
+    fireEvent.click(createButton);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("opens playlist menu and shows available playlists", async () => {
+    const { findByRole, getByText } = render(
+      <SelectedSongWindow>
+        {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+      </SelectedSongWindow>,
+    );
+
+    fireEvent.click(getByText(/select song/i));
+    const createButton = await findByRole("button", { name: /create playlist/i });
+    fireEvent.click(createButton);
+
+    // Playlist should be visible in the menu
+    expect(screen.getByText(/roadtrip/i)).toBeInTheDocument();
+  });
+
+  it("renders playlist menu with correct button states", async () => {
+    const { findByRole, getByText, findByText } = render(
+      <SelectedSongWindow>
+        {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+      </SelectedSongWindow>,
+    );
+
+    fireEvent.click(getByText(/select song/i));
+    const createButton = await findByRole("button", { name: /create playlist/i });
+    fireEvent.click(createButton);
+
+    const playlistButton = await findByText(/roadtrip/i);
+    // Button should not be disabled when song has ID and not loading
+    expect(playlistButton).not.toBeDisabled();
+  });
+
+  it("closes modal when clicking on the song card", async () => {
+    render(
+      <SelectedSongWindow>
+        {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+      </SelectedSongWindow>,
+    );
+
+    fireEvent.click(screen.getByText(/select song/i));
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toBeInTheDocument();
+
+    // Click on the song card itself (inside the modal content)
+    const songCard = screen.getByText(/test song/i);
+    fireEvent.click(songCard);
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("handles song with numeric duration", () => {
+    const songWithNumericDuration = { ...baseSong, duration: "180" };
+    render(
+      <SelectedSongWindow>
+        {(select) => <button onClick={() => select(songWithNumericDuration)}>Select song</button>}
+      </SelectedSongWindow>,
+    );
+
+    fireEvent.click(screen.getByText(/select song/i));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("handles song with string duration format", () => {
+    const songWithStringDuration = { ...baseSong, duration: "3:45" };
+    render(
+      <SelectedSongWindow>
+        {(select) => <button onClick={() => select(songWithStringDuration)}>Select song</button>}
+      </SelectedSongWindow>,
+    );
+
+    fireEvent.click(screen.getByText(/select song/i));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("handles song without duration", () => {
+    const songWithoutDuration = { ...baseSong, duration: "" };
+    render(
+      <SelectedSongWindow>
+        {(select) => <button onClick={() => select(songWithoutDuration)}>Select song</button>}
+      </SelectedSongWindow>,
+    );
+
+    fireEvent.click(screen.getByText(/select song/i));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("does not call mutation when song has no id", async () => {
+    const songWithoutId = { ...baseSong, id: "" };
+    render(
+      <SelectedSongWindow>
+        {(select) => <button onClick={() => select(songWithoutId)}>Select song</button>}
+      </SelectedSongWindow>,
+    );
+
+    fireEvent.click(screen.getByText(/select song/i));
+    fireEvent.click(await screen.findByRole("button", { name: /create playlist/i }));
+
+    expect(screen.getByText(/select not linked to a song id/i)).toBeInTheDocument();
+  });
+
+  it("matches snapshot with song selected", () => {
+    const { container } = render(
+      <SelectedSongWindow>
+        {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+      </SelectedSongWindow>,
+    );
+    fireEvent.click(screen.getByText(/select song/i));
+    expect(container.firstChild).toMatchSnapshot();
+  });
 });

@@ -47,4 +47,22 @@ describe("BottomNavigation", () => {
 
     expect(mockNavigate).toHaveBeenCalledWith("/stats");
   });
+
+  it("matches snapshot for home route", () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={["/"]}>
+        <BottomNavigation />
+      </MemoryRouter>,
+    );
+    expect(container.firstChild).toMatchSnapshot();
+  });
+
+  it("matches snapshot for search route with active state", () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={["/search"]}>
+        <BottomNavigation />
+      </MemoryRouter>,
+    );
+    expect(container.firstChild).toMatchSnapshot();
+  });
 });

@@ -89,6 +89,63 @@ describe("resolvers", () => {
     await songsCollection.insertMany(baseSongs);
   });
 
+  describe("Snapshot Tests", () => {
+    it("matches snapshot for resolver structure", () => {
+      // Snapshot the resolver structure to catch any API changes
+      const resolverStructure = {
+        queries: Object.keys(resolvers.Query),
+        mutations: Object.keys(resolvers.Mutation),
+      };
+      expect(resolverStructure).toMatchSnapshot();
+    });
+
+    it("matches snapshot for songs query response structure", async () => {
+      const result = await resolvers.Query.songs(
+        null,
+        { first: 2, offset: 0 },
+        getContext(),
+      );
+
+      // Create a snapshot-friendly version without dynamic IDs
+      const snapshotResult = {
+        totalCount: result.totalCount,
+        songs: result.songs.map((song) => ({
+          ...song,
+          id: "[ObjectId]", // Replace dynamic ID for stable snapshots
+        })),
+        filters: result.filters,
+      };
+
+      expect(snapshotResult).toMatchSnapshot();
+    });
+
+    it("matches snapshot for empty filters response", async () => {
+      await songsCollection.deleteMany({});
+
+      const result = await resolvers.Query.songs(
+        null,
+        {},
+        getContext(),
+      );
+
+      expect({
+        totalCount: result.totalCount,
+        songs: result.songs,
+        filters: result.filters,
+      }).toMatchSnapshot();
+    });
+
+    it("matches snapshot for monthly stats with no data", async () => {
+      const stats = await resolvers.Query.monthlyStats(null, {}, getContext());
+      
+      expect({
+        topSong: stats.topSong,
+        topArtists: stats.topArtists,
+        listeningTimelineLength: stats.listeningTimeline.length,
+      }).toMatchSnapshot();
+    });
+  });
+
   describe("Query.songs", () => {
     // Offset beyond total should yield an empty slice while keeping count intact
     it("returns empty array when offset exceeds total", async () => {

@@ -50,4 +50,12 @@ describe("useSearchFilters", () => {
     expect(result.current.selectedGenres).toEqual([]);
     expect(result.current.filterInput).toEqual({ search: "ambient" });
   });
+
+  it("matches snapshot of search filters state", () => {
+    const { result } = renderHook(() => useSearchFilters("test"));
+    act(() => {
+      result.current.toggleArtist("Adele");
+    });
+    expect(result.current).toMatchSnapshot();
+  });
 });

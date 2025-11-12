@@ -39,4 +39,11 @@ describe("PlaylistCreateSection", () => {
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(input).toHaveValue("");
   });
+
+  it("matches snapshot when creating mode is enabled", () => {
+    const { container } = render(
+      <PlaylistCreateSection creating onAdd={() => {}} onCancel={() => {}} />,
+    );
+    expect(container.firstChild).toMatchSnapshot();
+  });
 });

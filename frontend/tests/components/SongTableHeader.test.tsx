@@ -39,4 +39,15 @@ describe("SongTableHeader", () => {
     fireEvent.mouseDown(document.body);
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
+
+  it("matches snapshot with active sort mode", () => {
+    const { container } = render(
+      <SongTableHeader
+        activeSortMode="TITLE_ASC"
+        activeSortField="TITLE"
+        onOptionSelect={() => {}}
+      />,
+    );
+    expect(container.firstChild).toMatchSnapshot();
+  });
 });

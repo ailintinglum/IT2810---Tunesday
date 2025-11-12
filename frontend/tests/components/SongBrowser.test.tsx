@@ -66,4 +66,15 @@ describe("SongBrowser", () => {
     render(<SongBrowser />);
     expect(screen.getAllByRole("heading", { name: /indie|pop/i })).toHaveLength(2);
   });
+
+  it("matches snapshot with grouped songs", () => {
+    mockUseGroupedSongs.mockReturnValue({
+      groupedSongs: { Indie: [sampleSong] },
+      loading: false,
+      error: null,
+    });
+
+    const { container } = render(<SongBrowser />);
+    expect(container.firstChild).toMatchSnapshot();
+  });
 });

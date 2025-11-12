@@ -21,4 +21,16 @@ describe("TopArtistsList", () => {
     expect(screen.getByText(/unknown artist/i)).toBeInTheDocument();
     expect(screen.getByText(/no cover/i)).toBeInTheDocument(); // fallback copy
   });
+
+  it("matches snapshot with artists", () => {
+    const { container } = render(
+      <TopArtistsList
+        artists={[
+          { artist: "Billie Eilish", cover: "cover.jpg" },
+          { artist: "Unknown Artist", cover: null },
+        ]}
+      />,
+    );
+    expect(container.firstChild).toMatchSnapshot();
+  });
 });

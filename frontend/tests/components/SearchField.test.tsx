@@ -62,4 +62,15 @@ describe("SearchField", () => {
 
     expect(screen.queryByPlaceholderText(/search for songs/i)).not.toBeInTheDocument();
   });
+
+  it("matches snapshot when closed", () => {
+    const { container } = render(<SearchField />);
+    expect(container.firstChild).toMatchSnapshot();
+  });
+
+  it("matches snapshot when open", () => {
+    const { container } = render(<SearchField />);
+    fireEvent.click(screen.getByRole("button", { name: /open search/i }));
+    expect(container.firstChild).toMatchSnapshot();
+  });
 });
