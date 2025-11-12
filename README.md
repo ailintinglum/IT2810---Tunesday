@@ -24,12 +24,13 @@ Tunesday is intended to be used by a logged in user. This means the users playli
 ## Table of Contents
 
 1. [Overview](#overview)
-2. [Run Project](#how-to-run-the-project)
-3. [Releases](#releases)
-4. [Technology Stack](#technology-stack)
-5. [Project Structure](#project-structure)
-6. [Sustainability](#sustainability)
-7. [Use of AI](#use-of-ai)
+2. [Releases](#releases)
+3. [Run Project](#how-to-run-the-project)
+4. [Run tests](#how-to-run-tests)
+5. [Technology Stack](#technology-stack)
+6. [Project Structure](#project-structure)
+7. [Sustainability](#sustainability)
+8. [Use of AI](#use-of-ai)
 
 ## Releases
 
@@ -38,6 +39,7 @@ For more information about the different releases, click here:
 - [Release 1](docs/release1.md)
 - [Release 2](docs/release2.md)
 - [Release 3](docs/release3.md)
+- [Release 4](docs/release4.md)
 
 ## How to Run the Project
 
@@ -49,16 +51,55 @@ To run the project locally, follow these steps:
    cd T08-Project-2
    ```
 
-2. Install the necessary packages:
+2. Navigate to the `backend` folder and install the necessary packages
 
    ```bash
+   cd backend
    npm install
    ```
 
-3. Run the project:
+3. Run the backend:
 
    ```bash
    npm run dev
+   ```
+
+4. Open a new terminal
+5. Navigate to the `frontend` folder and install the necessary packages
+
+   ```bash
+   cd frontend
+   npm install
+   ```
+
+6. Run the project:
+
+   ```bash
+   npm run dev
+   ````
+
+7. Click the link, `http://localhost:5173/project2/` in your terminal, to open the application in your browser
+
+## How to run tests
+
+1. Navigate to the folder you want to run tests for from the root folder `T08-Project-2`
+
+   **backend:**
+
+   ```bash
+   cd backend
+   ```
+
+   **frontend:**
+
+   ```bash
+   cd frontend
+   ```
+
+2. Run the tests
+
+   ```bash
+   npm run test
    ```
 
 ## Technology Stack
