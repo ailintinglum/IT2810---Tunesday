@@ -12,5 +12,12 @@ export default defineConfig({
     css: true,
     include: ["tests/**/*.{test,spec}.{ts,tsx}"],
     exclude: [...configDefaults.exclude],
+    resolveSnapshotPath: (testPath, snapExtension) => {
+      return path.join(
+        path.dirname(testPath),
+        "../__snapshots__",
+        path.basename(testPath) + snapExtension
+      );
+    },
   },
 });

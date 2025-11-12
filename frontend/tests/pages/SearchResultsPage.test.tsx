@@ -1,11 +1,12 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SearchResultsPage from "../../src/pages/SearchResultsPage";
 import type { Song } from "../../src/types/Song";
+
 /**
  * SearchResultsPage page test suite ensures expected behaviour remains stable.
+ * 
  */
-
 
 const mockUseSongs = vi.fn();
 const mockUseSearchFilters = vi.fn();
@@ -153,5 +154,10 @@ describe("SearchResultsPage", () => {
         filters: { artists: [], genres: [] },
       }),
     );
+  });
+
+  it("matches snapshot with search results", () => {
+    const { container } = render(<SearchResultsPage />);
+    expect(container.firstChild).toMatchSnapshot();
   });
 });

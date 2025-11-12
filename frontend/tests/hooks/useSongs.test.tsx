@@ -77,4 +77,37 @@ describe("useSongs", () => {
     expect(result.current.filters).toEqual({ artists: [], genres: [] });
     expect(result.current.error).toEqual({ message: "boom" });
   });
+
+  it("matches snapshot of songs state", () => {
+    const sampleSongs: Song[] = [
+      {
+        id: "1",
+        title: "One",
+        artist: "Artist",
+        album: "Album",
+        duration: "180",
+        genre: "Pop",
+        cover: "",
+        year: 2022,
+        audioUrl: "/one.mp3",
+        favourite: false,
+      },
+    ];
+
+    mockUseQuery.mockReturnValue({
+      data: {
+        songs: {
+          songs: sampleSongs,
+          totalCount: 10,
+          filters: { artists: [{ value: "Artist", count: 1 }], genres: [] },
+        },
+      },
+      loading: false,
+      error: undefined,
+      refetch: vi.fn(),
+    });
+
+    const { result } = renderHook(() => useSongs());
+    expect(result.current).toMatchSnapshot();
+  });
 });

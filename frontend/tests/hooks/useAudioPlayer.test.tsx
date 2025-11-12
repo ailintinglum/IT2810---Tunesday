@@ -142,4 +142,9 @@ describe("useAudioPlayer", () => {
     const { result } = renderHook(() => useAudioPlayer(withoutAudio, false));
     expect(result.current.hasSongs).toBe(false);
   });
+
+  it("matches snapshot of audio player state", () => {
+    const { result } = renderHook(() => useAudioPlayer(sampleSongs, false));
+    expect(result.current).toMatchSnapshot();
+  });
 });
