@@ -88,4 +88,37 @@ describe("useGroupedSongs", () => {
     expect(result.current.filters).toEqual({ artists: [], genres: [] });
     expect(result.current.loading).toBe(true);
   });
+
+  it("matches snapshot of grouped songs state", () => {
+    const sampleSongs: Song[] = [
+      {
+        id: "1",
+        title: "Song A",
+        artist: "Artist 1",
+        album: "Album 1",
+        duration: "200",
+        genre: "Indie",
+        cover: "",
+        year: 2020,
+        audioUrl: "/a.mp3",
+        favourite: false,
+      },
+    ];
+
+    mockUseQuery.mockReturnValue({
+      data: {
+        songs: {
+          songs: sampleSongs,
+          totalCount: 1,
+          filters: { artists: [], genres: [] },
+        },
+      },
+      loading: false,
+      error: undefined,
+      refetch: vi.fn(),
+    });
+
+    const { result } = renderHook(() => useGroupedSongs());
+    expect(result.current).toMatchSnapshot();
+  });
 });

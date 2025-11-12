@@ -113,4 +113,11 @@ describe("FavouritesPage", () => {
     fireEvent.click(screen.getByRole("button", { name: /go back to homepage/i }));
     expect(mockNavigate).toHaveBeenCalledWith("/");
   });
+
+  it("matches snapshot with favourites", () => {
+    mockUseQuery.mockReturnValue({ data: { favouriteSongs }, loading: false, error: undefined });
+
+    const { container } = render(<FavouritesPage />);
+    expect(container.firstChild).toMatchSnapshot();
+  });
 });

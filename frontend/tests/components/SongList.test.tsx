@@ -40,4 +40,9 @@ describe("SongList", () => {
     // expect the exact song object to bubble up
     expect(onSelect).toHaveBeenCalledWith(songs[0]);
   });
+
+  it("matches snapshot for song list with category", () => {
+    const { container } = render(<SongList songs={songs} category="Indie" />);
+    expect(container.firstChild).toMatchSnapshot();
+  });
 });

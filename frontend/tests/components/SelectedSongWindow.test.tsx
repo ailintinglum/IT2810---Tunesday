@@ -95,4 +95,14 @@ describe("SelectedSongWindow", () => {
 
     expect(await screen.findByText(/no playlists yet/i)).toBeInTheDocument();
   });
+
+  it("matches snapshot with song selected", () => {
+    const { container } = render(
+      <SelectedSongWindow>
+        {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+      </SelectedSongWindow>,
+    );
+    fireEvent.click(screen.getByText(/select song/i));
+    expect(container.firstChild).toMatchSnapshot();
+  });
 });

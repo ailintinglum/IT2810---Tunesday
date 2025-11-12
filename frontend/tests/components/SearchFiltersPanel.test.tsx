@@ -82,4 +82,36 @@ describe("SearchFiltersPanel", () => {
 
     expect(onToggleGenre).toHaveBeenCalledWith("Pop");
   });
+
+  it("matches snapshot with active filters", () => {
+    const { container } = render(
+      <SearchFiltersPanel
+        filters={baseFilters}
+        selectedArtists={["Adele"]}
+        selectedGenres={["Pop"]}
+        onToggleArtist={() => {}}
+        onToggleGenre={() => {}}
+        onClear={() => {}}
+        hasActiveFilters={true}
+        query="test"
+      />,
+    );
+    expect(container.firstChild).toMatchSnapshot();
+  });
+
+  it("matches snapshot with no active filters", () => {
+    const { container } = render(
+      <SearchFiltersPanel
+        filters={baseFilters}
+        selectedArtists={[]}
+        selectedGenres={[]}
+        onToggleArtist={() => {}}
+        onToggleGenre={() => {}}
+        onClear={() => {}}
+        hasActiveFilters={false}
+        query=""
+      />,
+    );
+    expect(container.firstChild).toMatchSnapshot();
+  });
 });

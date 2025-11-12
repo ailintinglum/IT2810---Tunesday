@@ -64,4 +64,17 @@ describe("ListeningChart", () => {
       }),
     ).toBeInTheDocument();
   });
+
+  it("matches snapshot with sample data", () => {
+    const makeTime = (hour: number) => new Date(2024, 4, 15, hour, 0, 0).toISOString();
+    const { container } = render(
+      <ListeningChart
+        data={[
+          { time: makeTime(1), totalListenSec: 120 },
+          { time: makeTime(13), totalListenSec: 90 },
+        ]}
+      />,
+    );
+    expect(container.firstChild).toMatchSnapshot();
+  });
 });

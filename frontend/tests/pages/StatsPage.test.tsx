@@ -126,4 +126,9 @@ describe("StatsPage", () => {
     rerender(<StatsPage />);
     expect(screen.getByText(/could not load stats/i)).toBeInTheDocument();
   });
+
+  it("matches snapshot with stats data", () => {
+    const { container } = render(<StatsPage />);
+    expect(container.firstChild).toMatchSnapshot();
+  });
 });

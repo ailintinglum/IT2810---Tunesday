@@ -69,4 +69,9 @@ describe("SongsTableList", () => {
     expect(onSelect).toHaveBeenCalledWith(songs[1]);
     expect(activeRowButton).toHaveAttribute("aria-current", "true");
   });
+
+  it("matches snapshot with songs", () => {
+    const { container } = render(<SongsTableList songs={songs} />);
+    expect(container.firstChild).toMatchSnapshot();
+  });
 });

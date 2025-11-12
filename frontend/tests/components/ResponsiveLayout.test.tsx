@@ -55,4 +55,14 @@ describe("ResponsiveLayout", () => {
     expect(el).toHaveClass("md:ml-6");
     expect(el).toHaveClass("lg:ml-0");
   });
+
+  it("matches snapshot when sidebar is open", async () => {
+    const { container } = await renderWithIsOpen(true);
+    expect(container.firstChild).toMatchSnapshot();
+  });
+
+  it("matches snapshot when sidebar is closed", async () => {
+    const { container } = await renderWithIsOpen(false);
+    expect(container.firstChild).toMatchSnapshot();
+  });
 });

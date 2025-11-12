@@ -34,4 +34,10 @@ describe("SongCard", () => {
     fireEvent.click(card);
     expect(onClick).toHaveBeenCalledTimes(1);
   });
+
+  it("matches snapshot for default rendering", () => {
+    // Snapshot test to detect unintended UI changes
+    const { container } = render(<SongCard {...baseProps} />);
+    expect(container.firstChild).toMatchSnapshot();
+  });
 });

@@ -109,4 +109,19 @@ describe("MyPlaylists", () => {
       ),
     );
   });
+
+  it("matches snapshot with playlists", () => {
+    mockUseQuery.mockReturnValue({
+      data: {
+        playlists: [
+          { id: "1", name: "Focus", songs: [{ cover: "cover.jpg" }] },
+        ],
+      },
+      loading: false,
+      error: undefined,
+    });
+
+    const { container } = render(<MyPlaylists />);
+    expect(container.firstChild).toMatchSnapshot();
+  });
 });

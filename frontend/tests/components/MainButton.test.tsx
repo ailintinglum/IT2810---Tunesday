@@ -43,4 +43,18 @@ describe("MainButton", () => {
     expect(button).toBeDisabled();
     expect(button).toHaveClass("opacity-60", "cursor-not-allowed");
   });
+
+  it("matches snapshot for solid variant", () => {
+    const { container } = render(
+      <MainButton icon={(size) => <span style={{ fontSize: size }}>🎵</span>} variant="solid" />,
+    );
+    expect(container.firstChild).toMatchSnapshot();
+  });
+
+  it("matches snapshot for outline variant", () => {
+    const { container } = render(
+      <MainButton icon={(size) => <span style={{ fontSize: size }}>🎵</span>} variant="outline" />,
+    );
+    expect(container.firstChild).toMatchSnapshot();
+  });
 });
