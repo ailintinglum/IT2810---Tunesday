@@ -1,5 +1,5 @@
 import type { Song } from "../types/Song";
-import { useState, useRef, useEffect, type ReactNode } from "react";
+import { useState, useRef, useEffect, useCallback, type ReactNode } from "react";
 import { Plus, Play, Pause } from "lucide-react";
 import SongCard from "./SongCard";
 import MainButton from "./MainButton";
@@ -46,7 +46,58 @@ export default function SelectedSongWindow({ children, onPlay, playing, onToggle
   const [localError, setLocalError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  
+  const unavailableMessage = "This song is not available to play";
+
+  const stopLocalPlayback = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    setIsPlaying(false);
+  }, []);
+
+  const playLocalAudio = useCallback(
+    async ({ silentFailure = false }: { silentFailure?: boolean } = {}) => {
+      if (!selected) return false;
+
+      if (!selected.audioUrl) {
+        if (!silentFailure) setLocalError(unavailableMessage);
+        return false;
+      }
+
+      stopLocalPlayback();
+      setLocalError(null);
+
+      const element = new Audio(selected.audioUrl);
+      audioRef.current = element;
+
+      try {
+        await element.play();
+
+        if (audioRef.current !== element) {
+          element.pause();
+          return false;
+        }
+
+        setIsPlaying(true);
+        return true;
+      } catch (err) {
+        audioRef.current = null;
+        setIsPlaying(false);
+
+        if (silentFailure) {
+          if (import.meta.env.DEV) {
+            // eslint-disable-next-line no-console
+            console.debug("SelectedSongWindow: local play failed (silenced)", err);
+          }
+        } else {
+          setLocalError(unavailableMessage);
+        }
+        return false;
+      }
+    },
+    [selected, stopLocalPlayback, unavailableMessage],
+  );
 
   // Clear transient local error after a short timeout so it only appears briefly
   // (mirrors user's desire for a short mid-card notification)
@@ -61,52 +112,11 @@ export default function SelectedSongWindow({ children, onPlay, playing, onToggle
   const isActiveRemote = Boolean(activeSongId && selected && activeSongId === selected.id);
   const propsShowingPlaying = hasRemoteControl ? Boolean(playing && isActiveRemote) : isPlaying;
 
-  // If the modal is opened via a direct user click (e.g. homepage song click)
-  // and no parent onPlay / global player is provided, attempt to autoplay the
-  // selected song immediately (user gesture). This makes clicking a song on
-  // the homepage start playback without an extra Play press.
   useEffect(() => {
-    let cancelled = false;
-    async function tryAutoPlay() {
-      if (!selected) return;
-
-      // If remote control is present or parent provides onPlay, don't auto-play here
-      if (hasRemoteControl || typeof onPlay === "function") return;
-
-      // Try local ephemeral playback
-      setLocalError(null);
-      if (!selected.audioUrl) {
-        setLocalError("This song is not available to play");
-        return;
-      }
-
-      try {
-        const a = new Audio(selected.audioUrl);
-        audioRef.current = a;
-        await a.play();
-        if (cancelled) {
-          a.pause();
-          return;
-        }
-        setIsPlaying(true);
-      } catch (err) {
-        setLocalError("This song is not available to play");
-        setIsPlaying(false);
-      }
-    }
-
-    tryAutoPlay();
-
     return () => {
-      cancelled = true;
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
-      }
-      setIsPlaying(false);
+      stopLocalPlayback();
     };
-    // we intentionally include onPlay/hasRemoteControl to avoid auto-playing when parent control exists
-  }, [selected, hasRemoteControl, onPlay]);
+  }, [selected, stopLocalPlayback]);
 
   // Debugging: log remote player state and selection to help trace why UI may not update
   // Remove or guard these logs in production.
@@ -229,17 +239,6 @@ export default function SelectedSongWindow({ children, onPlay, playing, onToggle
 
                 <MainButton
                   onClick={async () => {
-                    if (import.meta.env.DEV) {
-                      // eslint-disable-next-line no-console
-                      console.debug("SelectedSongWindow: play button clicked", {
-                        selectedId: selected?.id,
-                        hasRemoteControl,
-                        isPlaying,
-                        playing,
-                        activeSongId,
-                        isActiveRemote,
-                      });
-                    }
                     if (!selected) return;
 
                     // If a global player is available, prefer controlling it
@@ -264,33 +263,11 @@ export default function SelectedSongWindow({ children, onPlay, playing, onToggle
                     }
 
                     // Local fallback: ephemeral audio
-                    try {
-                      if (!isPlaying) {
-                        setLocalError(null);
-                        if (selected.audioUrl) {
-                          const a = new Audio(selected.audioUrl);
-                          audioRef.current = a;
-                          try {
-                            await a.play();
-                            setIsPlaying(true);
-                            setLocalError(null);
-                          } catch (err) {
-                            // couldn't play -> show transient error
-                            setLocalError("This song is not available to play");
-                            setIsPlaying(false);
-                          }
-                        } else {
-                          // no audio url -> show transient error
-                          setLocalError("This song is not available to play");
-                        }
-                      } else {
-                        if (audioRef.current) {
-                          audioRef.current.pause();
-                          audioRef.current = null;
-                        }
-                        setIsPlaying(false);
-                      }
-                    } catch {}
+                    if (!isPlaying) {
+                      await playLocalAudio();
+                    } else {
+                      stopLocalPlayback();
+                    }
                   }}
                   aria-label={propsShowingPlaying ? "Pause song" : "Play song"}
                   size="sm"
@@ -363,4 +340,3 @@ export default function SelectedSongWindow({ children, onPlay, playing, onToggle
     </>
   );
 }
-
