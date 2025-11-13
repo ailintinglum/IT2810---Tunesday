@@ -153,7 +153,7 @@ export default function SearchResultsPage() {
 
       {/* Page content - hide when mobile search is open */}
       <div
-        className={`mx-auto w-full max-w-full px-4 md:px-10 md:py-8 transition-opacity duration-200 ${
+        className={`mx-auto w-full max-w-full px-4 md:px-10 md:py-8 transition-opacity duration-200 isolate ${
           isSearchOpen ? "opacity-0 pointer-events-none" : "opacity-100"
         }`}
       >
@@ -168,7 +168,7 @@ export default function SearchResultsPage() {
         </div>
 
         {/* Mobile-only: filters under the title */}
-        <div className="mt-4 block md:hidden">
+        <div className="mt-4 block md:hidden" key="mobile-filters">
           <SearchFiltersPanel
             query={query}
             filters={filters}
@@ -183,7 +183,7 @@ export default function SearchResultsPage() {
         </div>
 
         {/* Main content: songs (full width on mobile) + desktop side filters */}
-        <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-start">
+        <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-start contain-layout">
           <div className="flex-1 min-w-0 order-2 md:order-1">
             <SelectedSongWindow>
               {(onSelect) => (
@@ -201,11 +201,11 @@ export default function SearchResultsPage() {
                   />
                   {/* Load More Button - True Lazy Loading */}
                   {hasMore && !loading && (
-                    <div className="flex justify-center mt-8 mb-4">
+                    <div className="flex justify-center mt-8 mb-4 isolate relative">
                       <button
                         onClick={handleLoadMore}
                         disabled={loadingMore}
-                        className="group relative px-8 py-3 bg-[#2b3133] hover:bg-[#2f3436] text-[#FF7C2B] hover:text-[#FC517C] border border-transparent hover:border-[#FC517C] tracking-wide rounded-lg transition-all duration-300 ease-out hover:scale-105 hover:shadow-lg hover:shadow-[#FC517C]/20 transform-gpu disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                        className="group relative px-8 py-3 bg-[#2b3133] hover:bg-[#2f3436] text-[#FF7C2B] hover:text-[#FC517C] border border-transparent hover:border-[#FC517C] tracking-wide rounded-lg transition-all duration-300 ease-out hover:scale-105 hover:shadow-lg hover:shadow-[#FC517C]/20 transform-gpu disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 will-change-transform"
                       >
                         <span className="relative z-10 font-medium">
                           {loadingMore ? "LOADING..." : "LOAD MORE"}
@@ -220,7 +220,7 @@ export default function SearchResultsPage() {
           </div>
 
           {/* Desktop-only side filter panel */}
-          <div className="order-1 md:order-2 md:w-56 lg:w-60 shrink-0 hidden md:block">
+          <div className="order-1 md:order-2 md:w-56 lg:w-60 shrink-0 hidden md:block md:sticky md:top-4" key="desktop-filters">
             <SearchFiltersPanel
               query={query}
               filters={filters}
