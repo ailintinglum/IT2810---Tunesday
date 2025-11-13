@@ -81,7 +81,7 @@ export default function SongList({
     }
   };
 
-  const horizontalScrollContainerClasses = "flex gap-1 md:gap-2 px-1 md:px-2 justify-start items-start w-full overflow-x-auto scrollbar-hide";
+  const horizontalScrollContainerClasses = "flex gap-1 md:gap-2 px-1 md:px-2 pr-2 justify-start items-start w-full overflow-x-auto scrollbar-hide";
 
   // True lazy loading function for loading more songs
   const handleLoadMore = async () => {
@@ -158,12 +158,12 @@ export default function SongList({
         ))}
 
         {hasMoreSongsToLoad && (
-          <div className="flex flex-col h-60 items-center justify-center group">
+          <div className="flex flex-col h-48 md:h-60 items-center justify-center pl-3 md:pl-4">
             <MainButton
               icon={() => (
                 <HiChevronRight
-                  size={56}
-                  className={`transition-transform duration-300 mr-0 ${
+                  size={32}
+                  className={`transition-transform duration-300 ${
                     loadingMore ? "animate-pulse" : ""
                   }`}
                   color="#FF7C2B"
@@ -171,10 +171,10 @@ export default function SongList({
               )}
               onClick={handleLoadMore}
               disabled={loadingMore}
-              size="md"
+              size="sm"
               variant="plain"
               tone="pink"
-              className="group-hover:scale-110 transition-transform duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="transition-transform duration-300 hover:translate-x-1 disabled:opacity-50 disabled:cursor-not-allowed"
               aria-label={`Load more ${genre} songs`}
             />
             {loadingMore}
@@ -185,12 +185,14 @@ export default function SongList({
   };
 
   return (
-    <div className="mt-1. md:mt-5 w-full xl:ml-5">
-      <div className="flex flex-col gap-1 mb-2">
+    <div className={`mt-5 md:mt-8 w-full ${!isOpen ? "xl:ml-8" : ""}`}>
+      <div className="flex flex-col gap-1 mb-3 md:mb-4">
         <h3 className="text-[#FFF6DF] text-2xl">{genre.toUpperCase()}</h3>
         <div className="border-t border-[#FC517C] w-75 md:w-150" />
       </div>
-      <div className="mt-1 md:mt-4">{renderContent()}</div>
+      <div className="mt-4 md:mt-6">
+        {renderContent()}
+      </div>
     </div>
   );
 }

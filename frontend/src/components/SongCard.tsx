@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, type ReactNode } from "react";
 import { Heart } from "lucide-react";
 import MainButton from "./MainButton";
 
@@ -13,6 +13,8 @@ export type SongCardProps = {
   className?: string;
   isFavorited?: boolean;
   onFavoriteClick?: () => void;
+  actionSlot?: ReactNode;
+  actionSlotClassName?: string;
 }
 
 /**
@@ -92,6 +94,8 @@ export default function SongCard({
   className = "",
   isFavorited = false,
   onFavoriteClick,
+  actionSlot,
+  actionSlotClassName,
 }: SongCardProps) {
 
   // Memoize formatted duration to avoid unnecessary recalculations
@@ -175,8 +179,20 @@ export default function SongCard({
         {artist ? <p className="text-lg text-[#FFF6DF]/80 mt-1">{artist}</p> : null}
       </div>
 
-      {/* Divider line */}
-      <div className="h-0.5 my-4 bg-[#FC517C] rounded-full" />
+      {/* Divider line with optional action overlay */}
+      <div className="relative mt-6 mb-4">
+        <div className="h-0.5 bg-[#FC517C] rounded-full" />
+        {actionSlot ? (
+          <div
+            className={
+              actionSlotClassName ??
+              "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
+            }
+          >
+            {actionSlot}
+          </div>
+        ) : null}
+      </div>
 
       {/* Album and Duration information */}
       <div className="text-lg">

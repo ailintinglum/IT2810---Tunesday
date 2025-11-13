@@ -7,6 +7,7 @@ export const SONG_FRAGMENT = gql`
     title
     artist
     album
+    audioUrl
     genre
     cover
     favourite
@@ -160,4 +161,3 @@ export function useMonthlyStats() {
     error,
   };
 }
-
