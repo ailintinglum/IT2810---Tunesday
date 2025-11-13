@@ -1,6 +1,10 @@
-// GraphQL resolvers
 import { Collection, ObjectId, Db, Filter } from "mongodb";
 
+/**
+ * Resolvers for the Apollo GraphQL server, implementing queries and mutations
+ */
+
+// Database model for songs (how they are stored in MongoDB)
 export interface DbSong {
   _id: ObjectId;
   title: string;
@@ -27,7 +31,7 @@ export interface ApiSong {
   audioUrl?: string;
   favourite?: boolean;
 }
-
+// Database model for playlists (how they are stored in MongoDB)
 export interface DbPlaylist {
   _id: ObjectId;
   name: string;
@@ -43,23 +47,28 @@ export interface ApiPlaylist {
   createdAt: string;
 }
 
+// Context passed to all resolvers
 export interface Context {
   songsCollection: Collection<DbSong>;
   db: Db;
 }
 
+// Re-export Song type for use elsewhere
 export type Song = DbSong;
 
+// Filter option used in faceting
 export interface FilterOption {
   value: string;
   count: number;
 }
 
+// Song filters used in the UI
 export interface SongFilters {
   artists: FilterOption[];
   genres: FilterOption[];
 }
 
+// Input used for filtering songs in queries
 interface SongFilterInput {
   search?: string;
   genre?: string;
@@ -69,11 +78,13 @@ interface SongFilterInput {
   year?: number;
 }
 
+// Intermediate type for aggregation results
 interface AggregatedFacet {
   _id: string;
   count: number;
 }
 
+// Result structure for facets aggregation
 interface SongsFacetResult {
   artists: AggregatedFacet[];
   genres: AggregatedFacet[];
@@ -218,6 +229,7 @@ function toSong(doc: DbSong): ApiSong {
   return res;
 }
 
+// Main resolver map
 export const resolvers = {
   Query: {
     // Core listing resolver: applies text filters, sorting and returns facets + totals.

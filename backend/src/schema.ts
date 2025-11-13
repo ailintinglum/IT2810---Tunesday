@@ -1,3 +1,7 @@
+/**
+ * GraphQL schema definition for the music streaming backend.
+ * Defines types, queries, and mutations for songs, playlists, and analytics.
+ */
 export const typeDefs = /* GraphQL */ `
   # GraphQL schema describing songs, playlists, and listening analytics.
   # Core media entity mirrored from MongoDB documents.

@@ -12,9 +12,14 @@ import {
   type ApiPlaylist,
 } from "../src/resolvers";
 
+/**
+ * GraphQL API end-to-end tests validate the full stack from queries/mutations
+ * to database interactions, ensuring schema, resolvers, and data integrity.
+ * Snapshot tests capture the shape of responses to detect breaking changes.
+ */
+
 type GraphQLData<T> = NonNullable<T>;
 
-// This test file is a full end-to-end test of the public GraphQL API
 // Pre-generated ObjectIds we will reuse for deterministic assertions
 const songIds = {
   aurora: new ObjectId("65b0c0a0a0a0a0a0a0a0a0a1"),

@@ -1,5 +1,11 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
+/**
+ * MainButton is a reusable circular button component with customizable size, variant, and tone.
+ * It is used throughout the application whenever a button is needed with an icon.
+ * The button supports different visual styles and sizes to fit various use cases.
+ */
+
 // Define types for size, variant, and tone of the MainButton
 type MainButtonSize = "xs" | "sm" | "md" | "lg";
 type MainButtonVariant = "outline" | "solid" | "outlineFill" | "plain";

@@ -1,10 +1,15 @@
-// Bootstrap the Apollo GraphQL server with MongoDB persistence and environment config.
 import dotenv from "dotenv";
 import { MongoClient } from "mongodb";
 import { ApolloServer } from "@apollo/server";
 import { startStandaloneServer } from "@apollo/server/standalone";
 import { typeDefs } from "./schema";
 import { resolvers, type Context, type Song } from "./resolvers";
+
+/**
+ * Entry point for the Apollo GraphQL server.
+ * Connects to MongoDB, sets up schema and resolvers, and starts listening.
+ * Uses environment variables for configuration.
+ */
 
 // Load environment variables from .env so local development and deployment share config.
 dotenv.config();

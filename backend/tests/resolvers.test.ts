@@ -3,6 +3,12 @@ import { MongoMemoryServer } from "mongodb-memory-server";
 import { MongoClient, type Db, type Collection, ObjectId } from "mongodb";
 import { resolvers, type Context, type DbSong } from "../src/resolvers";
 
+/**
+ * Resolver tests cover the core GraphQL logic in isolation against
+ * a real MongoDB instance using an in-memory server for speed and isolation.
+ * Snapshot tests ensure response shapes remain stable over time.
+ */
+
 const songIds = {
   aurora: new ObjectId("65b0c0a0a0a0a0a0a0a0a0a1"),
   midnight: new ObjectId("65b0c0a0a0a0a0a0a0a0a0a2"),

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { typeDefs } from "../src/schema";
 
+/**
+ * GraphQL Schema tests ensure the type definitions remain stable.
+ * Snapshot tests capture the overall schema and individual components
+ * to detect unintended changes.
+ */
+
 describe("GraphQL Schema", () => {
   describe("Snapshot Tests", () => {
     it("matches snapshot for complete schema definition", () => {
