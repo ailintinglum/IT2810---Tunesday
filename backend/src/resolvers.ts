@@ -46,6 +46,8 @@ export interface ApiPlaylist {
 export interface Context {
   songsCollection: Collection<DbSong>;
   db: Db;
+  // Optional device-local user id injected from request headers (x-user-id)
+  userId: string | undefined;
 }
 
 export type Song = DbSong;
@@ -749,19 +751,22 @@ export const resolvers = {
     logPlay: async (
       _parent: unknown,
       { songId, durationSec }: { songId: string; durationSec: number },
-      { db, songsCollection }: Context,
+      { db, songsCollection, userId }: Context,
     ): Promise<boolean> => {
       const _id = new ObjectId(songId);
       const songDoc = await songsCollection.findOne({ _id });
       if (!songDoc) throw new Error("Song not found");
 
       const playsCol = db.collection("stats");
-      await playsCol.insertOne({
+      // Store userId if present so analytics can be correlated per-device
+      const insert: any = {
         songId,
         artist: songDoc.artist,
         startedAt: new Date().toISOString(),
         durationSec,
-      });
+      };
+      if (userId) insert.userId = userId;
+      await playsCol.insertOne(insert);
 
       return true;
     },

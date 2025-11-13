@@ -40,7 +40,17 @@ async function start() {
   const { url } = await startStandaloneServer(server, {
     listen: { port },
     // Inject database utilities so each resolver can access Mongo within the request scope.
-    context: async (): Promise<Context> => ({ db, songsCollection }),
+    // Also extract the optional device-local user id from the `x-user-id` header and make
+    // it available on the GraphQL context as `userId`.
+    context: async ({ req }): Promise<Context> => {
+      // Headers may be lowercase; Node stores headers normalized to lowercase keys.
+      const header = (req.headers && (req.headers["x-user-id"] || req.headers["X-User-Id"])) as
+        | string
+        | string[]
+        | undefined;
+      const userId = Array.isArray(header) ? header[0] : header;
+      return { db, songsCollection, userId };
+    },
   });
 
   console.log(`Server ready at: ${url}`);

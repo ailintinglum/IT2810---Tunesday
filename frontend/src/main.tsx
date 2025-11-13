@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ApolloProvider } from "@apollo/client";
+import { UserProvider } from "./contexts/UserContext";
 import "./index.css";
 import App from "./App.tsx";
 import PlaylistPage from "./pages/PlaylistPage.tsx";
@@ -17,7 +18,8 @@ import StatsPage from "./pages/StatsPage.tsx";
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ApolloProvider client={apolloClient}>
-      <SidebarProvider>
+      <UserProvider>
+        <SidebarProvider>
         <BrowserRouter basename={import.meta.env.BASE_URL}>
           <SideBar />
           <Routes>
@@ -31,7 +33,8 @@ createRoot(document.getElementById("root")!).render(
           </Routes>
           <BottomNavigation />
         </BrowserRouter>
-      </SidebarProvider>
+        </SidebarProvider>
+      </UserProvider>
     </ApolloProvider>
   </StrictMode>,
 );

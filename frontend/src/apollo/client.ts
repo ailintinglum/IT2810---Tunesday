@@ -2,6 +2,7 @@ import {
   ApolloClient, InMemoryCache, createHttpLink, from
 } from '@apollo/client';
 import { onError } from '@apollo/client/link/error';
+import { userLink } from './userLink';
 
 const DEFAULT_GRAPHQL_PATH = '/graphql';
 const DEFAULT_GRAPHQL_PORT = '3001';
@@ -66,12 +67,13 @@ const cache = new InMemoryCache({
 });
 
 export const apolloClient = new ApolloClient({
-  link: from([errorLink, httpLink]),
+  link: from([errorLink, userLink, httpLink]),
   cache,
   defaultOptions: {
     watchQuery: { errorPolicy: 'all', notifyOnNetworkStatusChange: true },
     query:      { errorPolicy: 'all', fetchPolicy: 'cache-first' },
     mutate:     { errorPolicy: 'all' },
   },
-  ...(import.meta.env.DEV ? { connectToDevTools: true } : {}),
+  // Prefer the recommended devtools option to avoid deprecation warnings.
+  ...(import.meta.env.DEV ? { devtools: { enabled: true } } : {}),
 });
