@@ -66,8 +66,9 @@ function FilterSection({
       >
         <span>{title}</span>
         <span
-          className={`inline-block h-0 w-0 border-y-4 border-l-4 border-y-transparent transition-transform transform group-hover:border-l-[#FF7C2B] ${isOpen ? "rotate-90 border-l-[#FF7C2B]" : "border-l-[#FC517C]"
-            }`}
+          className={`inline-block h-0 w-0 border-y-4 border-l-4 border-y-transparent transition-transform transform group-hover:border-l-[#FF7C2B] ${
+            isOpen ? "rotate-90 border-l-[#FF7C2B]" : "border-l-[#FC517C]"
+          }`}
         />
       </button>
       {isOpen && (

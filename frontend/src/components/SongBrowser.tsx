@@ -6,7 +6,7 @@ import React from "react";
  * Props for the SongBrowser component
  * onSelect: Optional callback function when a song is selected
  * className: Optional additional CSS classes for styling
-*/
+ */
 interface SongBrowserProps {
   onSelect?: (song: Song) => void;
   className?: string;

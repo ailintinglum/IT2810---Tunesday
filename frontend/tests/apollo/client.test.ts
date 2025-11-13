@@ -39,7 +39,7 @@ describe("Apollo Client", () => {
     it("should have InMemoryCache with type policies", () => {
       const cache = apolloClient.cache;
       expect(cache).toBeDefined();
-      
+
       // Verify cache can be written to and read from
       const testData = {
         songs: {

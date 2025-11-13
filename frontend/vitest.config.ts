@@ -16,7 +16,7 @@ export default defineConfig({
       return path.join(
         path.dirname(testPath),
         "../__snapshots__",
-        path.basename(testPath) + snapExtension
+        path.basename(testPath) + snapExtension,
       );
     },
   },

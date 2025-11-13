@@ -11,17 +11,16 @@ import MainButton from "@/components/MainButton";
 /**
  * MyPlaylists is the page that shows all the user's playlists.
  * It uses the query GET_PLAYLISTS to get the data from the backend.
- * 
+ *
  * Features
  * - Displays a list of the user's playlists
- * 
+ *
  * Accessibility
  * - Aria-labels and titles for buttons
- * 
+ *
  * @returns A React component that displays the user's playlists.
  */
 export default function MyPlaylists() {
-
   // State for managing playlist creation form visibility
   const [creating, setCreating] = useState(false);
 
@@ -49,7 +48,7 @@ export default function MyPlaylists() {
 
   /**
    * handleAddPlaylist - handles adding a new playlist
-   * 
+   *
    * @param name - the name of the new playlist
    */
   async function handleAddPlaylist(name: string) {

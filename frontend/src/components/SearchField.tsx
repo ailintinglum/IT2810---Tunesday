@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, X } from "lucide-react";
 
@@ -9,22 +9,22 @@ interface SearchFieldProps {
 /**
  * The SearcField component provides an interactive search input for users to search for songs.
  * It appears as a search icon, and when clicked it expands into a search field.
- * 
+ *
  * Features:
  *  - Uses the onOpenChange prop (optional, function) that is a callback function triggered when
  * the searchfield opens and closes. It recieves a boolean indicating the open state.
  *  - Toggleable search field: click the search icon to open, X icon to close
- *  - Handles keyboard actions: 
+ *  - Handles keyboard actions:
  *    - Enter: triggers search
  *    - Escape: closes the search field
  *  - Closes automatically when clicking outside the compoent.
  *  - Uses "useNavigate" from react-router to navigate
  *  - Responsive design:
  *    - The searchbar becomes fullscreen on mobiles.
- * 
+ *
  * Accessibility:
  *  - Uses aria-lable and title attributes on buttons
- * 
+ *
  */
 export default function SearchField({ onOpenChange }: SearchFieldProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -53,11 +53,11 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
     }
   };
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setIsOpen(false);
     setSearchQuery("");
     onOpenChange?.(false);
-  };
+  }, [onOpenChange]);
 
   // Close when clicking outside
   useEffect(() => {
@@ -74,7 +74,7 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isOpen]);
+  }, [handleClose, isOpen]);
 
   return (
     <div className="flex items-center mr-4 cursor-pointer" ref={searchRef}>
@@ -96,8 +96,9 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
         <>
           {/* Mobile fullscreen searchbar */}
           <div
-            className={`fixed top-0 left-0 w-full z-50 bg-[#121415] flex items-center gap-2 px-4 py-3 transition-all duration-200 ${isOpen ? "translate-y-0" : "-translate-y-full"
-              } md:hidden`}
+            className={`fixed top-0 left-0 w-full z-50 bg-[#121415] flex items-center gap-2 px-4 py-3 transition-all duration-200 ${
+              isOpen ? "translate-y-0" : "-translate-y-full"
+            } md:hidden`}
           >
             <input
               type="text"

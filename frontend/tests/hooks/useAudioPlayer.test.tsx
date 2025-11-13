@@ -69,6 +69,7 @@ describe("useAudioPlayer", () => {
       play = vi.fn(() => Promise.resolve());
       pause = vi.fn();
       constructor() {
+        // eslint-disable-next-line @typescript-eslint/no-this-alias
         audioInstance = this;
       }
     }

@@ -6,7 +6,6 @@ import type { Song } from "../../src/types/Song";
  * PlaylistPage page test suite ensures expected behaviour remains stable.
  */
 
-
 const mockUseSongs = vi.fn();
 const mockUseAudioPlayer = vi.fn();
 const mockUseParams = vi.fn();
@@ -46,7 +45,13 @@ vi.mock("../../src/components/ResponsiveLayout", () => ({
 
 vi.mock("../../src/components/MainButton", () => ({
   __esModule: true,
-  default: ({ onClick, "aria-label": ariaLabel }: { onClick?: () => void; "aria-label"?: string }) => (
+  default: ({
+    onClick,
+    "aria-label": ariaLabel,
+  }: {
+    onClick?: () => void;
+    "aria-label"?: string;
+  }) => (
     <button type="button" onClick={onClick} aria-label={ariaLabel}>
       {ariaLabel}
     </button>

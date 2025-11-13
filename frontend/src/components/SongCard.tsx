@@ -7,13 +7,14 @@ export type SongCardProps = {
   title: string;
   artist?: string;
   album?: string;
-  duration?: number;
+  // Accept numeric or string durations; formatDuration handles both types.
+  duration?: number | string;
   coverUrl?: string;
   onClick?: () => void;
   className?: string;
   isFavorited?: boolean;
   onFavoriteClick?: () => void;
-}
+};
 
 /**
  * formatDuration converts seconds into a human-readable string format.
@@ -36,7 +37,7 @@ function formatDuration(seconds?: number | string) {
 }
 
 /**
- * getTitleFontSize determines the appropriate font size class for the song title 
+ * getTitleFontSize determines the appropriate font size class for the song title
  * based on its length.
  * @param title - The title of the song
  * @returns A string representing the font size class
@@ -49,28 +50,27 @@ function getTitleFontSize(title: string) {
   return "text-xl"; // Smallest for very long titles
 }
 
-
 /**
  * The SongCard component displays a stylized card showing a song with more details like
  * title, artist, album, duration and cover image.
- * 
+ *
  * Features:
  *  - Takes in the props containing all the information about the song and action handles.
  *  - Renders the FavouriteButton-component. Making it able to favourite songs.
  *  - Click events are handled seperatley for the card and the favourite button, so
  * when the favourite button i clicked, it does not activate the clickevent for the rest of
  * the
- * 
+ *
  * Optimization and sustainability
  *  - formattedDuration and titleFontSized is memoized to avoid recalculating duration
  * and font size on every render unless the 'duration' or 'title' props changes.
  *  - handleFavouriteClick is memoized to prevent creating a new function on every
  * render, which improves performance when this component is used.
- * 
+ *
  * Accessibility
  *  - The card has role="button" to indicate it's clickable.
  *  - The favourite button has its own click handler to ensure proper interaction.
- * 
+ *
  * @param title - The title of the song
  * @param artist - The artist of the song
  * @param album - The album the song belongs to
@@ -93,7 +93,6 @@ export default function SongCard({
   isFavorited = false,
   onFavoriteClick,
 }: SongCardProps) {
-
   // Memoize formatted duration to avoid unnecessary recalculations
   const formattedDuration = useMemo(() => formatDuration(duration), [duration]);
 
@@ -110,7 +109,7 @@ export default function SongCard({
       e.stopPropagation();
       onFavoriteClick?.();
     },
-    [onFavoriteClick]
+    [onFavoriteClick],
   );
   const favouriteAriaLabel = isFavorited ? "Remove from favourites" : "Add to favourites";
 

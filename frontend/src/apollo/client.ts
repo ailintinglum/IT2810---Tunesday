@@ -1,16 +1,14 @@
-import {
-  ApolloClient, InMemoryCache, createHttpLink, from
-} from '@apollo/client';
-import { onError } from '@apollo/client/link/error';
+import { ApolloClient, InMemoryCache, createHttpLink, from } from "@apollo/client";
+import { onError } from "@apollo/client/link/error";
 
-const DEFAULT_GRAPHQL_PATH = '/graphql';
-const DEFAULT_GRAPHQL_PORT = '3001';
+const DEFAULT_GRAPHQL_PATH = "/graphql";
+const DEFAULT_GRAPHQL_PORT = "3001";
 
 const normalisePath = (path: string | undefined) => {
   if (!path) return DEFAULT_GRAPHQL_PATH;
   const trimmed = path.trim();
   if (!trimmed) return DEFAULT_GRAPHQL_PATH;
-  return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  return trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
 };
 
 const resolvePort = () => {
@@ -25,10 +23,10 @@ const getGraphQLUri = () => {
   const explicitUri = import.meta.env.VITE_GRAPHQL_URI?.trim();
   const path = normalisePath(import.meta.env.VITE_GRAPHQL_PATH);
   const port = resolvePort();
-  const portSuffix = port ? `:${port}` : '';
+  const portSuffix = port ? `:${port}` : "";
 
   if (import.meta.env.PROD) {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       const { protocol, hostname } = window.location;
       return `${protocol}//${hostname}${portSuffix}${path}`;
     }
@@ -42,12 +40,12 @@ const getGraphQLUri = () => {
 
 const httpLink = createHttpLink({
   uri: getGraphQLUri(),
-  credentials: 'same-origin',
+  credentials: "same-origin",
 });
 
 const errorLink = onError(({ graphQLErrors, networkError }) => {
-  if (graphQLErrors) console.error('[GraphQL]', graphQLErrors);
-  if (networkError)   console.error('[Network]', networkError);
+  if (graphQLErrors) console.error("[GraphQL]", graphQLErrors);
+  if (networkError) console.error("[Network]", networkError);
 });
 
 const cache = new InMemoryCache({
@@ -55,7 +53,7 @@ const cache = new InMemoryCache({
     Query: {
       fields: {
         songs: {
-          keyArgs: ['filter', 'sort'],
+          keyArgs: ["filter", "sort"],
           merge(existing = { songs: [], totalCount: 0, hasNextPage: false }, incoming) {
             return { ...incoming, songs: [...(existing.songs || []), ...incoming.songs] };
           },
@@ -69,9 +67,9 @@ export const apolloClient = new ApolloClient({
   link: from([errorLink, httpLink]),
   cache,
   defaultOptions: {
-    watchQuery: { errorPolicy: 'all', notifyOnNetworkStatusChange: true },
-    query:      { errorPolicy: 'all', fetchPolicy: 'cache-first' },
-    mutate:     { errorPolicy: 'all' },
+    watchQuery: { errorPolicy: "all", notifyOnNetworkStatusChange: true },
+    query: { errorPolicy: "all", fetchPolicy: "cache-first" },
+    mutate: { errorPolicy: "all" },
   },
   ...(import.meta.env.DEV ? { connectToDevTools: true } : {}),
 });

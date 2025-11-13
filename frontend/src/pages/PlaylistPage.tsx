@@ -14,14 +14,14 @@ import SongsTableList from "@/components/SongsTableList";
 /**
  * PlaylistPage is the page that shows a single playlist.
  * It uses the query GET_PLAYLIST_BY_NAME to get the data from the backend.
- * 
+ *
  * Features
  * - Displays the playlist name and cover
  * - Allows users to play, pause, skip, and shuffle songs
- * 
+ *
  * Accessibility
  * - Aria-labels and titles for buttons
- * 
+ *
  * @returns A React component that displays the playlist.
  */
 export default function PlaylistPage() {
@@ -72,7 +72,7 @@ export default function PlaylistPage() {
   // Audio player hook for managing playback
   const { playing, currentSong, togglePlayPause, next, previous, hasSongs } = useAudioPlayer(
     listSongs,
-    shuffleOn
+    shuffleOn,
   );
 
   // Aria-label for play/pause button
@@ -129,7 +129,7 @@ export default function PlaylistPage() {
               )}
             </div>
           )}
-          
+
           <div className="min-w-0 flex-1">
             <h1 className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl break-words">
               {playlistName}

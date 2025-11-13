@@ -16,7 +16,7 @@ beforeEach(() => {
 
 // Helper function that mocks the sidebar state (open/closed) and renders the layout
 async function renderWithIsOpen(isOpen: boolean) {
-  vi.doMock("../../src/contexts/SidebarContext", () => ({
+  vi.doMock("../../src/hooks/useSidebar", () => ({
     useSidebar: () => ({
       isOpen,
       setIsOpen: vi.fn(),

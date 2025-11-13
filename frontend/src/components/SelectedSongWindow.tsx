@@ -56,7 +56,7 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
    * addSongToPlaylist mutation to add a song to a specified playlist.
    * It refetches the GET_PLAYLISTS query to update the UI.
    * The update function ensures the Apollo cache reflects the change immediately.
-   * 
+   *
    * update(cache, { data }) handles updating the cache after the mutation.
    * It modifies the specific playlist's songIds field to include the newly added song.
    * using a Set ensures no duplicate song IDs are added.
@@ -136,7 +136,7 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
           aria-modal="true"
           // use song title and artist for accessible label
           aria-label={`${selected.title} by ${selected.artist}`}
-          // close the modal by clicking outside of it 
+          // close the modal by clicking outside of it
           onClick={() => {
             setMenuOpen(false);
             setSelected(null);

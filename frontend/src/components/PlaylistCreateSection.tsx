@@ -17,10 +17,10 @@ interface PlaylistCreateSectionProps {
 /**
  * PlaylistCreateSection component allows users to create a new playlist.
  * It displays a form with an input for the playlist name and buttons to add or cancel.
- * 
+ *
  * Accessibility:
  * - Aria-labels and titles for input, buttons and form
- * 
+ *
  * @param creating - whether the creation form should be shown
  * @param onAdd - callback function when a new playlist is added
  * @param onCancel - callback function when creation is cancelled

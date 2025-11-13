@@ -14,35 +14,31 @@ type Props = {
 
 /**
  * The SongList component da horizontally scrollable list of songs under a category header.
- * 
- * The component renders a categorized row of songs (for example "pop", "rock" etc.), 
+ *
+ * The component renders a categorized row of songs (for example "pop", "rock" etc.),
  * with the songs displayed as a card showing the cover image, title and artist. The
  * list scrolls horizontally, making it ideal for browsing large music collections organized by genre.
- * 
+ *
  * Features:
  * - Horizontal scrolling layout for easy browsing
  * - Hover effects: cards scale up and show background on interaction
  * - Click handling: triggers onSelect callback when a song is clicked. onSelect gets
  * passed down from parent component (like SongBrowser).
- * 
+ *
  * Accessibility
  * - The songlist component uses Aria-labels to improve accessibility for screenreader users.
  * For example, each song button has an aria-label that describes the song title and artist.
  * - For horizontal scrolling container, a role="group" and aria-label is added to describe the group of songs.
  */
-export default function SongList({
-  genre,
-  onSelect,
-  loadMoreCount = 5,
-}: Props) {
+export default function SongList({ genre, onSelect, loadMoreCount = 5 }: Props) {
   const { isOpen } = useSidebar();
-  
+
   // State for lazy loading
   const [loadingMore, setLoadingMore] = useState(false);
-  
+
   // Use sidebar state to determine initial count: 7 when closed, 5 when open
   const initialCount = isOpen ? 5 : 7;
-  
+
   // True lazy loading with Apollo's fetchMore for this genre
   const { data, loading, fetchMore, refetch } = useQuery(GET_SONGS, {
     variables: {
@@ -167,13 +163,11 @@ export default function SongList({
 
   return (
     <div className="mt-1.5 md:mt-5 w-full">
-       <div className="flex flex-col gap-1 mb-2">
-      <h3 className="text-[#FFF6DF] text-2xl">{genre.toUpperCase()}</h3>
-      <div className="border-t border-[#FC517C] w-75 md:w-150" />
-    </div>
-      <div className="mt-1 md:mt-4 w-full">
-        {renderContent()}
+      <div className="flex flex-col gap-1 mb-2">
+        <h3 className="text-[#FFF6DF] text-2xl">{genre.toUpperCase()}</h3>
+        <div className="border-t border-[#FC517C] w-75 md:w-150" />
       </div>
+      <div className="mt-1 md:mt-4 w-full">{renderContent()}</div>
     </div>
   );
 }

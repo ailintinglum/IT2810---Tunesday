@@ -1,6 +1,7 @@
 import { renderHook, act } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { SidebarProvider, useSidebar } from "../../src/contexts/SidebarContext";
+import { SidebarProvider } from "../../src/contexts/SidebarContext";
+import { useSidebar } from "../../src/hooks/useSidebar";
 import type { ReactNode } from "react";
 
 /**

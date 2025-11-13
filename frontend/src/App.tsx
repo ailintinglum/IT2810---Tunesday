@@ -20,9 +20,7 @@ function App() {
       {/* Header */}
       <div className="relative w-full z-10 text-center text-[17px] md:text-3xl lg:text-3xl xl:text-3xl pt-0 md:pt-4">
         {/* Tittel */}
-        <h1 className="text-[#FFF6DF] text-center font-bold leading-none">
-          TUNESDAY
-        </h1>
+        <h1 className="text-[#FFF6DF] text-center font-bold leading-none">TUNESDAY</h1>
 
         {/* Buttons */}
         <div className="flex flex-col items-center gap-2 w-full mx-auto md:w-auto md:mt-2 md:absolute md:top-6 md:right-8 md:items-end self-center">
@@ -60,9 +58,18 @@ function App() {
               variant="plain"
               icon={() => (
                 <div className="flex items-end justify-center gap-[4px] transition-colors duration-150">
-                  <span className="block bg-current rounded-[2px]" style={{ width: "6px", height: "20px" }} />
-                  <span className="block bg-current rounded-[2px]" style={{ width: "6px", height: "34px" }} />
-                  <span className="block bg-current rounded-[2px]" style={{ width: "6px", height: "22px" }} />
+                  <span
+                    className="block bg-current rounded-[2px]"
+                    style={{ width: "6px", height: "20px" }}
+                  />
+                  <span
+                    className="block bg-current rounded-[2px]"
+                    style={{ width: "6px", height: "34px" }}
+                  />
+                  <span
+                    className="block bg-current rounded-[2px]"
+                    style={{ width: "6px", height: "22px" }}
+                  />
                 </div>
               )}
             />

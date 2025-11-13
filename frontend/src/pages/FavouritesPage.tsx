@@ -11,13 +11,13 @@ import type { Song } from "@/types/Song";
 /**
  * FavouritesPage is the page that shows all the users favourited songs.
  * It uses the query GET_FAVOURITES to get the data from the backend.
- * 
+ *
  * Features
  * - Displays a list of favourited songs
- * 
+ *
  * Accessibility
  * - Aria-labels and titles for buttons
- * 
+ *
  * @returns A React component that displays the user's favourite songs.
  */
 export default function FavouritesPage() {
@@ -64,7 +64,9 @@ export default function FavouritesPage() {
       </div>
 
       <div className="mx-auto w-full max-w-7xl px-3 py-2 md:px-12 md:py-8">
-        <h1 className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl">FAVOURITES</h1>
+        <h1 className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl">
+          FAVOURITES
+        </h1>
 
         <SelectedSongWindow>
           {(onSelect) => (

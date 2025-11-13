@@ -16,7 +16,7 @@ import type { SongSortMode, SongSortField } from "@/types/SongFilters";
 /**
  * SearchResultsPage is the page that displays the search results for a given query.
  * It uses the useSearchParams hook to get the query from the URL and the useSongs hook to fetch the songs.
- * 
+ *
  * Features:
  * - Displays search results based on user query
  * - Includes filtering options for artists and genres
@@ -220,7 +220,10 @@ export default function SearchResultsPage() {
           </div>
 
           {/* Desktop-only side filter panel */}
-          <div className="order-1 md:order-2 md:w-56 lg:w-60 shrink-0 hidden md:block md:sticky md:top-4" key="desktop-filters">
+          <div
+            className="order-1 md:order-2 md:w-56 lg:w-60 shrink-0 hidden md:block md:sticky md:top-4"
+            key="desktop-filters"
+          >
             <SearchFiltersPanel
               query={query}
               filters={filters}

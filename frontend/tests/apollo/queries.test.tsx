@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import { MockedProvider } from "@apollo/client/testing";
+import type { MockedResponse } from "@apollo/client/testing";
 import type { ReactNode } from "react";
 import {
   SONG_FRAGMENT,
@@ -150,8 +151,9 @@ describe("GraphQL Queries and Mutations", () => {
       ],
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const createWrapper = (mocks: any[]) => {
+    type MocksType = MockedResponse<Record<string, unknown>>[];
+
+    const createWrapper = (mocks: MocksType) => {
       return function WrapperComponent({ children }: { children: ReactNode }) {
         return (
           <MockedProvider mocks={mocks} addTypename={false}>
@@ -278,7 +280,7 @@ describe("GraphQL Queries and Mutations", () => {
   describe("Query Variables and Parameters", () => {
     it("GET_SONGS should accept proper variables", () => {
       const queryString = GET_SONGS.loc?.source.body || "";
-      
+
       expect(queryString).toContain("$first: Int");
       expect(queryString).toContain("$offset: Int");
       expect(queryString).toContain("$filter: FilterInput");
@@ -334,7 +336,7 @@ describe("GraphQL Queries and Mutations", () => {
   describe("Return Fields", () => {
     it("GET_SONGS should request songs, totalCount, and filters", () => {
       const queryString = GET_SONGS.loc?.source.body || "";
-      
+
       expect(queryString).toContain("songs");
       expect(queryString).toContain("totalCount");
       expect(queryString).toContain("filters");
@@ -344,7 +346,7 @@ describe("GraphQL Queries and Mutations", () => {
 
     it("GET_PLAYLISTS should request all playlist fields", () => {
       const queryString = GET_PLAYLISTS.loc?.source.body || "";
-      
+
       expect(queryString).toContain("id");
       expect(queryString).toContain("name");
       expect(queryString).toContain("songIds");
@@ -354,7 +356,7 @@ describe("GraphQL Queries and Mutations", () => {
 
     it("GET_STATS should request all stats fields", () => {
       const queryString = GET_STATS.loc?.source.body || "";
-      
+
       expect(queryString).toContain("topSongThisMonth");
       expect(queryString).toContain("topArtistsThisMonth");
       expect(queryString).toContain("listeningTimelineThisMonth");

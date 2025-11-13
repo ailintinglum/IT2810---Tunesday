@@ -54,7 +54,10 @@ describe("useGroupedSongs", () => {
         songs: {
           songs: sampleSongs,
           totalCount: 2,
-          filters: { artists: [{ value: "Artist 1", count: 1 }], genres: [{ value: "Indie", count: 1 }] },
+          filters: {
+            artists: [{ value: "Artist 1", count: 1 }],
+            genres: [{ value: "Indie", count: 1 }],
+          },
         },
       },
       loading: false,

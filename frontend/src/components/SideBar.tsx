@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeftFromLine, ArrowRightFromLine, Plus } from "lucide-react";
-import { useSidebar } from "@/contexts/SidebarContext";
+import { useSidebar } from "@/hooks/useSidebar";
 import { useMutation, useQuery } from "@apollo/client";
 import { CREATE_PLAYLIST, GET_PLAYLISTS } from "@/apollo/queries";
 import PlaylistCreateSection from "./PlaylistCreateSection";
@@ -11,7 +11,7 @@ import type { Playlist } from "@/types/Playlist";
 /**
  * The SideBar component is responsible for displaying the sidebar that contains the user's playlists
  * It allows users to view, create and navigate to their playlists.
- * 
+ *
  * Accessibility
  * - Aria-labels and titles for buttons and images
  * @returns a sidebar component with playlist management features

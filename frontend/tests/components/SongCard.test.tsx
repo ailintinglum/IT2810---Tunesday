@@ -77,7 +77,8 @@ describe("SongCard", () => {
   });
 
   it("handles invalid duration string", () => {
-    render(<SongCard {...baseProps} duration={"invalid" as any} />);
+    // pass a string directly; SongCard supports string durations
+    render(<SongCard {...baseProps} duration={"invalid"} />);
     expect(screen.getByText("-")).toBeInTheDocument();
   });
 
@@ -90,9 +91,7 @@ describe("SongCard", () => {
     titleElement = container.querySelector("h2");
     expect(titleElement).toHaveClass("text-3xl");
 
-    rerender(
-      <SongCard {...baseProps} title="This is a very very long title here" />,
-    );
+    rerender(<SongCard {...baseProps} title="This is a very very long title here" />);
     titleElement = container.querySelector("h2");
     expect(titleElement).toHaveClass("text-2xl");
 

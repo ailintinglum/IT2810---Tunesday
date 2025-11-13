@@ -11,7 +11,7 @@ interface TopArtistsListProps {
  * The TopArtist component renders a list of the top listened to artists in a compact, visually organized layout.
  * Each of the artists is displayed with their cover image and name.
  * If a cover image is missing, a placeholder text is shown.
- *  
+ *
  * Features:
  * - Each image has a alt text using the artists name for screen readers for accessibility.
  *

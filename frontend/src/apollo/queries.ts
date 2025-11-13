@@ -17,7 +17,13 @@ export const SONG_FRAGMENT = gql`
 // Enhanced paginated songs query with filtering and sorting
 export const GET_SONGS = gql`
   ${SONG_FRAGMENT}
-  query GetSongs($first: Int, $offset: Int = 0, $filter: FilterInput, $sort: SortInput, $sortMode: SongSortMode) {
+  query GetSongs(
+    $first: Int
+    $offset: Int = 0
+    $filter: FilterInput
+    $sort: SortInput
+    $sortMode: SongSortMode
+  ) {
     songs(first: $first, offset: $offset, filter: $filter, sort: $sort, sortMode: $sortMode) {
       songs {
         ...SongFields
@@ -79,7 +85,6 @@ export const TOGGLE_FAVOURITE = gql`
     }
   }
 `;
-
 
 // Playlists
 export const GET_PLAYLISTS = gql`
@@ -146,7 +151,6 @@ export const GET_PLAYLIST_BY_NAME = gql`
   }
 `;
 
-
 export function useMonthlyStats() {
   const { data, loading, error } = useQuery(GET_STATS, {
     fetchPolicy: "cache-and-network",
@@ -160,4 +164,3 @@ export function useMonthlyStats() {
     error,
   };
 }
-

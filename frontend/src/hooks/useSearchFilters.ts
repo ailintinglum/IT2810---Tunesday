@@ -36,18 +36,14 @@ export function useSearchFilters(searchQuery: string): SearchFilterState {
   // Handlers to toggle artist and genre selections
   const toggleArtist: ToggleHandler = (artist) => {
     setSelectedArtists((prev) =>
-      prev.includes(artist)
-        ? prev.filter((item) => item !== artist)
-        : [...prev, artist],
+      prev.includes(artist) ? prev.filter((item) => item !== artist) : [...prev, artist],
     );
   };
 
   // Handler to toggle genre selection
   const toggleGenre: ToggleHandler = (genre) => {
     setSelectedGenres((prev) =>
-      prev.includes(genre)
-        ? prev.filter((item) => item !== genre)
-        : [...prev, genre],
+      prev.includes(genre) ? prev.filter((item) => item !== genre) : [...prev, genre],
     );
   };
 

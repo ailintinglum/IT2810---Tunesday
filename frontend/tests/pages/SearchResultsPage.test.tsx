@@ -5,7 +5,7 @@ import type { Song } from "../../src/types/Song";
 
 /**
  * SearchResultsPage page test suite ensures expected behaviour remains stable.
- * 
+ *
  */
 
 const mockUseSongs = vi.fn();
@@ -40,7 +40,13 @@ vi.mock("../../src/components/ResponsiveLayout", () => ({
 
 vi.mock("../../src/components/MainButton", () => ({
   __esModule: true,
-  default: ({ onClick, "aria-label": ariaLabel }: { onClick?: () => void; "aria-label"?: string }) => (
+  default: ({
+    onClick,
+    "aria-label": ariaLabel,
+  }: {
+    onClick?: () => void;
+    "aria-label"?: string;
+  }) => (
     <button type="button" onClick={onClick} aria-label={ariaLabel}>
       {ariaLabel}
     </button>
@@ -73,7 +79,7 @@ vi.mock("../../src/components/SelectedSongWindow", () => ({
 
 vi.mock("../../src/components/SongsTableList", () => ({
   __esModule: true,
-  default: (props: any) => {
+  default: (props: unknown) => {
     songsTableSpy(props);
     return <div data-testid="songs-table" />;
   },
