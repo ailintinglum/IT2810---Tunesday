@@ -131,7 +131,7 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
       {/* modal only when a song is selected */}
       {selected && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6 ml-0 mr-0"
+          className="fixed inset-0 z-[9999] bg-black/60 p-6 ml-0 mr-0 overflow-y-auto"
           role="dialog"
           aria-modal="true"
           // use song title and artist for accessible label
@@ -142,8 +142,9 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
             setSelected(null);
           }}
         >
-          {/* Modal content - SongCard */}
-          <div className="w-96 h-auto" onClick={(e) => e.stopPropagation()}>
+          <div className="min-h-full flex items-center justify-center py-12">
+            {/* Modal content - SongCard */}
+            <div className="w-75 md:w-96 h-auto" onClick={(e) => e.stopPropagation()}>
             <SongCard
               title={selected.title}
               artist={selected.artist}
@@ -223,6 +224,7 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
                   </ul>
                 </div>
               )}
+            </div>
             </div>
           </div>
         </div>
