@@ -19,6 +19,7 @@
   "dependencies": {
     "@apollo/client": "^3.14.0",
     "@apollo/server": "^5.0.0",
+    "@heroicons/react": "^2.2.0",
     "@radix-ui/react-dialog": "^1.1.15",
     "@radix-ui/react-separator": "^1.1.7",
     "@radix-ui/react-slot": "^1.2.3",

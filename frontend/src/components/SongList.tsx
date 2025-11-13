@@ -3,7 +3,7 @@ import { useQuery } from "@apollo/client";
 import { GET_SONGS } from "../apollo/queries";
 import type { Song } from "../types/Song";
 import MainButton from "./MainButton";
-import { HiChevronRight } from "react-icons/hi2";
+import { HiChevronRight } from "react-icons/hi";
 import { useSidebar } from "../contexts/SidebarContext";
 
 type Props = {
@@ -177,7 +177,7 @@ export default function SongList({
               className="transition-transform duration-300 hover:translate-x-1 disabled:opacity-50 disabled:cursor-not-allowed"
               aria-label={`Load more ${genre} songs`}
             />
-            {loadingMore && <span className="text-xs text-gray-400 mt-1">Loading...</span>}
+            {loadingMore}
           </div>
         )}
       </div>

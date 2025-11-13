@@ -180,7 +180,7 @@ export default function SelectedSongWindow({ children, onPlay, playing, onToggle
 
       {selected && (
         <div
-          className="fixed inset-0 z-[9999] bg-black/60 p-6 ml-0 mr-0 overflow-y-auto"
+          className="fixed inset-0 z-[9999] bg-black/60 p-6 ml-0 mr-0 overflow-y-auto flex items-center justify-center"
           role="dialog"
           aria-modal="true"
           aria-label={`${selected.title} by ${selected.artist}`}
@@ -315,32 +315,29 @@ export default function SelectedSongWindow({ children, onPlay, playing, onToggle
                 )}
 
                 {menuOpen && (
-                <section
-                  role="menu"
-                  aria-label="Choose playlist"
-                  className="absolute bottom-full mb-3 w-60 rounded-md border border-[#FF7C2B] bg-[#151819] shadow-xl z-10"
-                >
-                  {/* Menu items */}
-                  <header className="px-3 py-1 text-m text-[#151819] bg-[#FF7C2B] cursor-default">
-                    {selected.id ? "CHOOSE PLAYLIST" : "Select not linked to a song id"}
-                  </header>
+                  <section
+                    role="menu"
+                    aria-label="Choose playlist"
+                    className="absolute bottom-full mb-3 w-60 rounded-md border border-[#FF7C2B] bg-[#151819] shadow-xl z-10"
+                  >
+                    <header className="px-3 py-1 text-m text-[#151819] bg-[#FF7C2B] cursor-default">
+                      {selected.id ? "CHOOSE PLAYLIST" : "Select not linked to a song id"}
+                    </header>
 
-                  {/* List of playlists accessed through GET_PLAYLISTS */}
-                  <ul className="max-h-35 overflow-y-auto">
-                    {(playlistsData?.playlists ?? []).map((pl: { id: string; name: string }) => (
-                      <li key={pl.id}>
-                        <button
-                          type="button"
-                          // deactivate the button while adding or if no song is selected
-                          disabled={adding || !selected.id}
-                          onClick={() => handleAdd(pl.id)}
-                          title={`Add song to ${pl.name}`}
-                          className="w-full text-left px-3 py-1 text-[#FFF6DF] hover:bg-white/5 disabled:opacity-60 cursor-pointer"
-                        >
-                          {pl.name}
-                        </button>
-                      </li>
-                    ))}
+                    <ul className="max-h-35 overflow-y-auto">
+                      {(playlistsData?.playlists ?? []).map((pl: { id: string; name: string }) => (
+                        <li key={pl.id}>
+                          <button
+                            type="button"
+                            disabled={adding || !selected.id}
+                            onClick={() => handleAdd(pl.id)}
+                            title={`Add song to ${pl.name}`}
+                            className="w-full text-left px-3 py-1 text-[#FFF6DF] hover:bg-white/5 disabled:opacity-60 cursor-pointer"
+                          >
+                            {pl.name}
+                          </button>
+                        </li>
+                      ))}
 
                       {(!playlistsData?.playlists || playlistsData.playlists.length === 0) && (
                         <li className="px-3 py-1 text-[#FFF6DF]/60 italic">No playlists yet</li>
