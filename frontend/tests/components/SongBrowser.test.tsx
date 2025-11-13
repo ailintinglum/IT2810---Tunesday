@@ -1,19 +1,11 @@
 import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import SongBrowser from "../../src/components/SongBrowser";
+import { SidebarProvider } from "../../src/contexts/SidebarContext";
 import type { Song } from "../../src/types/Song";
 
-/**
- * Mocks the grouped songs hook so the browser’s loading, error, and
- * grouped rendering paths stay verified without hitting GraphQL.
- */
-
-const mockUseGroupedSongs = vi.fn();
-
-vi.mock("@/hooks/useGroupedSongs", () => ({
-  useGroupedSongs: (...args: Parameters<typeof mockUseGroupedSongs>) =>
-    mockUseGroupedSongs(...args),
-}));
+// The SongBrowser now renders one SongList per homepage genre. We mock
+// Apollo's useQuery below so each SongList can render without a provider.
 
 const sampleSong: Song = {
   id: "1",
@@ -28,53 +20,45 @@ const sampleSong: Song = {
   favourite: false,
 };
 
+// Partial mock for Apollo so SongList's useQuery doesn't require a real provider
+vi.mock("@apollo/client", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@apollo/client")>();
+  return {
+    ...actual,
+    useQuery: () => ({
+      data: { songs: { songs: [sampleSong], totalCount: 1 } },
+      loading: false,
+      fetchMore: vi.fn(),
+      refetch: vi.fn(),
+    }),
+  };
+});
+
 describe("SongBrowser", () => {
-  beforeEach(() => {
-    mockUseGroupedSongs.mockReset();
+  it("renders one SongList per homepage genre and bubbles selection", () => {
+    const onSelect = vi.fn();
+    render(
+      <SidebarProvider>
+        <SongBrowser onSelect={onSelect} />
+      </SidebarProvider>,
+    );
+
+    // The component renders a heading for each genre (uppercase)
+    const headings = screen.getAllByRole("heading");
+    expect(headings.length).toBeGreaterThanOrEqual(7); // HOMEPAGE_GENRES length
+
+    // clicking the first visible song should call the onSelect passed down
+    const firstButton = screen.getAllByRole("button", { name: /select/i })[0];
+    firstButton?.click();
+    expect(onSelect).toHaveBeenCalled();
   });
 
-  it("renders the loading state", () => {
-    mockUseGroupedSongs.mockReturnValue({
-      groupedSongs: {},
-      loading: true,
-      error: null,
-    });
-
-    render(<SongBrowser />);
-    expect(screen.getByRole("status")).toHaveTextContent(/loading music/i); // announces status
-  });
-
-  it("renders errors when the hook reports one", () => {
-    mockUseGroupedSongs.mockReturnValue({
-      groupedSongs: {},
-      loading: false,
-      error: { message: "Network down" },
-    });
-
-    render(<SongBrowser />);
-    expect(screen.getByText(/error loading songs/i)).toBeInTheDocument();
-    expect(screen.getByText(/network down/i)).toBeInTheDocument(); // surfaces hook error
-  });
-
-  it("renders one SongList per category", () => {
-    mockUseGroupedSongs.mockReturnValue({
-      groupedSongs: { Indie: [sampleSong], Pop: [{ ...sampleSong, id: "2", genre: "Pop" }] },
-      loading: false,
-      error: null,
-    });
-
-    render(<SongBrowser />);
-    expect(screen.getAllByRole("heading", { name: /indie|pop/i })).toHaveLength(2);
-  });
-
-  it("matches snapshot with grouped songs", () => {
-    mockUseGroupedSongs.mockReturnValue({
-      groupedSongs: { Indie: [sampleSong] },
-      loading: false,
-      error: null,
-    });
-
-    const { container } = render(<SongBrowser />);
+  it("matches snapshot with homepage genres", () => {
+    const { container } = render(
+      <SidebarProvider>
+        <SongBrowser />
+      </SidebarProvider>,
+    );
     expect(container.firstChild).toMatchSnapshot();
   });
 });

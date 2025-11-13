@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import { MockedProvider } from "@apollo/client/testing";
+import { InMemoryCache } from "@apollo/client";
 import type { MockedResponse } from "@apollo/client/testing";
 import type { ReactNode } from "react";
 import {
@@ -18,6 +19,8 @@ import {
 } from "../../src/apollo/queries";
 
 describe("GraphQL Queries and Mutations", () => {
+  // (No console suppression here — keep tests noisy so we can see
+  // any Apollo informational messages in CI/local runs.)
   describe("Query Definitions", () => {
     it("should have SONG_FRAGMENT defined", () => {
       expect(SONG_FRAGMENT).toBeDefined();
@@ -128,6 +131,7 @@ describe("GraphQL Queries and Mutations", () => {
   describe("useMonthlyStats Hook", () => {
     const mockStatsData = {
       topSongThisMonth: {
+        __typename: "Song",
         id: "1",
         title: "Test Song",
         artist: "Test Artist",
@@ -138,6 +142,7 @@ describe("GraphQL Queries and Mutations", () => {
       },
       topArtistsThisMonth: [
         {
+          __typename: "TopArtist",
           artist: "Test Artist",
           totalListenSec: 7200,
           cover: "https://example.com/artist.jpg",
@@ -145,6 +150,7 @@ describe("GraphQL Queries and Mutations", () => {
       ],
       listeningTimelineThisMonth: [
         {
+          __typename: "TimelinePoint",
           time: "2024-01-01T00:00:00Z",
           totalListenSec: 1800,
         },
@@ -155,8 +161,9 @@ describe("GraphQL Queries and Mutations", () => {
 
     const createWrapper = (mocks: MocksType) => {
       return function WrapperComponent({ children }: { children: ReactNode }) {
+        const cache = new InMemoryCache();
         return (
-          <MockedProvider mocks={mocks} addTypename={false}>
+          <MockedProvider mocks={mocks} cache={cache}>
             {children}
           </MockedProvider>
         );

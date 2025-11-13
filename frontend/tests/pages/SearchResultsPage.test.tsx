@@ -1,6 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SearchResultsPage from "../../src/pages/SearchResultsPage";
+import { SidebarProvider } from "../../src/contexts/SidebarContext";
 import type { Song } from "../../src/types/Song";
 
 /**
@@ -127,8 +128,31 @@ describe("SearchResultsPage", () => {
     });
   });
 
+  // Mock Apollo useQuery so components using it (SongsTable/SongList) don't require a provider here
+  vi.mock("@apollo/client", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("@apollo/client")>();
+    return {
+      ...actual,
+      useQuery: () => {
+        const val = mockUseSongs();
+        const songs = val?.songs ?? [];
+        const totalCount = val?.totalCount ?? (Array.isArray(songs) ? songs.length : 0);
+        return {
+          data: { songs: { songs, totalCount } },
+          loading: !!val?.loading,
+          fetchMore: vi.fn(),
+          refetch: vi.fn(),
+        };
+      },
+    };
+  });
+
   it("renders the query title and passes results to the table", () => {
-    render(<SearchResultsPage />);
+    render(
+      <SidebarProvider>
+        <SearchResultsPage />
+      </SidebarProvider>,
+    );
 
     expect(screen.getByText(/results for "lofi"/i)).toBeInTheDocument();
     expect(screen.getByText(/1 result/i)).toBeInTheDocument();
@@ -142,7 +166,11 @@ describe("SearchResultsPage", () => {
   });
 
   it("updates sort mode when the table requests it", () => {
-    render(<SearchResultsPage />);
+    render(
+      <SidebarProvider>
+        <SearchResultsPage />
+      </SidebarProvider>,
+    );
 
     const firstCall = songsTableSpy.mock.calls[0][0];
     act(() => firstCall.onSortChange?.("TITLE_ASC"));
@@ -152,7 +180,11 @@ describe("SearchResultsPage", () => {
   });
 
   it("wires filter data into SearchFiltersPanel", () => {
-    render(<SearchResultsPage />);
+    render(
+      <SidebarProvider>
+        <SearchResultsPage />
+      </SidebarProvider>,
+    );
 
     expect(filtersPanelSpy).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -163,7 +195,11 @@ describe("SearchResultsPage", () => {
   });
 
   it("matches snapshot with search results", () => {
-    const { container } = render(<SearchResultsPage />);
+    const { container } = render(
+      <SidebarProvider>
+        <SearchResultsPage />
+      </SidebarProvider>,
+    );
     expect(container.firstChild).toMatchSnapshot();
   });
 });

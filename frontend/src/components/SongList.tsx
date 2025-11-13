@@ -4,7 +4,7 @@ import { GET_SONGS } from "../apollo/queries";
 import type { Song } from "../types/Song";
 import MainButton from "./MainButton";
 import { HiChevronRight } from "react-icons/hi2";
-import { useSidebar } from "../contexts/SidebarContext";
+import { useSidebar } from "../hooks/useSidebar";
 
 type Props = {
   genre: string; // Changed from songs + category to just genre
