@@ -158,6 +158,11 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
     currentSong,
     currentIndex,
     togglePlayPause,
+    // play a specific song by id (useful for single-item play controls)
+    playSongById: (id: string) => {
+      const idx = songsWithAudio.findIndex((s) => s.id === id);
+      if (idx >= 0) playSongAtIndex(idx);
+    },
     next,
     previous,
     hasSongs: songsWithAudio.length > 0,

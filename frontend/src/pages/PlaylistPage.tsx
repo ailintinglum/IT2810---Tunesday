@@ -56,7 +56,7 @@ export default function PlaylistPage() {
   const coverSrc = isCustom ? songs.find((s: Song) => s.cover)?.cover : null;
 
   // Audio player hook for managing playback
-  const { playing, currentSong, togglePlayPause, next, previous, hasSongs, errorMessage } = useAudioPlayer(songs, shuffleOn);
+  const { playing, currentSong, togglePlayPause, playSongById, next, previous, hasSongs, errorMessage } = useAudioPlayer(songs, shuffleOn);
 
   const playAriaLabel = playing ? "Pause" : "Play";
   const shuffleTone = shuffleOn ? "orange" : "pink";
@@ -152,7 +152,12 @@ export default function PlaylistPage() {
         )}
 
         {/* Songs Table */}
-        <SelectedSongWindow>
+        <SelectedSongWindow
+          playing={playing}
+          onTogglePlay={togglePlayPause}
+          activeSongId={currentSong?.id ?? null}
+          onPlay={(song: Song) => playSongById(song.id)}
+        >
           {(onSelect) => (
             <SongsTableList
               songs={songs}
