@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
+import { useQuery } from "@apollo/client";
+import { GET_SONGS } from "../apollo/queries";
 import type { Song } from "../types/Song";
 import MainButton from "./MainButton";
 import { HiChevronRight } from "react-icons/hi2";
 import { useSidebar } from "../contexts/SidebarContext";
 
 type Props = {
-  songs: Song[];
-  category: string;
+  genre: string; // Changed from songs + category to just genre
   onSelect?: (song: Song) => void;
   loadMoreCount?: number;
 };
@@ -30,96 +31,148 @@ type Props = {
  * - For horizontal scrolling container, a role="group" and aria-label is added to describe the group of songs.
  */
 export default function SongList({
-  songs,
-  category,
+  genre,
   onSelect,
   loadMoreCount = 5,
 }: Props) {
   const { isOpen } = useSidebar();
   
-  // Use sidebar state to determine how many songs to show initially: 7 when closed, 5 when open
-  const [songsToShow, setSongsToShow] = useState<Song[]>([]);
-  const [isExpanded, setIsExpanded] = useState(false);
+  // State for lazy loading
+  const [loadingMore, setLoadingMore] = useState(false);
+  
+  // Use sidebar state to determine initial count: 7 when closed, 5 when open
+  const initialCount = isOpen ? 5 : 7;
+  
+  // True lazy loading with Apollo's fetchMore for this genre
+  const { data, loading, fetchMore, refetch } = useQuery(GET_SONGS, {
+    variables: {
+      first: initialCount,
+      offset: 0,
+      filter: { genre }, // Use single genre field
+    },
+    notifyOnNetworkStatusChange: true,
+  });
 
-  // Update songs to show when sidebar state changes or songs prop changes
+  // Update when sidebar state changes
   useEffect(() => {
-    const initialCount = isOpen ? 5 : 7;
-    if (!isExpanded) {
-      setSongsToShow(songs.slice(0, initialCount));
-    }
-  }, [songs, isOpen, isExpanded]);
+    refetch({
+      first: initialCount,
+      offset: 0,
+      filter: { genre },
+    });
+  }, [isOpen, initialCount, genre, refetch]);
 
-  // Progressive disclosure - load more from existing songs array
-  const handleLoadMore = () => {
-    const currentCount = songsToShow.length;
-    const newSongs = songs.slice(0, currentCount + loadMoreCount);
-    setSongsToShow(newSongs);
-    
-    // Mark as expanded if we've shown all songs
-    if (newSongs.length >= songs.length) {
-      setIsExpanded(true);
+  const songs = (data?.songs?.songs as Song[]) || [];
+  const totalCount = data?.songs?.totalCount ?? 0;
+  const hasMore = songs.length < totalCount;
+
+  // True lazy loading function
+  const handleLoadMore = async () => {
+    if (loadingMore || !hasMore) return;
+
+    setLoadingMore(true);
+    try {
+      await fetchMore({
+        variables: {
+          first: loadMoreCount,
+          offset: songs.length,
+          filter: { genre },
+        },
+        updateQuery: (previousResult, { fetchMoreResult }) => {
+          if (!fetchMoreResult) return previousResult;
+
+          return {
+            ...previousResult,
+            songs: {
+              ...previousResult.songs,
+              songs: [...previousResult.songs.songs, ...fetchMoreResult.songs.songs],
+            },
+          };
+        },
+      });
+    } catch (err) {
+      console.error(`Error loading more ${genre} songs:`, err);
+    } finally {
+      setLoadingMore(false);
     }
   };
 
-  const hasMoreSongs = songsToShow.length < songs.length;
+  const renderContent = () => {
+    // Loading state
+    if (loading && songs.length === 0) {
+      return (
+        <div className="flex gap-1 md:gap-2 px-1 md:px-2 justify-start items-start w-full overflow-x-auto scrollbar-hide">
+          {Array.from({ length: initialCount }, (_, index) => (
+            <div key={index} className="w-28 h-60 md:w-36 bg-gray-800 animate-pulse rounded-lg" />
+          ))}
+        </div>
+      );
+    }
+
+    // Success state
+    return (
+      <div
+        className="flex gap-1 md:gap-2 px-1 md:px-2 justify-start items-start w-full overflow-x-auto scrollbar-hide"
+        role="group"
+        aria-label={`Songs in ${genre}`}
+      >
+        {songs.map((song: Song) => (
+          <button
+            key={song.id}
+            type="button"
+            onClick={() => onSelect?.(song)}
+            aria-label={`Select ${song.title} by ${song.artist}`}
+            className="flex flex-col h-60 items-center rounded-xl transition-all duration-300 cursor-pointer hover:scale-110 hover:bg-[#1b1d1e] pt-3"
+          >
+            <img
+              src={song.cover}
+              alt={song.title}
+              loading="lazy"
+              className="w-28 h-28 md:w-36 md:h-36 object-cover rounded-lg"
+            />
+            <span className="text-[#e7dfcc] uppercase text-center font-bold text-sm md:text-lg truncate w-32 md:w-48 font-sans mt-1 md:mt-3">
+              {song.title}
+            </span>
+            <span className="text-[#a6a2a2] text-center text-xs md:text-base font-sans truncate w-32 md:w-48">
+              {song.artist}
+            </span>
+          </button>
+        ))}
+        {hasMore && (
+          <div className="flex flex-col h-60 items-center justify-center group">
+            <MainButton
+              icon={() => (
+                <HiChevronRight
+                  size={42}
+                  className={`transition-transform duration-300 mr-0 ${
+                    loadingMore ? "animate-pulse" : ""
+                  }`}
+                  color="#FF7C2B"
+                />
+              )}
+              onClick={handleLoadMore}
+              disabled={loadingMore}
+              size="md"
+              variant="plain"
+              tone="pink"
+              className="group-hover:scale-110 transition-transform duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+              aria-label={`Load more ${genre} songs`}
+            />
+            {loadingMore && <span className="text-xs text-gray-400 mt-1">Loading...</span>}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="mt-1.5 md:mt-5 w-full">
-      <div className="flex flex-col gap-1 mb-2">
-        <h3 className="text-[#FFF6DF] flex text-2xl">{category.toUpperCase()}</h3>
-        <div className="border-t border-[#FC517C] w-75 md:w-150" />
-      </div>
+       <div className="flex flex-col gap-1 mb-2">
+      <h3 className="text-[#FFF6DF] text-2xl">{genre.toUpperCase()}</h3>
+      <div className="border-t border-[#FC517C] w-75 md:w-150" />
+    </div>
       <div className="mt-1 md:mt-4 w-full">
-        <div
-          className="flex gap-1 md:gap-2 px-1 md:px-2 justify-start items-start w-full overflow-x-auto scrollbar-hide"
-          role="group"
-          aria-label={`Songs in ${category}`}
-        >
-          {/*Mapping each song in the list to show title, artist and cover*/}
-          {songsToShow.map((song) => (
-            <button
-              key={song.id}
-              type="button"
-              onClick={() => onSelect?.(song)}
-              // Aria-label for accessibility
-              aria-label={`Select ${song.title} by ${song.artist}`}
-              className="flex flex-col h-60 items-center rounded-xl transition-all duration-300 cursor-pointer hover:scale-110 hover:bg-[#1b1d1e] pt-3"
-            >
-              <img
-                src={song.cover}
-                alt={song.title}
-                loading="lazy"
-                className="w-28 h-28 md:w-36 md:h-36 object-cover rounded-lg"
-              />
-              <span className="text-[#e7dfcc] uppercase text-center font-bold text-sm md:text-lg truncate w-32 md:w-48 font-sans mt-1 md:mt-3">
-                {song.title}
-              </span>
-              <span className="text-[#a6a2a2] text-center text-xs md:text-base font-sans truncate w-32 md:w-48">
-                {song.artist}
-              </span>
-            </button>
-          ))}
-          {/* Load More Button */}
-          {hasMoreSongs && (
-            <div className="flex flex-col h-60 items-center justify-center group">
-              <MainButton
-                icon={() => (
-                  <HiChevronRight
-                    size={42}
-                    className="transition-transform duration-300 mr-0"
-                    color="#FF7C2B"
-                  />
-                )}
-                onClick={handleLoadMore}
-                size="md"
-                variant="plain"
-                tone="pink"
-                className="group-hover:scale-120 transition-transform duration-300"
-                aria-label={`Load more ${category} songs`}
-              />
-            </div>
-          )}
-        </div>
+        {renderContent()}
       </div>
     </div>
   );
