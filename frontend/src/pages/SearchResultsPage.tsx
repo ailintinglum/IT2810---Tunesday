@@ -129,9 +129,8 @@ export default function SearchResultsPage() {
   return (
     // The SearchResultsPage component uses the ResponsiveLayout component to maintain consistent layout and styling across the application.
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] pb-20 md:pb-0">
-      {/* Desktop home button
-      When on a desk top, ensure the button is visible in the top right corner*/}
-      <div className="fixed top-4 right-4 z-50 hidden md:block">
+      {/* Desktop home button - only show when sidebar is available (xl screens and above) */}
+      <div className="fixed top-4 right-4 z-50 hidden xl:block">
         <MainButton
           onClick={goHome}
           aria-label="Go back to homepage"
@@ -146,14 +145,14 @@ export default function SearchResultsPage() {
         />
       </div>
 
-      {/* Mobile search field (controls isSearchOpen) */}
-      <div className="fixed top-15 right-4 z-50 block md:hidden">
+      {/* Mobile search field (controls isSearchOpen) - show when navbar is used instead of sidebar */}
+      <div className="fixed top-15 right-4 z-50 block xl:hidden">
         <SearchField onOpenChange={setIsSearchOpen} />
       </div>
 
       {/* Page content - hide when mobile search is open */}
       <div
-        className={`mx-auto w-full max-w-full px-4 md:px-10 md:py-8 transition-opacity duration-200 isolate ${
+        className={`mx-auto w-full max-w-full px-4 md:px-10 md:py-8 transition-opacity duration-200 ${
           isSearchOpen ? "opacity-0 pointer-events-none" : "opacity-100"
         }`}
       >
@@ -183,7 +182,7 @@ export default function SearchResultsPage() {
         </div>
 
         {/* Main content: songs (full width on mobile) + desktop side filters */}
-        <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-start contain-layout">
+        <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-start">
           <div className="flex-1 min-w-0 order-2 md:order-1">
             <SelectedSongWindow>
               {(onSelect) => (
@@ -201,7 +200,7 @@ export default function SearchResultsPage() {
                   />
                   {/* Load More Button - True Lazy Loading */}
                   {hasMore && !loading && (
-                    <div className="flex justify-center mt-8 mb-4 isolate relative">
+                    <div className="flex justify-center mt-8 mb-4 relative">
                       <button
                         onClick={handleLoadMore}
                         disabled={loadingMore}

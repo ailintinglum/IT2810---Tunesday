@@ -140,7 +140,7 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
       {/* modal only when a song is selected */}
       {selected && (
         <div
-          className="fixed inset-0 z-[9999] bg-black/60 p-6 ml-0 mr-0 overflow-y-auto"
+          className="fixed inset-0 z-[9999] bg-black/60 p-6 ml-0 mr-0 overflow-y-auto flex items-center justify-center"
           role="dialog"
           aria-modal="true"
           // use song title and artist for accessible label
@@ -257,7 +257,6 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
             </div>
             </div>
           </div>
-        </div>
       )}
     </>
   );

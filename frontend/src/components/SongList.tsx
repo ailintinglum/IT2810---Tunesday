@@ -3,7 +3,7 @@ import { useQuery } from "@apollo/client";
 import { GET_SONGS } from "../apollo/queries";
 import type { Song } from "../types/Song";
 import MainButton from "./MainButton";
-import { HiChevronRight } from "react-icons/hi2";
+import { HiChevronRight } from "react-icons/hi";
 import { useSidebar } from "../contexts/SidebarContext";
 
 type Props = {
@@ -159,11 +159,10 @@ export default function SongList({
 
         {hasMoreSongsToLoad && (
           <div className="flex flex-col h-60 items-center justify-center group">
-        
             <MainButton
               icon={() => (
                 <HiChevronRight
-                  size={42}
+                  size={56}
                   className={`transition-transform duration-300 mr-0 ${
                     loadingMore ? "animate-pulse" : ""
                   }`}
@@ -178,7 +177,7 @@ export default function SongList({
               className="group-hover:scale-110 transition-transform duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
               aria-label={`Load more ${genre} songs`}
             />
-            {loadingMore && <span className="text-xs text-gray-400 mt-1">Loading...</span>}
+            {loadingMore}
           </div>
         )}
       </div>
@@ -186,16 +185,12 @@ export default function SongList({
   };
 
   return (
-
-    <div className={`mt-1.5 md:mt-5 w-full ${!isOpen ? 'xl:ml-8' : ''}`}>
+    <div className="mt-1. md:mt-5 w-full xl:ml-5">
       <div className="flex flex-col gap-1 mb-2">
         <h3 className="text-[#FFF6DF] text-2xl">{genre.toUpperCase()}</h3>
         <div className="border-t border-[#FC517C] w-75 md:w-150" />
       </div>
-      <div className="mt-1 md:mt-4">
-
-        {renderContent()}
-      </div>
+      <div className="mt-1 md:mt-4">{renderContent()}</div>
     </div>
   );
 }
