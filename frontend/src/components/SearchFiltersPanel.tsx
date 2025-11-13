@@ -79,19 +79,16 @@ function FilterSection({
               <li key={option.value}>
                 <label
                   htmlFor={id}
-                  className="flex items-center justify-between gap-4 rounded-md px-3 py-2 text-sm bg-white/5 hover:bg-white/10 transition cursor-pointer"
+                  className="flex items-center gap-3 rounded-md px-3 py-2 text-sm bg-white/5 hover:bg-white/10 transition cursor-pointer"
                 >
-                  <div className="flex items-center gap-3">
-                    <input
-                      id={id}
-                      type="checkbox"
-                      checked={isChecked}
-                      onChange={() => onToggle(option.value)}
-                      className="h-4 w-4 accent-[#FC517C]"
-                    />
-                    <span className="text-[#FFF6DF]">{option.value}</span>
-                  </div>
-                  <span className="text-[#FFF6DF]/60 text-xs">{option.count}</span>
+                  <input
+                    id={id}
+                    type="checkbox"
+                    checked={isChecked}
+                    onChange={() => onToggle(option.value)}
+                    className="h-4 w-4 accent-[#FC517C]"
+                  />
+                  <span className="text-[#FFF6DF]">{option.value}</span>
                 </label>
               </li>
             );
