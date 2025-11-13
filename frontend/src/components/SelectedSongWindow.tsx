@@ -222,6 +222,64 @@ export default function SelectedSongWindow({ children, onPlay, playing, onToggle
                   setMenuOpen(false);
                   setSelected(null);
                 }}
+                actionSlotClassName="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center z-10"
+                actionSlot={
+                  <div className="relative flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
+                    <span
+                      aria-hidden
+                      className="block w-12 h-12 rounded-full bg-[#151819] shadow-lg absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+                      title="Play"
+                    />
+
+                    <MainButton
+                      className="relative z-10"
+                      onClick={async () => {
+                        if (!selected) return;
+
+                        // If a global player is available, prefer controlling it
+                        if (hasRemoteControl) {
+                          if (isActiveRemote && playing) {
+                            onTogglePlay?.();
+                          } else if (onPlay) {
+                            onPlay(selected);
+                          }
+                          return;
+                        }
+
+                        // Otherwise, if parent onPlay exists, use it optimistically
+                        if (onPlay) {
+                          if (!isPlaying) {
+                            onPlay(selected);
+                            setIsPlaying(true);
+                          } else {
+                            setIsPlaying(false);
+                          }
+                          return;
+                        }
+
+                        // Local fallback: ephemeral audio
+                        if (!isPlaying) {
+                          await playLocalAudio();
+                        } else {
+                          stopLocalPlayback();
+                        }
+                      }}
+                      aria-label={propsShowingPlaying ? "Pause song" : "Play song"}
+                      size="sm"
+                      sizeClassName="h-12 w-12"
+                      iconSizeOverride={18}
+                      tone="pink"
+                      variant="outlineFill"
+                      icon={(iconSize) =>
+                        propsShowingPlaying ? (
+                          <Pause size={iconSize} strokeWidth={2.2} />
+                        ) : (
+                          <Play size={iconSize} strokeWidth={2.2} />
+                        )
+                      }
+                    />
+                  </div>
+                }
               />
 
               {showLikedFeedback && (
@@ -229,56 +287,6 @@ export default function SelectedSongWindow({ children, onPlay, playing, onToggle
                   LIKED
                 </div>
               )}
-
-              <div className="absolute left-1/2 bottom-21 transform -translate-x-1/2 z-50">
-                <span
-                  aria-hidden
-                  className="block w-12 h-12 rounded-full bg-[#151819] shadow-lg absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 pointer-events-none"
-                  title="Play"
-                />
-
-                <MainButton
-                  onClick={async () => {
-                    if (!selected) return;
-
-                    // If a global player is available, prefer controlling it
-                    if (hasRemoteControl) {
-                      if (isActiveRemote && playing) {
-                        onTogglePlay?.();
-                      } else if (onPlay) {
-                        onPlay(selected);
-                      }
-                      return;
-                    }
-
-                    // Otherwise, if parent onPlay exists, use it optimistically
-                    if (onPlay) {
-                      if (!isPlaying) {
-                        onPlay(selected);
-                        setIsPlaying(true);
-                      } else {
-                        setIsPlaying(false);
-                      }
-                      return;
-                    }
-
-                    // Local fallback: ephemeral audio
-                    if (!isPlaying) {
-                      await playLocalAudio();
-                    } else {
-                      stopLocalPlayback();
-                    }
-                  }}
-                  aria-label={propsShowingPlaying ? "Pause song" : "Play song"}
-                  size="sm"
-                  sizeClassName="h-12 w-12"
-                  iconSizeOverride={18}
-                  tone="pink"
-                  variant="outlineFill"
-                  className="relative z-50"
-                  icon={(iconSize) => (propsShowingPlaying ? <Pause size={iconSize} strokeWidth={2.2} /> : <Play size={iconSize} strokeWidth={2.2} />)}
-                />
-              </div>
 
                 {/* Local error overlay placed on top of the cover image; stronger opacity per request */}
                 {localError && (
@@ -307,30 +315,38 @@ export default function SelectedSongWindow({ children, onPlay, playing, onToggle
                 )}
 
                 {menuOpen && (
-                  <div role="menu" aria-label="Choose playlist" className="absolute bottom-full mb-3 w-60 rounded-md border border-[#FF7C2B] shadow-xl z-1000">
-                    <div className="px-3 py-1 text-m text-[#151819] bg-[#FF7C2B] cursor-default">
-                      {selected.id ? "CHOOSE PLAYLIST" : "Select not linked to a song id"}
-                    </div>
+                <section
+                  role="menu"
+                  aria-label="Choose playlist"
+                  className="absolute bottom-full mb-3 w-60 rounded-md border border-[#FF7C2B] bg-[#151819] shadow-xl z-10"
+                >
+                  {/* Menu items */}
+                  <header className="px-3 py-1 text-m text-[#151819] bg-[#FF7C2B] cursor-default">
+                    {selected.id ? "CHOOSE PLAYLIST" : "Select not linked to a song id"}
+                  </header>
 
-                    <ul className="max-h-35 overflow-y-auto">
-                      {(playlistsData?.playlists ?? []).map((pl: { id: string; name: string }) => (
-                        <li key={pl.id}>
-                          <button
-                            type="button"
-                            disabled={adding || !selected.id}
-                            onClick={() => handleAdd(pl.id)}
-                            className="w-full text-left px-3 py-1 text-[#FFF6DF] hover:bg-white/5 disabled:opacity-60"
-                          >
-                            {pl.name}
-                          </button>
-                        </li>
-                      ))}
+                  {/* List of playlists accessed through GET_PLAYLISTS */}
+                  <ul className="max-h-35 overflow-y-auto">
+                    {(playlistsData?.playlists ?? []).map((pl: { id: string; name: string }) => (
+                      <li key={pl.id}>
+                        <button
+                          type="button"
+                          // deactivate the button while adding or if no song is selected
+                          disabled={adding || !selected.id}
+                          onClick={() => handleAdd(pl.id)}
+                          title={`Add song to ${pl.name}`}
+                          className="w-full text-left px-3 py-1 text-[#FFF6DF] hover:bg-white/5 disabled:opacity-60 cursor-pointer"
+                        >
+                          {pl.name}
+                        </button>
+                      </li>
+                    ))}
 
                       {(!playlistsData?.playlists || playlistsData.playlists.length === 0) && (
                         <li className="px-3 py-1 text-[#FFF6DF]/60 italic">No playlists yet</li>
                       )}
                     </ul>
-                  </div>
+                  </section>
                 )}
               </div>
             </div>
