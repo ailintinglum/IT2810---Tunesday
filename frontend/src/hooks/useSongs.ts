@@ -13,7 +13,7 @@ type UseSongsArgs = {
   first?: number;
   offset?: number;
   filter?: SongFilterInput;
-  sortMode?: SongSortMode;
+  sortMode?: SongSortMode;  
   sort?: SongSortInput;
 };
 
@@ -27,7 +27,7 @@ type UseSongsArgs = {
  * @returns An object containing the fetched songs, loading state, error state, and refetch function
  */
 export const useSongs = ({
-  first = 100,
+  first = 20,
   offset = 0,
   filter,
   sortMode,

@@ -4,7 +4,8 @@ import { Home } from "lucide-react";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
 import SelectedSongWindow from "@/components/SelectedSongWindow";
 import MainButton from "@/components/MainButton";
-import { useSongs } from "@/hooks/useSongs";
+import { useQuery } from "@apollo/client";
+import { GET_SONGS } from "@/apollo/queries";
 import SongsTableList from "@/components/SongsTableList";
 import type { Song } from "@/types/Song";
 import SearchField from "@/components/SearchField";
@@ -64,13 +65,25 @@ export default function SearchResultsPage() {
   const [sortMode, setSortMode] = useState<SongSortMode>("BEST_MATCH");
   const [sortField, setSortField] = useState<SongSortField | null>(null);
 
-  // Fetch songs based on search query, filters, and sorting
-  const { songs, loading, error, filters, totalCount } = useSongs({
-    first: 200,
-    filter: filterInput,
-    sortMode,
-    sort: sortField ? { field: sortField, order: "ASC" } : undefined,
+  // State for true lazy loading
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  // True lazy loading with Apollo's fetchMore
+  const { data, loading, error, fetchMore } = useQuery(GET_SONGS, {
+    variables: {
+      first: 10, // Only fetch 10 songs initially
+      offset: 0,
+      filter: filterInput,
+      sortMode,
+      sort: sortField ? { field: sortField, order: "ASC" } : undefined,
+    },
+    notifyOnNetworkStatusChange: true,
   });
+
+  const songs = (data?.songs?.songs as Song[]) || [];
+  const totalCount = data?.songs?.totalCount ?? 0;
+  const filters = data?.songs?.filters || { artists: [], genres: [] };
+  const hasMore = songs.length < totalCount;
 
   // State to manage mobile search field visibility
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -80,8 +93,38 @@ export default function SearchResultsPage() {
     setSortField(null);
   }, [query]);
 
-  // Cast songs to Song[] type for SongsTableList
-  const songItems = songs as Song[];
+  // True lazy loading function
+  const handleLoadMore = async () => {
+    if (loadingMore || !hasMore) return;
+
+    setLoadingMore(true);
+    try {
+      await fetchMore({
+        variables: {
+          first: 10,
+          offset: songs.length,
+          filter: filterInput,
+          sortMode,
+          sort: sortField ? { field: sortField, order: "ASC" } : undefined,
+        },
+        updateQuery: (previousResult, { fetchMoreResult }) => {
+          if (!fetchMoreResult) return previousResult;
+
+          return {
+            ...previousResult,
+            songs: {
+              ...previousResult.songs,
+              songs: [...previousResult.songs.songs, ...fetchMoreResult.songs.songs],
+            },
+          };
+        },
+      });
+    } catch (err) {
+      console.error("Error loading more songs:", err);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   return (
     // The SearchResultsPage component uses the ResponsiveLayout component to maintain consistent layout and styling across the application.
@@ -144,23 +187,40 @@ export default function SearchResultsPage() {
           <div className="flex-1 min-w-0 order-2 md:order-1">
             <SelectedSongWindow>
               {(onSelect) => (
-                <SongsTableList
-                  songs={songItems}
-                  loading={loading}
-                  error={error as { message?: string } | null}
-                  onSelect={onSelect}
-                  className="mt-2"
-                  sortMode={sortMode}
-                  onSortChange={setSortMode}
-                  sortField={sortField}
-                  onSortFieldChange={setSortField}
-                />
+                <div>
+                  <SongsTableList
+                    songs={songs}
+                    loading={loading}
+                    error={error as { message?: string } | null}
+                    onSelect={onSelect}
+                    className="mt-2"
+                    sortMode={sortMode}
+                    onSortChange={setSortMode}
+                    sortField={sortField}
+                    onSortFieldChange={setSortField}
+                  />
+                  {/* Load More Button - True Lazy Loading */}
+                  {hasMore && !loading && (
+                    <div className="flex justify-center mt-8 mb-4">
+                      <button
+                        onClick={handleLoadMore}
+                        disabled={loadingMore}
+                        className="group relative px-8 py-3 bg-[#2b3133] hover:bg-[#2f3436] text-[#FF7C2B] hover:text-[#FC517C] border border-transparent hover:border-[#FC517C] tracking-wide rounded-lg transition-all duration-300 ease-out hover:scale-105 hover:shadow-lg hover:shadow-[#FC517C]/20 transform-gpu disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                      >
+                        <span className="relative z-10 font-medium">
+                          {loadingMore ? "LOADING..." : "LOAD MORE"}
+                        </span>
+                        <div className="absolute inset-0 rounded-lg bg-linear-to-r from-[#FC517C]/0 to-[#FF7C2B]/0 group-hover:from-[#FC517C]/10 group-hover:to-[#FF7C2B]/10 transition-all duration-300 ease-out" />
+                      </button>
+                    </div>
+                  )}
+                </div>
               )}
             </SelectedSongWindow>
           </div>
 
           {/* Desktop-only side filter panel */}
-          <div className="order-1 md:order-2 md:w-56 lg:w-60 flex-shrink-0 hidden md:block">
+          <div className="order-1 md:order-2 md:w-56 lg:w-60 shrink-0 hidden md:block">
             <SearchFiltersPanel
               query={query}
               filters={filters}
