@@ -27,12 +27,12 @@ function App() {
         {/* Buttons */}
         <div className="flex flex-col items-center gap-2 w-full mx-auto md:w-auto md:mt-2 md:absolute md:top-6 md:right-8 md:items-end self-center">
           {/* Search */}
-          <div className="mt-10 hidden md:block">
+          <div className="mt-10 hidden xl:block">
             <SearchField />
           </div>
 
           {/* Favorites */}
-          <div className="hidden md:block">
+          <div className="hidden xl:block">
             <MainButton
               onClick={goToFavourites}
               aria-label="Favourites"
@@ -50,7 +50,7 @@ function App() {
           </div>
 
           {/* Stats */}
-          <div className="hidden md:block">
+          <div className="hidden xl:block">
             <MainButton
               onClick={goToStats}
               aria-label="View stats"

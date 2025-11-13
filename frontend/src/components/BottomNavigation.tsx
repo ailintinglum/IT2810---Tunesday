@@ -45,7 +45,7 @@ export default function BottomNavigation() {
 
   return (
     // Render the bottom navigation bar
-    <nav className="fixed bottom-0 left-0 w-full bg-[#121415] border-t border-[#FC517C] flex justify-around items-center py-2 z-50 md:hidden">
+    <nav className="fixed bottom-0 left-0 w-full bg-[#121415] border-t border-[#FC517C] flex justify-around items-center py-2 z-50 xl:hidden">
       {navItems.map((item) => (
         <button
           key={item.label}

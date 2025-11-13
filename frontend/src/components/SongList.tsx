@@ -120,13 +120,13 @@ export default function SongList({
       return (
         <div className={horizontalScrollContainerClasses} onWheel={handleHorizontalScrollWheel}>
           {Array.from({ length: initialCount }, (_, index) => (
-            <div key={index} className="w-28 h-60 md:w-36 bg-gray-800 animate-pulse rounded-lg" />
+            <div key={index} className="w-28 h-48 md:w-36 md:h-60 bg-gray-800 animate-pulse rounded-lg" />
           ))}
         </div>
       );
     }
 
-    // Success state
+    
     return (
       <div
         className={horizontalScrollContainerClasses}
@@ -140,7 +140,7 @@ export default function SongList({
             type="button"
             onClick={() => onSelect?.(song)}
             aria-label={`Select ${song.title} by ${song.artist}`}
-            className="flex flex-col h-60 items-center rounded-xl transition-all duration-300 cursor-pointer hover:scale-110 hover:bg-[#1b1d1e] pt-3"
+            className="flex flex-col h-48 md:h-60 items-center rounded-xl transition-all duration-300 cursor-pointer hover:scale-110 hover:bg-[#1b1d1e] pt-2 md:pt-3"
           >
             <img
               src={song.cover}
@@ -156,8 +156,10 @@ export default function SongList({
             </span>
           </button>
         ))}
+
         {hasMoreSongsToLoad && (
           <div className="flex flex-col h-60 items-center justify-center group">
+        
             <MainButton
               icon={() => (
                 <HiChevronRight
@@ -184,12 +186,14 @@ export default function SongList({
   };
 
   return (
+
     <div className={`mt-1.5 md:mt-5 w-full ${!isOpen ? 'xl:ml-8' : ''}`}>
       <div className="flex flex-col gap-1 mb-2">
         <h3 className="text-[#FFF6DF] text-2xl">{genre.toUpperCase()}</h3>
         <div className="border-t border-[#FC517C] w-75 md:w-150" />
       </div>
       <div className="mt-1 md:mt-4">
+
         {renderContent()}
       </div>
     </div>

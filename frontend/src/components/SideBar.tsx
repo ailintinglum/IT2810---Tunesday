@@ -46,7 +46,7 @@ export default function SideBar() {
 
   // Render the sidebar component
   return (
-    <div id="SideBar" className="hidden md:block fixed top-0 left-0 h-screen z-20">
+    <div id="SideBar" className="hidden xl:block fixed top-0 left-0 h-screen z-20">
       {/*The sidebar component itself.
       It uses the useSidebar context to manage its open/close stage.
       It also imports the ArrowLeftFromLine and ArrowRightFromLine icons from the lucide-react library*/}

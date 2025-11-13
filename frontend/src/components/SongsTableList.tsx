@@ -183,7 +183,7 @@ export default function SongsTableList({
                   onClick={() => onSelect?.(song)}
                   aria-current={isActive ? "true" : undefined}
                   className={[
-                    "grid w-full grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-center gap-4 py-3 text-left transition-colors",
+                    "grid w-full grid-cols-[minmax(0,1fr)_minmax(0,120px)] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-center gap-2 md:gap-4 py-3 text-left transition-colors",
                     isActive ? "bg-[#FC517C]/10 hover:bg-[#FC517C]/10" : "hover:bg-white/5",
                   ].join(" ")}
                 >
@@ -195,7 +195,7 @@ export default function SongsTableList({
                     />
                     <span className={`font-sans font-bold ${softShade}`}>{song.title}</span>
                   </div>
-                  <div className={`font-sans  ${softShade}`}>{song.artist ?? "—"}</div>
+                  <div className={`font-sans text-right md:text-left ${softShade}`}>{song.artist ?? "—"}</div>
                   <div className={["hidden md:block font-sans ", softShade].join(" ")}>
                     {song.album ?? "—"}
                   </div>
