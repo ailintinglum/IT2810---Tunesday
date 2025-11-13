@@ -63,12 +63,29 @@ export default function SongList({
   }, [isOpen, initialCount, genre, refetch]);
 
   const songs = (data?.songs?.songs as Song[]) || [];
-  const totalCount = data?.songs?.totalCount ?? 0;
-  const hasMore = songs.length < totalCount;
+  const hasMoreSongsToLoad = songs.length < (data?.songs?.totalCount ?? 0);
 
-  // True lazy loading function
+  // Wheel event handler 
+  const handleHorizontalScrollWheel = (e: React.WheelEvent) => {
+    try {
+      const absoluteXMovement = Math.abs(e.deltaX);
+      const absoluteYMovement = Math.abs(e.deltaY);
+      if (absoluteYMovement > absoluteXMovement) {
+        e.preventDefault();
+        if (typeof window !== "undefined" && window.scrollBy) {
+          window.scrollBy({ top: e.deltaY, left: 0 });
+        }
+      }
+    } catch {
+      // 
+    }
+  };
+
+  const horizontalScrollContainerClasses = "flex gap-1 md:gap-2 px-1 md:px-2 justify-start items-start w-full overflow-x-auto scrollbar-hide";
+
+  // True lazy loading function for loading more songs
   const handleLoadMore = async () => {
-    if (loadingMore || !hasMore) return;
+    if (loadingMore || !hasMoreSongsToLoad) return;
 
     setLoadingMore(true);
     try {
@@ -101,23 +118,7 @@ export default function SongList({
     // Loading state
     if (loading && songs.length === 0) {
       return (
-        <div
-          className="flex gap-1 md:gap-2 px-1 md:px-2 justify-start items-start w-full overflow-x-auto scrollbar-hide"
-          onWheel={(e) => {
-            try {
-              const absX = Math.abs(e.deltaX);
-              const absY = Math.abs(e.deltaY);
-              if (absY > absX) {
-                e.preventDefault();
-                if (typeof window !== "undefined" && window.scrollBy) {
-                  window.scrollBy({ top: e.deltaY, left: 0 });
-                }
-              }
-            } catch {
-              // ignore
-            }
-          }}
-        >
+        <div className={horizontalScrollContainerClasses} onWheel={handleHorizontalScrollWheel}>
           {Array.from({ length: initialCount }, (_, index) => (
             <div key={index} className="w-28 h-60 md:w-36 bg-gray-800 animate-pulse rounded-lg" />
           ))}
@@ -128,29 +129,10 @@ export default function SongList({
     // Success state
     return (
       <div
-        className="flex gap-1 md:gap-2 px-1 md:px-2 justify-start items-start w-full overflow-x-auto scrollbar-hide"
+        className={horizontalScrollContainerClasses}
         role="group"
         aria-label={`Songs in ${genre}`}
-        onWheel={(e) => {
-          // If the user scrolls mostly vertically, prefer scrolling the page
-          // instead of the horizontal song row. When horizontal intent is
-          // stronger, allow the default horizontal scroll behavior.
-          try {
-            const absX = Math.abs(e.deltaX);
-            const absY = Math.abs(e.deltaY);
-            if (absY > absX) {
-              // Prevent the row from handling the wheel and scroll the window
-              // by the same amount so the page continues to move naturally.
-              e.preventDefault();
-              // Some test environments may not have `window`, guard this.
-              if (typeof window !== "undefined" && window.scrollBy) {
-                window.scrollBy({ top: e.deltaY, left: 0 });
-              }
-            }
-          } catch {
-            // if anything goes wrong, fall back to default behaviour
-          }
-        }}
+        onWheel={handleHorizontalScrollWheel}
       >
         {songs.map((song: Song) => (
           <button
@@ -174,7 +156,7 @@ export default function SongList({
             </span>
           </button>
         ))}
-        {hasMore && (
+        {hasMoreSongsToLoad && (
           <div className="flex flex-col h-60 items-center justify-center group">
             <MainButton
               icon={() => (
@@ -202,12 +184,12 @@ export default function SongList({
   };
 
   return (
-    <div className="mt-1.5 md:mt-5 w-full">
-       <div className="flex flex-col gap-1 mb-2">
-      <h3 className="text-[#FFF6DF] text-2xl">{genre.toUpperCase()}</h3>
-      <div className="border-t border-[#FC517C] w-75 md:w-150" />
-    </div>
-      <div className="mt-1 md:mt-4 w-full">
+    <div className={`mt-1.5 md:mt-5 w-full ${!isOpen ? 'xl:ml-8' : ''}`}>
+      <div className="flex flex-col gap-1 mb-2">
+        <h3 className="text-[#FFF6DF] text-2xl">{genre.toUpperCase()}</h3>
+        <div className="border-t border-[#FC517C] w-75 md:w-150" />
+      </div>
+      <div className="mt-1 md:mt-4">
         {renderContent()}
       </div>
     </div>

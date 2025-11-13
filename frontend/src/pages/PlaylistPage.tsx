@@ -25,20 +25,13 @@ import SongsTableList from "@/components/SongsTableList";
  * @returns A React component that displays the playlist.
  */
 export default function PlaylistPage() {
-  // Get the playlist name from the route parameters
   const { name: routeName } = useParams<{ name?: string }>();
-
-  // navigate function for routing to home page
   const navigate = useNavigate();
-
-  // Function to navigate to home page
-  const goHome = () => navigate("/");
-
-  // Determine if the playlist is a custom playlist or the default "Random songs"
+  
   const isCustom = !!routeName;
-
-  // Decode the playlist name from the URL or use "Random songs" as default
   const playlistName = routeName ? decodeURIComponent(routeName) : "Random songs";
+  
+  const goHome = () => navigate("/");
 
   // State for shuffle mode
   const [shuffleOn, setShuffleOn] = useState(false);
@@ -57,37 +50,16 @@ export default function PlaylistPage() {
     fetchPolicy: "cache-and-network",
   });
 
-  // Determine the list of songs to display
-  const listSongs = (
-    isCustom ? (playlistData?.playlistByName?.songs ?? []) : randomSongs
-  ) as Song[];
+  const songs = isCustom ? (playlistData?.playlistByName?.songs ?? []) : randomSongs;
   const loading = isCustom ? loadingPl : loadingAll;
   const error = isCustom ? errorPl : errorAll;
-
-  // Use the first song's cover as the playlist cover (when available)
-  const coverSrc = isCustom
-    ? (playlistData?.playlistByName?.songs?.find((s: Song) => !!s.cover)?.cover ?? null)
-    : null;
+  const coverSrc = isCustom ? songs.find((s: Song) => s.cover)?.cover : null;
 
   // Audio player hook for managing playback
-  const { playing, currentSong, togglePlayPause, next, previous, hasSongs } = useAudioPlayer(
-    listSongs,
-    shuffleOn
-  );
+  const { playing, currentSong, togglePlayPause, next, previous, hasSongs, errorMessage } = useAudioPlayer(songs, shuffleOn);
 
-  // Aria-label for play/pause button
   const playAriaLabel = playing ? "Pause" : "Play";
-
-  // Tone for shuffle button
   const shuffleTone = shuffleOn ? "orange" : "pink";
-
-  // Class names for shuffle button styling
-  const shuffleButtonClassName = [
-    "inline-grid items-center justify-center transition-colors translate-y-1 sm:translate-y-2",
-    shuffleOn ? "hover:text-[#FF7C2B]" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
 
   return (
     // The PlaylistPage component uses the ResponsiveLayout component to maintain consistent layout and styling across the application.
@@ -97,18 +69,9 @@ export default function PlaylistPage() {
         <MainButton
           onClick={goHome}
           aria-label="Go back to homepage"
-          title="Back to homepage"
           size="lg"
-          sizeClassName="size-15"
-          iconSizeOverride={30}
           variant="plain"
           tone="orange"
-          className={[
-            "items-center justify-center bg-[#1a1b1e] hover:bg-[#2a2b2e]",
-            "border border-[#121415] hover:border-[#FC517C] text-[#FF7C2B] hover:text-[#FF7C2B]",
-            "hover:scale-105 hover:shadow-lg hover:shadow-[#FF7C2B]/20 transition-all duration-200",
-            "focus:ring-0 focus-visible:ring-[#FC517C]/20 cursor-pointer",
-          ].join(" ")}
           icon={(iconSize) => <Home size={iconSize} />}
         />
       </div>
@@ -137,7 +100,7 @@ export default function PlaylistPage() {
           </div>
         </div>
 
-        <div className="mt-6 flex items-end gap-5">
+        <div className="mt-6 flex items-center gap-5">
           <MainButton
             onClick={previous}
             aria-label="Previous song"
@@ -170,20 +133,29 @@ export default function PlaylistPage() {
           <MainButton
             aria-label="Shuffle"
             aria-pressed={shuffleOn}
-            onClick={() => setShuffleOn((v) => !v)}
+            onClick={() => setShuffleOn(!shuffleOn)}
             size="lg"
             variant="plain"
             tone={shuffleTone}
-            className={shuffleButtonClassName}
             icon={(iconSize) => <Shuffle size={iconSize} />}
           />
         </div>
+
+        {/* Error Message */}
+        {errorMessage && (
+          <div className="mt-4 p-3 font-sans font-bold bg-red-900/30 border border-red-500/50 rounded-md text-[#e7dfcc] text-m">
+            <div className="flex items-center justify-between">
+              <span>{errorMessage}</span>
+              
+            </div>
+          </div>
+        )}
 
         {/* Songs Table */}
         <SelectedSongWindow>
           {(onSelect) => (
             <SongsTableList
-              songs={listSongs}
+              songs={songs}
               loading={loading}
               error={error as { message?: string } | null}
               onSelect={onSelect}
