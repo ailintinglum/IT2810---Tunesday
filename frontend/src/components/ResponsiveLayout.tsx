@@ -29,8 +29,8 @@ export default function ResponsiveLayout({ children, className = "" }: Responsiv
   };
 
   return (
-    <div className={`transition-all duration-300 ${getMarginClasses()} ${className}`}>
+    <main className={`transition-all duration-300 ${getMarginClasses()} ${className}`} role="main">
       {children}
-    </div>
+    </main>
   );
 }

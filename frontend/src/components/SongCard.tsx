@@ -113,7 +113,7 @@ export default function SongCard({
   const favouriteAriaLabel = isFavorited ? "Remove from favourites" : "Add to favourites";
 
   const handleCardKeyDown = useCallback(
-    (event: React.KeyboardEvent<HTMLDivElement>) => {
+    (event: React.KeyboardEvent<HTMLElement>) => {
       if (!onClick) return;
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
@@ -125,7 +125,7 @@ export default function SongCard({
 
   // Render the SongCard component
   return (
-    <div
+    <article
       role="button"
       tabIndex={0}
       onClick={onClick}
@@ -138,32 +138,29 @@ export default function SongCard({
         className,
       ].join(" ")}
     >
-      {/* Favourite control positioned in the top-right of the card.
-      It uses its own click handler so it does not close the card modal. */}
-      <div className="absolute top-4 right-4 z-20" onClick={handleFavoriteClick}>
-        <MainButton
-          aria-label={favouriteAriaLabel}
-          aria-pressed={isFavorited}
-          className="transition-transform duration-200 hover:scale-110 cursor-pointer"
-          size="sm"
-          sizeClassName="h-auto w-auto"
-          iconSizeOverride={28}
-          variant="plain"
-          tone="pink"
-          title="Add to favourites"
-          icon={(iconSize) => (
-            <Heart
-              size={iconSize}
-              strokeWidth={1.5}
-              fill={isFavorited ? "#FC517C" : "none"}
-              color="#FC517C"
-            />
-          )}
-        />
-      </div>
+      <MainButton
+        aria-label={favouriteAriaLabel}
+        aria-pressed={isFavorited}
+        onClick={handleFavoriteClick}
+        className="absolute top-4 right-4 z-20 transition-transform duration-200 hover:scale-110 cursor-pointer"
+        size="sm"
+        sizeClassName="h-auto w-auto"
+        iconSizeOverride={28}
+        variant="plain"
+        tone="pink"
+        title="Add to favourites"
+        icon={(iconSize) => (
+          <Heart
+            size={iconSize}
+            strokeWidth={1.5}
+            fill={isFavorited ? "#FC517C" : "none"}
+            color="#FC517C"
+          />
+        )}
+      />
 
       {/* Cover area: preserve aspect ratio and hide broken images gracefully */}
-      <div className="relative rounded-xl overflow-hidden bg-neutral-800/70 aspect-square mb-6 cursor-default">
+      <figure className="relative rounded-xl overflow-hidden bg-neutral-800/70 aspect-square mb-6 cursor-default">
         {coverUrl ? (
           <img
             src={coverUrl}
@@ -176,10 +173,10 @@ export default function SongCard({
             }}
           />
         ) : null}
-      </div>
+      </figure>
 
       {/* Title and artist centered for strong visual focus */}
-      <div className="text-center">
+      <header className="text-center">
         <h2
           className={`${titleFontSize} cursor-default font-sans uppercase font-extrabold text-[#FFF6DF] tracking-wide min-h-[3rem] flex items-center justify-center`}
         >
@@ -188,25 +185,22 @@ export default function SongCard({
         {artist ? (
           <p className="cursor-default font-sans text-xl text-[#FFF6DF]/80 mt-1">{artist}</p>
         ) : null}
-      </div>
+      </header>
 
-      {/* Divider line */}
-      <div className="h-0.5 my-4 bg-[#FC517C] rounded-full" />
+      <hr className="my-4 border-[#FC517C] opacity-80" />
 
-      {/* Album and Duration information */}
-      <div className="text-lg">
-        {/* Album on the left, Duration on the right - same vertical level */}
-        <div className="cursor-default grid grid-cols-2 gap-6 text-lg">
+      <section className="text-lg" aria-label="Song metadata">
+        <dl className="cursor-default grid grid-cols-2 gap-6 text-lg">
           <div>
-            <div className="font-sans font-bold text-[#FFF6DF]/70">Album:</div>
-            <div className="font-sans font-bold text-[#FFF6DF]">{album}</div>
+            <dt className="font-sans font-bold text-[#FFF6DF]/70">Album:</dt>
+            <dd className="font-sans font-bold text-[#FFF6DF]">{album || "Unknown"}</dd>
           </div>
           <div className="text-right">
-            <div className="font-sans font-bold text-[#FFF6DF]/70">Time:</div>
-            <div className="font-sans font-bold text-[#FFF6DF]">{formattedDuration}</div>
+            <dt className="font-sans font-bold text-[#FFF6DF]/70">Time:</dt>
+            <dd className="font-sans font-bold text-[#FFF6DF]">{formattedDuration}</dd>
           </div>
-        </div>
-      </div>
-    </div>
+        </dl>
+      </section>
+    </article>
   );
 }

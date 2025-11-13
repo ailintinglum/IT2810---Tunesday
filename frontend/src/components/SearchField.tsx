@@ -30,7 +30,7 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
-  const searchRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLElement | null>(null);
 
   const handleOpen = () => {
     setIsOpen(true);
@@ -77,7 +77,7 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
   }, [isOpen]);
 
   return (
-    <div className="flex items-center mr-4 cursor-pointer" ref={searchRef}>
+    <section className="flex items-center mr-4" ref={searchRef} aria-label="Song search controls">
       {/*If the searchfield is closed, it looks like this. 
 			It imports the Search icon from the Lucide-React library.*/}
       {isOpen === false && (
@@ -96,12 +96,21 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
       {isOpen === true && (
         <>
           {/* Mobile fullscreen searchbar */}
-          <div
+          <form
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSearch();
+            }}
             className={`fixed top-0 left-0 w-full z-50 bg-[#121415] flex items-center gap-2 px-4 py-3 transition-all duration-200 ${
               isOpen ? "translate-y-0" : "-translate-y-full"
             } md:hidden`}
           >
+            <label htmlFor="mobile-song-search" className="sr-only">
+              Search for songs
+            </label>
             <input
+              id="mobile-song-search"
               type="text"
               placeholder="Search for songs..."
               value={searchQuery}
@@ -121,12 +130,21 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
             >
               <X size={26} />
             </button>
-          </div>
+          </form>
 
           {/* Desktop inline input*/}
-          <div className="hidden md:flex items-center space-x-2 -mt-10">
-            <div className="relative">
+          <form
+            role="search"
+            className="hidden md:flex items-center space-x-2 -mt-10"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSearch();
+            }}
+          >
+            <label htmlFor="desktop-song-search" className="relative block">
+              <span className="sr-only">Search for songs</span>
               <input
+                id="desktop-song-search"
                 type="text"
                 placeholder="Search for songs..."
                 value={searchQuery}
@@ -146,10 +164,9 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
               >
                 <X size={20} />
               </button>
-            </div>
+            </label>
             <button
-              type="button"
-              onClick={handleSearch}
+              type="submit"
               disabled={!searchQuery.trim()}
               className="ml-2 text-[#FFF6DF] hover:text-[#FF7C2B] cursor-pointer disabled:text-gray-500 disabled:cursor-not-allowed -mt-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7C2B] rounded-full p-2"
               title="Run search"
@@ -157,9 +174,9 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
             >
               <Search size={22} aria-hidden="true" />
             </button>
-          </div>
+          </form>
         </>
       )}
-    </div>
+    </section>
   );
 }

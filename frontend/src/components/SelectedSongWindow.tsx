@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 import SongCard from "./SongCard";
 import MainButton from "./MainButton";
@@ -47,6 +47,7 @@ function durationToSeconds(d?: string | number) {
 export default function SelectedSongWindow({ children }: ManagerProps) {
   const [selected, setSelected] = useState<Song | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const modalRef = useRef<HTMLElement | null>(null);
 
   const { data: playlistsData } = useQuery(GET_PLAYLISTS, {
     fetchPolicy: "cache-and-network",
@@ -138,6 +139,48 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
     return () => document.removeEventListener("keydown", handleKeyDown, true);
   }, [selected]);
 
+  // Keep focus inside the modal when it is open so background content is not reached via Tab.
+  useEffect(() => {
+    if (!selected) return;
+    const node = modalRef.current;
+    if (!node) return;
+
+    const getFocusable = () =>
+      Array.from(
+        node.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => !el.hasAttribute("disabled") && !el.getAttribute("aria-hidden"));
+
+    const focusables = getFocusable();
+    (focusables[0] ?? node).focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const currentFocusables = getFocusable();
+      if (currentFocusables.length === 0) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = currentFocusables[0];
+      const last = currentFocusables[currentFocusables.length - 1];
+
+      if (event.shiftKey) {
+        if (document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    node.addEventListener("keydown", handleKeyDown);
+    return () => node.removeEventListener("keydown", handleKeyDown);
+  }, [selected, menuOpen]);
+
   //
   return (
     <>
@@ -146,7 +189,7 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
 
       {/* modal only when a song is selected */}
       {selected && (
-        <div
+        <section
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6 ml-0 mr-0"
           role="dialog"
           aria-modal="true"
@@ -159,7 +202,12 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
           }}
         >
           {/* Modal content - SongCard */}
-          <div className="w-96 h-auto" onClick={(e) => e.stopPropagation()}>
+          <article
+            className="w-96 h-auto"
+            onClick={(e) => e.stopPropagation()}
+            ref={modalRef}
+            tabIndex={-1}
+          >
             <SongCard
               title={selected.title}
               artist={selected.artist}
@@ -195,7 +243,7 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
             />
 
             {/* CreateButton opens a menu where one can choose a playlist */}
-            <div className="relative flex justify-center -mt-8">
+            <section className="relative flex justify-center -mt-8" aria-label="Add to playlist">
               <MainButton
                 onClick={() => setMenuOpen((v) => !v)}
                 aria-label="Add song to playlist"
@@ -207,15 +255,15 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
                 icon={(iconSize) => <Plus size={iconSize} strokeWidth={2.2} />}
               />
               {menuOpen && (
-                <div
+                <section
                   role="menu"
                   aria-label="Choose playlist"
                   className="absolute bottom-full mb-3 w-60 rounded-md border border-[#FF7C2B] bg-[#151819] shadow-xl z-10"
                 >
                   {/* Menu items */}
-                  <div className="px-3 py-1 text-m text-[#151819] bg-[#FF7C2B] cursor-default">
+                  <header className="px-3 py-1 text-m text-[#151819] bg-[#FF7C2B] cursor-default">
                     {selected.id ? "CHOOSE PLAYLIST" : "Select not linked to a song id"}
-                  </div>
+                  </header>
 
                   {/* List of playlists accessed through GET_PLAYLISTS */}
                   <ul className="max-h-35 overflow-y-auto">
@@ -239,11 +287,11 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
                       <li className="px-3 py-1 text-[#FFF6DF]/60 italic">No playlists yet</li>
                     )}
                   </ul>
-                </div>
+                </section>
               )}
-            </div>
-          </div>
-        </div>
+            </section>
+          </article>
+        </section>
       )}
     </>
   );

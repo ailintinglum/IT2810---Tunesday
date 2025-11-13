@@ -92,7 +92,10 @@ export default function PlaylistPage() {
   return (
     // The PlaylistPage component uses the ResponsiveLayout component to maintain consistent layout and styling across the application.
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] pb-20 md:pb-0">
-      <div className="fixed top-12 right-6 md:top-8 md:right-8 z-50 hidden md:block">
+      <aside
+        className="fixed top-12 right-6 md:top-8 md:right-8 z-50 hidden md:block"
+        aria-label="Navigate home"
+      >
         {/* main button, hidden on mobile screens */}
         <MainButton
           onClick={goHome}
@@ -111,13 +114,16 @@ export default function PlaylistPage() {
           ].join(" ")}
           icon={(iconSize) => <Home size={iconSize} />}
         />
-      </div>
+      </aside>
 
-      <div className="w-full px-2 md:px-4 lg:px-8 py-2 md:py-4 lg:py-6">
+      <main
+        className="w-full px-2 md:px-4 lg:px-8 py-2 md:py-4 lg:py-6"
+        aria-labelledby="playlist-heading"
+      >
         {/* Responsive Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6 mb-6">
+        <header className="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6 mb-6">
           {isCustom && (
-            <div className="flex-shrink-0">
+            <figure className="flex-shrink-0">
               {coverSrc ? (
                 <img
                   src={coverSrc}
@@ -125,19 +131,25 @@ export default function PlaylistPage() {
                   className="h-32 w-32 sm:h-40 sm:w-40 md:h-48 md:w-48 lg:h-50 lg:w-50 rounded-lg object-cover bg-[#242424]"
                 />
               ) : (
-                <div className="h-32 w-32 sm:h-40 sm:w-40 md:h-48 md:w-48 lg:h-50 lg:w-50 rounded-lg bg-[#242424]" />
+                <span
+                  className="h-32 w-32 sm:h-40 sm:w-40 md:h-48 md:w-48 lg:h-50 lg:w-50 rounded-lg bg-[#242424]"
+                  aria-hidden="true"
+                />
               )}
-            </div>
+            </figure>
           )}
 
           <div className="min-w-0 flex-1">
-            <h1 className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl break-words">
+            <h1
+              id="playlist-heading"
+              className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl break-words"
+            >
               {playlistName}
             </h1>
           </div>
-        </div>
+        </header>
 
-        <div className="mt-6 flex items-end gap-5">
+        <section className="mt-6 flex items-end gap-5" aria-label="Playback controls">
           <MainButton
             onClick={previous}
             aria-label="Previous song"
@@ -177,7 +189,7 @@ export default function PlaylistPage() {
             className={shuffleButtonClassName}
             icon={(iconSize) => <Shuffle size={iconSize} />}
           />
-        </div>
+        </section>
 
         {/* Songs Table */}
         <SelectedSongWindow>
@@ -192,7 +204,7 @@ export default function PlaylistPage() {
             />
           )}
         </SelectedSongWindow>
-      </div>
+      </main>
     </ResponsiveLayout>
   );
 }

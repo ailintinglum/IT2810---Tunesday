@@ -13,7 +13,7 @@ type UseSongsArgs = {
   first?: number;
   offset?: number;
   filter?: SongFilterInput;
-  sortMode?: SongSortMode;  
+  sortMode?: SongSortMode;
   sort?: SongSortInput;
 };
 
@@ -26,13 +26,7 @@ type UseSongsArgs = {
  * @param sort - Sorting input for songs
  * @returns An object containing the fetched songs, loading state, error state, and refetch function
  */
-export const useSongs = ({
-  first = 20,
-  offset = 0,
-  filter,
-  sortMode,
-  sort,
-}: UseSongsArgs = {}) => {
+export const useSongs = ({ first = 20, offset = 0, filter, sortMode, sort }: UseSongsArgs = {}) => {
   const { data, loading, error, refetch } = useQuery(GET_SONGS, {
     variables: {
       first,

@@ -146,7 +146,7 @@ export default function SongsTableList({
   }, [songs, isControlledSort, internalSortField, internalSortMode]);
 
   return (
-    <div className={className}>
+    <section className={className} aria-label="Song table list">
       {/* Header exposes sort controls; selections feed back via callbacks so the parent can persist choices if desired. */}
       <SongTableHeader
         activeSortMode={resolvedSortMode}
@@ -156,16 +156,16 @@ export default function SongsTableList({
 
       {loading ? (
         // Waiting state keeps the layout stable while data arrives.
-        <div className="mt-8 text-center text-[#FFF6DF]/70">Loading…</div>
+        <p className="mt-8 text-center text-[#FFF6DF]/70">Loading…</p>
       ) : errorMessage ? (
         // API errors surface directly to the user so testers can report issues with precise messages.
-        <div className="mt-8 text-center text-red-400">Error: {errorMessage}</div>
+        <p className="mt-8 text-center text-red-400">Error: {errorMessage}</p>
       ) : songs.length === 0 ? (
         // Explicit empty state avoids an abrupt blank area when filters remove all songs.
-        <div className="mt-10 text-center italic text-[#FFF6DF]/70">
-          <div className="mb-8 h-px w-full bg-[#FC517C]" />
-          No songs found.
-        </div>
+        <article className="mt-10 text-center italic text-[#FFF6DF]/70">
+          <hr className="mb-8 h-px w-full bg-[#FC517C]" />
+          <p>No songs found.</p>
+        </article>
       ) : (
         <ul className="mt-2">
           {displayedSongs.map((song) => {
@@ -186,27 +186,27 @@ export default function SongsTableList({
                     isActive ? "bg-[#FC517C]/10 hover:bg-[#FC517C]/10" : "hover:bg-white/5",
                   ].join(" ")}
                 >
-                  <div className="flex items-center gap-5">
+                  <span className="flex items-center gap-5">
                     <img
                       src={song.cover}
                       alt=""
                       className="h-10 w-10 rounded-md bg-[#242424] object-cover"
                     />
                     <span className={`font-sans font-bold ${softShade}`}>{song.title}</span>
-                  </div>
-                  <div className={`font-sans  ${softShade}`}>{song.artist ?? "—"}</div>
-                  <div className={["hidden md:block font-sans ", softShade].join(" ")}>
+                  </span>
+                  <span className={`font-sans  ${softShade}`}>{song.artist ?? "—"}</span>
+                  <span className={["hidden md:block font-sans ", softShade].join(" ")}>
                     {song.album ?? "—"}
-                  </div>
-                  <div className={["hidden md:block font-sans ", softShade].join(" ")}>
+                  </span>
+                  <span className={["hidden md:block font-sans ", softShade].join(" ")}>
                     {song.genre ?? "—"}
-                  </div>
+                  </span>
                 </button>
               </li>
             );
           })}
         </ul>
       )}
-    </div>
+    </section>
   );
 }

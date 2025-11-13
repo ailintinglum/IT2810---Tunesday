@@ -48,7 +48,7 @@ export default function FavouritesPage() {
     //A styled MainButton is also rendered to give the user a way to navigate back to the home page,
     //just like all other pages except the homepage (App.tsx) have.
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF]">
-      <div className="fixed top-4 right-4 z-50 hidden md:block">
+      <aside className="fixed top-4 right-4 z-50 hidden md:block" aria-label="Navigate home">
         <MainButton
           onClick={goHome}
           aria-label="Go back to homepage"
@@ -61,10 +61,13 @@ export default function FavouritesPage() {
           className={homeButtonClassName}
           icon={(iconSize) => <Home size={iconSize} />}
         />
-      </div>
+      </aside>
 
-      <div className="mx-auto w-full max-w-7xl px-3 py-2 md:px-12 md:py-8">
-        <h1 className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl">
+      <main className="mx-auto w-full max-w-7xl px-3 py-2 md:px-12 md:py-8" aria-labelledby="favourites-heading">
+        <h1
+          id="favourites-heading"
+          className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl"
+        >
           FAVOURITES
         </h1>
 
@@ -81,15 +84,15 @@ export default function FavouritesPage() {
         </SelectedSongWindow>
 
         {!loading && favouriteSongs.length === 0 && (
-          <div className="mt-12 text-center text-2xl text-[#FFF6DF]/70">
+          <p className="mt-12 text-center text-2xl text-[#FFF6DF]/70">
             You haven't added any favourite songs yet ❤️
-          </div>
+          </p>
         )}
 
         {error && (
-          <div className="text-red-400 text-lg font-mono mt-6">{String(error.message)}</div>
+          <p className="text-red-400 text-lg font-mono mt-6">{String(error.message)}</p>
         )}
-      </div>
+      </main>
     </ResponsiveLayout>
   );
 }

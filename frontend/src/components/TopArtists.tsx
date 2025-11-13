@@ -20,11 +20,15 @@ interface TopArtistsListProps {
  */
 export function TopArtistsList({ artists }: TopArtistsListProps) {
   return (
-    <div className="flex flex-row flex-wrap gap-14 ml-3">
+    <section className="flex flex-row flex-wrap gap-14 ml-3" aria-label="Top artists">
       {/*Maps each artist to show cover img and name*/}
       {artists.map((artistStat, idx) => (
-        <div key={idx} className="flex flex-col items-center w-[90px] ">
-          <div className="h-30 w-30 rounded-md overflow-hidden bg-neutral-700 shadow-lg mb-3 flex items-center justify-center cursor-default">
+        <article
+          key={idx}
+          className="flex flex-col items-center w-[90px]"
+          aria-label={artistStat.artist}
+        >
+          <figure className="h-30 w-30 rounded-md overflow-hidden bg-neutral-700 shadow-lg mb-3 flex items-center justify-center cursor-default">
             {artistStat.cover ? (
               <img
                 src={artistStat.cover}
@@ -36,12 +40,12 @@ export function TopArtistsList({ artists }: TopArtistsListProps) {
                 no cover
               </span>
             )}
-          </div>
-          <div className="text-[#d8d1c1] font-sans font-bold text-base text-center leading-tight cursor-default">
+          </figure>
+          <p className="text-[#d8d1c1] font-sans font-bold text-base text-center leading-tight cursor-default">
             {artistStat.artist}
-          </div>
-        </div>
+          </p>
+        </article>
       ))}
-    </div>
+    </section>
   );
 }
