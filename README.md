@@ -12,15 +12,15 @@
 This repository contains a prototype of a web application for playing and displaying music, called Tunesday. Users can:
 
 - Browse songs already categorized and sorted based on their genre
-- View their created playlists in the collapsable sidebar and create new playlists.
+- View their created playlists in the collapsable sidebar and create new playlists
 - Add songs to playlists
 - Search for songs, genres and artists that they like in the search field
 - Sort and filter the search result
-- Listen to the songs in their playlists, and shuffle them.
+- Listen to the songs in their playlists and from the song card, and shuffle them
 - Favourite songs and see all their favourite songs in a list
 - Learn about their statistics like most listened to song, favourite artists etc.
 
-TTunesday is intended to be used by a logged in user. This means the users playlists are saved, which is why there already are playlists in the sidebar when running the app, aswell as stats and favourited songs. We decided not to implement authentication/login because we wanted to focus on manipulation of data.
+Tunesday is intended to be used by a logged in user. This means the users playlists are saved, which is why there already are playlists in the sidebar when running the app, aswell as stats and favourited songs. We decided not to implement authentication/login because we wanted to focus on manipulation of data.
 
 ## Table of Contents
 
@@ -33,7 +33,8 @@ TTunesday is intended to be used by a logged in user. This means the users playl
 7. [Code design and quality](#code-design-and-quality)
 8. [Sustainability and optimization](#sustainability-and-optimization)
 9. [Web Accessibility](#Web-accessibility)
-10. [Use of AI](#use-of-ai)
+10. [Limitations](#limitations)
+11. [Use of AI](#use-of-ai)
 
 ## Releases
 
@@ -244,9 +245,13 @@ While building our application, we have carefully designed our components and ar
 
 ## Web accessibility
 
-To make sure our application has a universal design so most people can use it, we made sure all our buttons have aria-label for screen readers. Since all buttons use the `MainButton.tsx` component, they also have a built-in focus state because `focus-visible:ring-2` is applied to all instances. We also made it easy to use our features by ensuring the keyboard could be used instead of the mouse. For example, the search field can use ENTER to search and ESCAPE to close it.
+To make sure our application has a universal design so most people can use it, we made sure all our buttons have aria-label for screen readers. We added titles to all of the buttons, so that a label with an explanation of what the button does appears when the user hovers over the button. Since all buttons use the `MainButton.tsx` component, they also have a built-in focus state because `focus-visible:ring-2` is applied to all instances. We also made it easy to use our features by ensuring the keyboard could be used instead of the mouse. By using TAB and the ARROW-buttons, the user can navigate through all of the app's funtionality by keyboard. The user can use the ARROWS to navigate both sideways and vertically between the songs on the main page. When a song is in focus, it is also possible to press ENTER, and the song card will open. From there, you can use TAB to navigate within the song card. By using TAB and ENTER, you can add songs to Favourites and to your playlists. To return to the main page from the song card, you can click ESCAPE. In the search field can use ENTER to search and ESCAPE to close it.
 
-Another thing we did was making sure the text is readable. We changed the font of the most important data like song title and the top 3 most listened to artists, to Sans to make it easier to read for people with for example dyslexia (https://www.dyslexiauk.co.uk/the-font-of-all-knowledge/). We also made sure the most important titles are bigger, like the song-category, titles and headers.
+Another thing we did was making sure the text is readable. We changed the font of the most important data like song title and the top 3 most listened to artists, to Sans to make it easier to read for people with for example dyslexia (https://www.dyslexiauk.co.uk/the-font-of-all-knowledge/). We ensured that the colors are at a colour that provides a good contrast to the text, so it's readable for our users. We also made sure the most important titles are bigger, like the song-category, titles and headers. 
+
+## Limitations
+
+This web application includes an example implementation for handling audio download URLs, but the example links are intentionally non-functional. This is because externally hosted audio files cannot always be guaranteed to be safe  or secure to download. Including real audio sources in the repository could expose users to licensing issues or potential security risks. The implementation works as intended and demonstrates the expected functionality, but due to these restrictions the example URLs cannot play any audio.
 
 ## Git-use and evelopment process
 
