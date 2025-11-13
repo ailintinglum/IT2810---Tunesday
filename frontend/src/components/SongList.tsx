@@ -101,7 +101,23 @@ export default function SongList({
     // Loading state
     if (loading && songs.length === 0) {
       return (
-        <div className="flex gap-1 md:gap-2 px-1 md:px-2 justify-start items-start w-full overflow-x-auto scrollbar-hide">
+        <div
+          className="flex gap-1 md:gap-2 px-1 md:px-2 justify-start items-start w-full overflow-x-auto scrollbar-hide"
+          onWheel={(e) => {
+            try {
+              const absX = Math.abs(e.deltaX);
+              const absY = Math.abs(e.deltaY);
+              if (absY > absX) {
+                e.preventDefault();
+                if (typeof window !== "undefined" && window.scrollBy) {
+                  window.scrollBy({ top: e.deltaY, left: 0 });
+                }
+              }
+            } catch {
+              // ignore
+            }
+          }}
+        >
           {Array.from({ length: initialCount }, (_, index) => (
             <div key={index} className="w-28 h-60 md:w-36 bg-gray-800 animate-pulse rounded-lg" />
           ))}
@@ -115,6 +131,26 @@ export default function SongList({
         className="flex gap-1 md:gap-2 px-1 md:px-2 justify-start items-start w-full overflow-x-auto scrollbar-hide"
         role="group"
         aria-label={`Songs in ${genre}`}
+        onWheel={(e) => {
+          // If the user scrolls mostly vertically, prefer scrolling the page
+          // instead of the horizontal song row. When horizontal intent is
+          // stronger, allow the default horizontal scroll behavior.
+          try {
+            const absX = Math.abs(e.deltaX);
+            const absY = Math.abs(e.deltaY);
+            if (absY > absX) {
+              // Prevent the row from handling the wheel and scroll the window
+              // by the same amount so the page continues to move naturally.
+              e.preventDefault();
+              // Some test environments may not have `window`, guard this.
+              if (typeof window !== "undefined" && window.scrollBy) {
+                window.scrollBy({ top: e.deltaY, left: 0 });
+              }
+            }
+          } catch {
+            // if anything goes wrong, fall back to default behaviour
+          }
+        }}
       >
         {songs.map((song: Song) => (
           <button
