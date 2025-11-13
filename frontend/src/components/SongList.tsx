@@ -185,7 +185,7 @@ export default function SongList({
   };
 
   return (
-    <div className="mt-1.5 md:mt-5 w-full xl:ml-5">
+    <div className="mt-1. md:mt-5 w-full xl:ml-5">
       <div className="flex flex-col gap-1 mb-2">
         <h3 className="text-[#FFF6DF] text-2xl">{genre.toUpperCase()}</h3>
         <div className="border-t border-[#FC517C] w-75 md:w-150" />
