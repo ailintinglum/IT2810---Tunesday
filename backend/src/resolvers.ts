@@ -236,7 +236,7 @@ export const resolvers = {
       totalCount: number;
       filters: SongFilters;
     }> => {
-      const { first, offset = 0, filter, sort, sortMode } = args;
+      const { first = 7, offset = 0, filter, sort, sortMode } = args;
       const { songMatch, facetMatch } = buildSongQueries(filter);
 
       // Translate GraphQL sort inputs into MongoDB sort instructions and respect defaults.
