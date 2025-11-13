@@ -12,6 +12,7 @@ import type { Playlist } from "@/types/Playlist";
  * The SideBar component is responsible for displaying the sidebar that contains the user's playlists
  * It allows users to view, create and navigate to their playlists.
  *
+ *
  * Accessibility
  * - Aria-labels and titles for buttons and images
  * @returns a sidebar component with playlist management features
@@ -58,7 +59,7 @@ export default function SideBar() {
             onClick={toggleSidebar}
             aria-label={isOpen ? "Close sidebar" : "Open sidebar"}
             title={isOpen ? "Close sidebar" : "Open sidebar"}
-            className={`absolute top-1/2 -translate-y-1/2 bg-[#151819] rounded-full text-[#FF7C2B] p-1 border-2 border-[#FC517C] transition-all duration-300 hover:text-[#FF7C2B] cursor-pointer ${
+            className={`absolute top-1/2 -translate-y-1/2 bg-[#151819] rounded-full text-[#FF7C2B] p-1 border-2 border-[#FC517C] transition-all duration-300 hover:bg-[#FC517C] hover:text-[#151819] cursor-pointer ${
               isOpen ? "right-4 sm:right-0 sm:translate-x-1/2" : "right-0 translate-x-1/2"
             }`}
           >
@@ -84,6 +85,7 @@ export default function SideBar() {
                       size="xs"
                       tone="orange"
                       variant="outlineFill"
+                      title="Create playlist"
                       icon={(iconSize) => <Plus size={iconSize} strokeWidth={2.2} />}
                     />
                   )}

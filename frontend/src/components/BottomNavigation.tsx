@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
  * Bottom navigation bar component for mobile devices
  * Contains buttons for Home, Playlists, Search, Favourites, and Statistics
  * Each button navigates to the respective page when clicked
- * 
+ *
  * Accessibility:
  * - Aria-labels and titles for screen readers
  * @return a responsive bottom navigation bar visible on small screens only
@@ -40,7 +40,6 @@ export default function BottomNavigation() {
       icon: <BarChart size={25} />,
       path: "/stats",
     },
-
   ];
 
   return (
@@ -52,10 +51,11 @@ export default function BottomNavigation() {
           aria-label={item.label}
           title={item.label}
           onClick={() => navigate(item.path)}
-          className={`flex flex-col items-center text-xs  transition-colors ${location.pathname === item.path
+          className={`flex flex-col items-center text-xs  transition-colors ${
+            location.pathname === item.path
               ? "text-[#FF7C2B]"
               : "text-[#FFF6DF] hover:text-[#FF7C2B]"
-            }`}
+          }`}
         >
           {item.icon}
           <span className="mt-1">{item.label}</span>

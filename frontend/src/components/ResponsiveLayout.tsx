@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { useSidebar } from '@/contexts/SidebarContext';
+import type { ReactNode } from "react";
+import { useSidebar } from "@/contexts/SidebarContext";
 
 interface ResponsiveLayoutProps {
   children: ReactNode;
@@ -13,21 +13,21 @@ interface ResponsiveLayoutProps {
  * @param className - Optional additional CSS classes for styling
  * @returns A div that adjusts its left margin based on whether the sidebar is open and the screen size
  */
-export default function ResponsiveLayout({ children, className = '' }: ResponsiveLayoutProps) {
+export default function ResponsiveLayout({ children, className = "" }: ResponsiveLayoutProps) {
   const { isOpen } = useSidebar();
-  
+
   // Mobile-first responsive design:
   // - Mobile (< 768px): No margin, no sidebar (bottom nav instead)
   // - Tablet (768px - 1024px): Smaller margin when sidebar open
   // - Desktop (> 1024px): Reduced margin for better space usage
   const getMarginClasses = () => {
     if (isOpen) {
-      return 'ml-0 md:ml-48 lg:ml-56';
+      return "ml-0 md:ml-48 lg:ml-56";
     }
     // Sidebar closed: minimal margin
-    return 'ml-0 md:ml-6 lg:ml-0';
+    return "ml-0 md:ml-6 lg:ml-0";
   };
-  
+
   return (
     <div className={`transition-all duration-300 ${getMarginClasses()} ${className}`}>
       {children}

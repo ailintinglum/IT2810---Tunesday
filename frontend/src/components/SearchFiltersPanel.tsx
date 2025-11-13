@@ -60,14 +60,17 @@ function FilterSection({
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="group flex w-full items-center justify-between text-left text-[#FC517C] text-sm uppercase tracking-wide mb-2 transition-colors hover:text-[#FF7C2B]"
+        className="group flex w-full items-center justify-between cursor-pointer text-left text-[#FC517C] text-sm uppercase tracking-wide mb-2 transition-colors hover:text-[#FF7C2B]"
         aria-expanded={isOpen}
         aria-controls={sectionId}
+        aria-label={`Toggle ${title} filter section`}
+        title={`Filter by ${title}`}
       >
         <span>{title}</span>
         <span
-          className={`inline-block h-0 w-0 border-y-4 border-l-4 border-y-transparent transition-transform transform group-hover:border-l-[#FF7C2B] ${isOpen ? "rotate-90 border-l-[#FF7C2B]" : "border-l-[#FC517C]"
-            }`}
+          className={`inline-block h-0 w-0 border-y-4 border-l-4 border-y-transparent transition-transform transform group-hover:border-l-[#FF7C2B] ${
+            isOpen ? "rotate-90 border-l-[#FF7C2B]" : "border-l-[#FC517C]"
+          }`}
         />
       </button>
       {isOpen && (
@@ -130,13 +133,13 @@ export default function SearchFiltersPanel({
 
         <div className="space-y-6">
           <FilterSection
-            title="ARTISTS"
+            title="artists"
             options={filters.artists}
             selected={selectedArtists}
             onToggle={onToggleArtist}
           />
           <FilterSection
-            title="GENRES"
+            title="genres"
             options={filters.genres}
             selected={selectedGenres}
             onToggle={onToggleGenre}

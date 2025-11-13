@@ -6,7 +6,6 @@ import type { Song } from "../../src/types/Song";
  * FavouritesPage page test suite ensures expected behaviour remains stable.
  */
 
-
 const mockUseQuery = vi.fn();
 const mockNavigate = vi.fn();
 const songsTableSpy = vi.fn();
@@ -29,12 +28,20 @@ vi.mock("react-router-dom", async (importOriginal) => {
 
 vi.mock("../../src/components/ResponsiveLayout", () => ({
   __esModule: true,
-  default: ({ children }: { children: React.ReactNode }) => <div data-testid="layout">{children}</div>,
+  default: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="layout">{children}</div>
+  ),
 }));
 
 vi.mock("../../src/components/MainButton", () => ({
   __esModule: true,
-  default: ({ onClick, "aria-label": ariaLabel }: { onClick?: () => void; "aria-label"?: string }) => (
+  default: ({
+    onClick,
+    "aria-label": ariaLabel,
+  }: {
+    onClick?: () => void;
+    "aria-label"?: string;
+  }) => (
     <button type="button" onClick={onClick} aria-label={ariaLabel}>
       {ariaLabel}
     </button>
@@ -93,7 +100,11 @@ describe("FavouritesPage", () => {
   });
 
   it("shows empty-state copy when no favourites exist", () => {
-    mockUseQuery.mockReturnValue({ data: { favouriteSongs: [] }, loading: false, error: undefined });
+    mockUseQuery.mockReturnValue({
+      data: { favouriteSongs: [] },
+      loading: false,
+      error: undefined,
+    });
 
     render(<FavouritesPage />);
 

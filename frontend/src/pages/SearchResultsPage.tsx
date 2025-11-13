@@ -16,7 +16,7 @@ import type { SongSortMode, SongSortField } from "@/types/SongFilters";
 /**
  * SearchResultsPage is the page that displays the search results for a given query.
  * It uses the useSearchParams hook to get the query from the URL and the useSongs hook to fetch the songs.
- * 
+ *
  * Features:
  * - Displays search results based on user query
  * - Includes filtering options for artists and genres

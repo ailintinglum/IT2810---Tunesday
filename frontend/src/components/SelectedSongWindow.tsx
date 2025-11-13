@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 import SongCard from "./SongCard";
 import MainButton from "./MainButton";
@@ -56,7 +56,7 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
    * addSongToPlaylist mutation to add a song to a specified playlist.
    * It refetches the GET_PLAYLISTS query to update the UI.
    * The update function ensures the Apollo cache reflects the change immediately.
-   * 
+   *
    * update(cache, { data }) handles updating the cache after the mutation.
    * It modifies the specific playlist's songIds field to include the newly added song.
    * using a Set ensures no duplicate song IDs are added.
@@ -122,6 +122,22 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
     }
   }
 
+  // Close song card on 'esc' for accessibility and keyboard control
+  useEffect(() => {
+    if (!selected) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" || event.key === "Esc") {
+        event.preventDefault();
+        setMenuOpen(false);
+        setSelected(null);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown, true);
+    return () => document.removeEventListener("keydown", handleKeyDown, true);
+  }, [selected]);
+
   //
   return (
     <>
@@ -136,7 +152,7 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
           aria-modal="true"
           // use song title and artist for accessible label
           aria-label={`${selected.title} by ${selected.artist}`}
-          // close the modal by clicking outside of it 
+          // close the modal by clicking outside of it
           onClick={() => {
             setMenuOpen(false);
             setSelected(null);
@@ -182,11 +198,12 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
             <div className="relative flex justify-center -mt-8">
               <MainButton
                 onClick={() => setMenuOpen((v) => !v)}
-                aria-label="Create playlist"
+                aria-label="Add song to playlist"
                 className="shrink-0 -mt-1"
                 size="xs"
                 tone="orange"
                 variant="outlineFill"
+                title="Add song to playlist"
                 icon={(iconSize) => <Plus size={iconSize} strokeWidth={2.2} />}
               />
               {menuOpen && (
@@ -196,7 +213,7 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
                   className="absolute bottom-full mb-3 w-60 rounded-md border border-[#FF7C2B] bg-[#151819] shadow-xl z-10"
                 >
                   {/* Menu items */}
-                  <div className="px-3 py-1 text-m text-[#151819] bg-[#FF7C2B]">
+                  <div className="px-3 py-1 text-m text-[#151819] bg-[#FF7C2B] cursor-default">
                     {selected.id ? "CHOOSE PLAYLIST" : "Select not linked to a song id"}
                   </div>
 
@@ -209,7 +226,8 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
                           // deactivate the button while adding or if no song is selected
                           disabled={adding || !selected.id}
                           onClick={() => handleAdd(pl.id)}
-                          className="w-full text-left px-3 py-1 text-[#FFF6DF] hover:bg-white/5 disabled:opacity-60"
+                          title={`Add song to ${pl.name}`}
+                          className="w-full text-left px-3 py-1 text-[#FFF6DF] hover:bg-white/5 disabled:opacity-60 cursor-pointer"
                         >
                           {pl.name}
                         </button>

@@ -23,7 +23,7 @@ type UseSongsArgs = {
  * @param offset - Offset for pagination
  * @param filter - Filter criteria for songs
  * @param sortMode - Sorting mode for songs
- * @param sort - Sorting input for songs 
+ * @param sort - Sorting input for songs
  * @returns An object containing the fetched songs, loading state, error state, and refetch function
  */
 export const useSongs = ({

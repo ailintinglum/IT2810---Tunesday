@@ -60,9 +60,18 @@ function App() {
               variant="plain"
               icon={() => (
                 <div className="flex items-end justify-center gap-[4px] transition-colors duration-150">
-                  <span className="block bg-current rounded-[2px]" style={{ width: "6px", height: "20px" }} />
-                  <span className="block bg-current rounded-[2px]" style={{ width: "6px", height: "34px" }} />
-                  <span className="block bg-current rounded-[2px]" style={{ width: "6px", height: "22px" }} />
+                  <span
+                    className="block bg-current rounded-[2px]"
+                    style={{ width: "6px", height: "20px" }}
+                  />
+                  <span
+                    className="block bg-current rounded-[2px]"
+                    style={{ width: "6px", height: "34px" }}
+                  />
+                  <span
+                    className="block bg-current rounded-[2px]"
+                    style={{ width: "6px", height: "22px" }}
+                  />
                 </div>
               )}
             />

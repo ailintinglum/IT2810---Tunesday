@@ -5,7 +5,6 @@ import StatsPage from "../../src/pages/StatsPage";
  * StatsPage page test suite ensures expected behaviour remains stable.
  */
 
-
 const mockUseMonthlyStats = vi.fn();
 const mockUseNavigate = vi.fn();
 const topSongSpy = vi.fn();
@@ -16,7 +15,8 @@ vi.mock("../../src/apollo/queries", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../src/apollo/queries")>();
   return {
     ...actual,
-    useMonthlyStats: (...args: Parameters<typeof mockUseMonthlyStats>) => mockUseMonthlyStats(...args),
+    useMonthlyStats: (...args: Parameters<typeof mockUseMonthlyStats>) =>
+      mockUseMonthlyStats(...args),
   };
 });
 
@@ -35,7 +35,13 @@ vi.mock("../../src/components/ResponsiveLayout", () => ({
 
 vi.mock("../../src/components/MainButton", () => ({
   __esModule: true,
-  default: ({ onClick, "aria-label": ariaLabel }: { onClick?: () => void; "aria-label"?: string }) => (
+  default: ({
+    onClick,
+    "aria-label": ariaLabel,
+  }: {
+    onClick?: () => void;
+    "aria-label"?: string;
+  }) => (
     <button type="button" onClick={onClick} aria-label={ariaLabel}>
       {ariaLabel}
     </button>

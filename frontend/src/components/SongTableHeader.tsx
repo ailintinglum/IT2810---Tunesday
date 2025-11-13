@@ -9,7 +9,7 @@ export type SortOption = "BEST_MATCH" | "A_Z";
  * Each column (Title, Artist, Album, Genre) can have its sorting options toggled via a dropdown <menu className=""></menu>
  * Users can select to sort the songs based on "Best match" and alphabetically.
  * The component also manages the open/close state of the dropdown menus and handles user interactions.
- * 
+ *
  * Features:
  * - Buttons have "aria" attributes for screen readers and accessibility.
  * - The component is keyboard accessible, meaning the menus can be closed with the Escape key.
@@ -151,13 +151,7 @@ export default function SongTableHeader({
     <div className={rootClassName}>
       {COLUMNS.map((column) => {
         const config = COLUMN_CONFIGS[column];
-        const wrapperClass = [
-          "relative",
-          config.wrapperClass,
-          "items-center",
-          "gap-1",
-          "text-left",
-        ]
+        const wrapperClass = ["relative", config.wrapperClass, "items-center", "gap-1", "text-left"]
           .filter(Boolean)
           .join(" ");
         const menuIsOpen = openColumn === column;
@@ -174,8 +168,9 @@ export default function SongTableHeader({
               className={`relative ${config.buttonOffset ?? ""} flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#121415] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7C2B]`}
             >
               <span
-                className={`block transition-transform duration-150 ease-out ${menuIsOpen ? "rotate-90" : "rotate-0"
-                  }`}
+                className={`block transition-transform duration-150 ease-out ${
+                  menuIsOpen ? "rotate-90" : "rotate-0"
+                }`}
                 style={{
                   display: "block",
                   width: 0,
@@ -184,6 +179,7 @@ export default function SongTableHeader({
                   borderBottom: "6px solid transparent",
                   borderLeft: "8px solid #FF7C2B",
                 }}
+                title={`Sort ${config.label.toLowerCase()} options`}
               />
             </button>
 
@@ -197,8 +193,9 @@ export default function SongTableHeader({
                   role="menuitemradio"
                   aria-checked={isBestMatchActive(column)}
                   onClick={() => handleOptionClick(column, "BEST_MATCH")}
-                  className={`flex w-full items-center justify-between px-4 py-2 uppercase tracking-wide transition ${isBestMatchActive(column) ? "bg-[#2C1F26] text-[#FFF6DF]" : "hover:bg-white/5"
-                    }`}
+                  className={`flex w-full items-center justify-between px-4 py-2 uppercase tracking-wide transition ${
+                    isBestMatchActive(column) ? "bg-[#2C1F26] text-[#FFF6DF]" : "hover:bg-white/5"
+                  }`}
                 >
                   <span>Best match</span>
                 </button>
@@ -207,8 +204,9 @@ export default function SongTableHeader({
                   role="menuitemradio"
                   aria-checked={isAZActive(column)}
                   onClick={() => handleOptionClick(column, "A_Z")}
-                  className={`flex w-full items-center justify-between px-4 py-2 uppercase tracking-wide transition ${isAZActive(column) ? "bg-[#2C1F26] text-[#FFF6DF]" : "hover:bg-white/5"
-                    }`}
+                  className={`flex w-full items-center justify-between px-4 py-2 uppercase tracking-wide transition ${
+                    isAZActive(column) ? "bg-[#2C1F26] text-[#FFF6DF]" : "hover:bg-white/5"
+                  }`}
                 >
                   <span>A-Z</span>
                 </button>

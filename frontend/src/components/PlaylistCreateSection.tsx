@@ -17,10 +17,10 @@ interface PlaylistCreateSectionProps {
 /**
  * PlaylistCreateSection component allows users to create a new playlist.
  * It displays a form with an input for the playlist name and buttons to add or cancel.
- * 
+ *
  * Accessibility:
  * - Aria-labels and titles for input, buttons and form
- * 
+ *
  * @param creating - whether the creation form should be shown
  * @param onAdd - callback function when a new playlist is added
  * @param onCancel - callback function when creation is cancelled
@@ -67,7 +67,7 @@ export default function PlaylistCreateSection({
       />
       <button
         type="submit"
-        className="px-2 py-1 text-xs rounded bg-[#FF7C2B] text-[#121415] font-semibold hover:bg-[#FF9653] transition"
+        className="px-2 py-1 text-xs rounded bg-[#FF7C2B] text-[#121415] font-semibold hover:bg-[#FF9653] transition cursor-pointer"
         aria-label="Add playlist"
         title="Add playlist"
       >
@@ -81,7 +81,7 @@ export default function PlaylistCreateSection({
         }}
         aria-label="Cancel playlist creation"
         title="Cancel playlist creation"
-        className="px-2 py-1 text-xs rounded bg-[#2E3335] text-[#FFF6DF] font-semibold hover:bg-[#3A4042] transition"
+        className="px-2 py-1 text-xs rounded bg-[#2E3335] text-[#FFF6DF] font-semibold hover:bg-[#3A4042] transition cursor-pointer"
       >
         Cancel
       </button>
