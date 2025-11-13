@@ -47,6 +47,8 @@ function durationToSeconds(d?: string | number) {
 export default function SelectedSongWindow({ children }: ManagerProps) {
   const [selected, setSelected] = useState<Song | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showLikedFeedback, setShowLikedFeedback] = useState(false);
+  const [showAddedFeedback, setShowAddedFeedback] = useState(false);
 
   const { data: playlistsData } = useQuery(GET_PLAYLISTS, {
     fetchPolicy: "cache-and-network",
@@ -112,11 +114,18 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
       await addSongToPlaylist({
         variables: { playlistId, songId: selected.id },
       });
-      // close menu and modal after adding
-      setMenuOpen(false);
-      setSelected(null); // close card
-      // reset URL without causing reload
-      window.history.pushState({}, "", `${import.meta.env.BASE_URL || "/"}`);
+      
+      // Show "Added!" feedback
+      setShowAddedFeedback(true);
+      setMenuOpen(false); // Close the menu immediately
+      
+      // Wait a moment to show the feedback, then close modal
+      setTimeout(() => {
+        setShowAddedFeedback(false);
+        setSelected(null); // close card
+        // reset URL without causing reload
+        window.history.pushState({}, "", `${import.meta.env.BASE_URL || "/"}`);
+      }, 2000);
     } catch (e) {
       console.error(e);
     }
@@ -142,9 +151,10 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
             setSelected(null);
           }}
         >
-          <div className="min-h-full flex items-center justify-center py-12">
-            {/* Modal content - SongCard */}
-            <div className="w-75 md:w-96 h-auto" onClick={(e) => e.stopPropagation()}>
+
+          {/* Modal content - SongCard */}
+          <div className="w-96 h-auto relative" onClick={(e) => e.stopPropagation()}>
+
             <SongCard
               title={selected.title}
               artist={selected.artist}
@@ -155,6 +165,12 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
               isFavorited={selected.favourite}
               // favorites button: use optimistic response for instant UI feedback
               onFavoriteClick={() => {
+                // Show "Liked!" feedback when favoriting (not unfavoriting)
+                if (!selected.favourite) {
+                  setShowLikedFeedback(true);
+                  setTimeout(() => setShowLikedFeedback(false), 2000);
+                }
+                
                 toggleFavourite({
                   variables: { id: selected.id },
                   optimisticResponse: {
@@ -179,6 +195,13 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
               }}
             />
 
+            {/* Liked! Feedback - positioned to the right of heart */}
+            {showLikedFeedback && (
+              <div className="absolute top-3 -right-16 text-[#FC517C] px-2 py-1 rounded-md text-xl font-semibold shadow-lg animate-fade-in z-10 tracking-wide">
+                LIKED
+              </div>
+            )}
+
             {/* CreateButton opens a menu where one can choose a playlist */}
             <div className="relative flex justify-center -mt-8">
               <MainButton
@@ -190,6 +213,13 @@ export default function SelectedSongWindow({ children }: ManagerProps) {
                 variant="outlineFill"
                 icon={(iconSize) => <Plus size={iconSize} strokeWidth={2.2} />}
               />
+              
+              {/* Added! Feedback - positioned to the right of plus button */}
+              {showAddedFeedback && (
+                <div className="absolute bottom-8 text-[#FF7C2B] px-2 py-1 rounded-md text-xl font-semibold shadow-lg animate-fade-in z-10 tracking-wide">
+                  ADDED
+                </div>
+              )}
               {menuOpen && (
                 <div
                   role="menu"

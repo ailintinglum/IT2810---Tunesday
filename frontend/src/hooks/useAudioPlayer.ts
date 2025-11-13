@@ -13,16 +13,15 @@ import { LOG_PLAY } from "@/apollo/queries";
  * @returns An object containing playback state and control functions
  */
 export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
-  // Single audio tag we reuse across event handlers. Keeping it in a ref stops React from re-rendering on playback events.
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [currentSong, setCurrentSong] = useState<Song | null>(null);
-  const [currentIndex, setCurrentIndex] = useState<number>(0);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Mutation records that a track was started, which goes the analytics dashboard in the backend
   const [logPlay] = useMutation(LOG_PLAY);
 
-  // Whenever the active song changes we trigger the log mutation with a defensive parse of the duration string.
+  // Log when a song starts playing
   useEffect(() => {
     if (!currentSong || !currentSong.duration) return;
 
@@ -39,30 +38,25 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
     }
 
     logPlay({
-      variables: {
-        songId: currentSong.id,
-        durationSec: seconds,
-      },
+      variables: { songId: currentSong.id, durationSec: seconds },
     });
   }, [currentSong, logPlay]);
 
-  const songsWithAudio = useMemo(() => songs.filter((s) => !!s.audioUrl), [songs]);
+  const songsWithAudio = useMemo(() => songs.filter((s) => s.audioUrl), [songs]);
 
   const shuffledIndices = useMemo(() => {
     if (!shuffleOn) return null;
 
     const indices = songsWithAudio.map((_, i) => i);
-
     for (let i = indices.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [indices[i], indices[j]] = [indices[j], indices[i]];
     }
-
     return indices;
   }, [shuffleOn, songsWithAudio]);
 
   //Load and play the song located at the requested index.
-  //The method recalculates the true index whenever shuffle is active so we skip through the random order.
+  //The method changes the true index whenever shuffle is active so we skip through the random order.
   const playSongAtIndex = useCallback(
     (index: number) => {
       if (songsWithAudio.length === 0) return;
@@ -81,24 +75,33 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
 
       audioRef.current.src = songToPlay.audioUrl;
       audioRef.current.load();
+      
+      // Clear any previous error messages when playing a new song
+      setErrorMessage(null);
+      
+      // Make current song immediately with pink background even if it doesnt work to play the song
+      setCurrentSong(songToPlay);
+      setCurrentIndex(index % songsWithAudio.length);
+      
       audioRef.current
         .play()
         .then(() => {
-          setCurrentSong(songToPlay);
-          setCurrentIndex(index % songsWithAudio.length);
           setPlaying(true);
+          // Ensure error is cleared when a song is playing
         })
         .catch((err) => {
           console.error("Couldn't start to play song:", err);
           setPlaying(false);
+          setErrorMessage("This song is not available to play");
         });
     },
     [songsWithAudio, shuffleOn, shuffledIndices],
   );
 
-  // External controls exposed to pages. Each one delegates to playSongAtIndex so shuffle stays consistent.
+  // External controls exposed to pages. Each one delegates to playSongAtIndex so shuffle stays consistent
   const play = useCallback(() => {
     if (currentSong) {
+      setErrorMessage(null); // Clear error when resuming playback
       audioRef.current?.play();
       setPlaying(true);
     } else {
@@ -107,9 +110,7 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
   }, [currentSong, playSongAtIndex]);
 
   const pause = useCallback(() => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-    }
+    audioRef.current?.pause();
     setPlaying(false);
   }, []);
 
@@ -130,7 +131,9 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
     playSongAtIndex(newIndex);
   }, [currentIndex, songsWithAudio.length, playSongAtIndex]);
 
-  // Reset playback when going to another playlistpage
+  const clearError = useCallback(() => setErrorMessage(null), []);
+
+  // Reset when songs change
   useEffect(() => {
     if (!audioRef.current) return;
     audioRef.current.pause();
@@ -158,5 +161,7 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
     next,
     previous,
     hasSongs: songsWithAudio.length > 0,
+    errorMessage,
+    clearError,
   };
 }
