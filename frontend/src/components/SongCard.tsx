@@ -180,7 +180,7 @@ export default function SongCard({
       </div>
 
       {/* Divider line with optional action overlay */}
-      <div className="relative my-4">
+      <div className="relative mt-6 mb-4">
         <div className="h-0.5 bg-[#FC517C] rounded-full" />
         {actionSlot ? (
           <div
