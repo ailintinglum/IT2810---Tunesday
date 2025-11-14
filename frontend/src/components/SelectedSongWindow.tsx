@@ -325,7 +325,7 @@ export default function SelectedSongWindow({
                   />
 
                   {showAddedFeedback && (
-                    <div className="text-[#FF7C2B] px-2 py-1 rounded-md text-sm font-semibold shadow-lg animate-fade-in z-10 tracking-wide">
+                    <div className="absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full text-[#FF7C2B] px-2 py-1 rounded-md text-sm font-semibold shadow-lg animate-fade-in z-20 tracking-wide bg-[#151819] ">
                       ADDED
                     </div>
                   )}
@@ -414,7 +414,7 @@ export default function SelectedSongWindow({
                     aria-label={propsShowingPlaying ? "Pause song" : "Play song"}
                     size="sm"
                     sizeClassName="h-12 w-12"
-                    iconSizeOverride={18}
+                    iconSizeOverride={24}
                     tone="pink"
                     variant="outlineFill"
                     icon={(iconSize) =>
@@ -430,7 +430,7 @@ export default function SelectedSongWindow({
             />
 
             {showLikedFeedback && (
-              <div className="absolute top-3 -right-16 text-[#FC517C] px-2 py-1 rounded-md text-xl font-semibold shadow-lg animate-fade-in z-10 tracking-wide">
+              <div className="absolute top-10 -right-16 text-[#FC517C] px-2 py-1 rounded-md text-xl font-semibold shadow-lg animate-fade-in z-10 tracking-wide">
                 LIKED
               </div>
             )}
