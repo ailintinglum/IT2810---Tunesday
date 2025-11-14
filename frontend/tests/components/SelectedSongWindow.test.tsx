@@ -23,6 +23,7 @@ vi.mock("@apollo/client", async (importOriginal) => {
   };
 });
 
+// Base song object reused for all tests
 const baseSong: Song = {
   id: "song-1",
   title: "Test Song",
@@ -37,6 +38,7 @@ const baseSong: Song = {
 };
 
 describe("SelectedSongWindow", () => {
+  // Reset mocks and set default Apollo responses before each test
   beforeEach(() => {
     mockUseQuery.mockReset();
     mockUseMutation.mockReset();
@@ -62,6 +64,7 @@ describe("SelectedSongWindow", () => {
     });
   });
 
+   //open/close behaviour
   it("renders a dialog when a song is selected and closes on backdrop click", () => {
     render(
       <SelectedSongWindow>

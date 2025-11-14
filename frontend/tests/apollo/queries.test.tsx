@@ -16,6 +16,14 @@ import {
   useMonthlyStats,
 } from "../../src/apollo/queries";
 
+/**
+ * This tests test:
+ * GraphQL queries,
+ * mutations, and
+ * useMonthlyStats hook.
+ */
+
+
 describe("GraphQL Queries and Mutations", () => {
   describe("Query Definitions", () => {
     it("should have SONG_FRAGMENT defined", () => {
@@ -150,6 +158,7 @@ describe("GraphQL Queries and Mutations", () => {
       ],
     };
 
+    // Helper to wrap hooks in a MockedProvider with given mocks
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const createWrapper = (mocks: any[]) => {
       return function WrapperComponent({ children }: { children: ReactNode }) {
@@ -275,6 +284,7 @@ describe("GraphQL Queries and Mutations", () => {
     });
   });
 
+  // Checks that queries and mutations declare the expected variables
   describe("Query Variables and Parameters", () => {
     it("GET_SONGS should accept proper variables", () => {
       const queryString = GET_SONGS.loc?.source.body || "";

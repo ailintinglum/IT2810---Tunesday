@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { __testables } from "../../src/apollo/client";
 
+/**
+ *
+ * These tests test:
+ * - Normalisation and resolution of GraphQL paths and ports
+ * - Construction of the final GraphQL endpoint URI across environments
+ * - Proper logging of GraphQL and network errors
+ * - Pagination merging logic for song data
+ */
 const { normalisePath, resolvePort, computeGraphQLUri, logLinkErrors, mergeSongPages } = __testables;
 
 type Env = ImportMeta["env"];
@@ -26,6 +34,7 @@ describe("apollo client helpers", () => {
     expect(normalisePath("/songs")).toBe("/songs");
   });
 
+  // Tests how the port is chosen in dev vs. production
   it("resolves the configured port unless production forces the default", () => {
     const nonProdEnv = baseEnv();
     nonProdEnv.VITE_GRAPHQL_PORT = " 4000 ";

@@ -3,6 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import SongList from "../../src/components/SongList";
 import type { Song } from "../../src/types/Song";
 
+/**
+ * Tests for the SongList component. Verifies that it renders songs by genre,
+ * integrates with Apollo's useQuery hook, supports keyboard navigation and
+ * scrolling behaviour, and correctly handles pagination, loading states, and error reporting.
+ */
+ 
 const mockUseQuery = vi.fn();
 const mockUseSidebar = vi.fn();
 

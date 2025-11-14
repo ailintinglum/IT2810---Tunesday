@@ -4,6 +4,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import SearchResultsPage from "../../src/pages/SearchResultsPage";
 import type { Song } from "../../src/types/Song";
 
+/**
+ * Tests for the SearchResultsPage that verifies that it reads the query from the URL,
+ * wires search filters and GraphQL results into the table and filter panel, handles
+ * pagination and merging of extra results, reports errors, and drives navigation and UI state.
+ */
+
 const mockUseQuery = vi.fn();
 const mockUseSearchFilters = vi.fn();
 const mockUseSearchParams = vi.fn();

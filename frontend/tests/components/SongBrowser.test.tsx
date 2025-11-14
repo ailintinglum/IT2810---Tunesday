@@ -2,6 +2,12 @@ import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SongBrowser from "../../src/components/SongBrowser";
 
+/**
+ * Tests for the SongBrowser component. Verifies that it correctly renders a
+ * SongList for each homepage genre, forwards callback props,
+ * and maintains a stable layout through snapshot testing. 
+ */
+
 const mockSongList = vi.fn();
 
 type SongListMockProps = {
