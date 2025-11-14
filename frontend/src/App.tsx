@@ -16,21 +16,24 @@ function App() {
   const goToStats = () => navigate("/stats");
 
   return (
-    <div className="bg-[#121415] min-h-screen relative">
+    <section className="bg-[#121415] min-h-screen relative" aria-label="Tunesday home">
       {/* Header */}
-      <div className="relative w-full z-10 text-center text-[17px] md:text-3xl lg:text-3xl xl:text-3xl pt-0 md:pt-4">
+      <header className="relative w-full z-10 text-center text-[17px] md:text-3xl lg:text-3xl xl:text-3xl pt-0 md:pt-4">
         {/* Tittel */}
-        <h1 className="text-[#FFF6DF] text-center font-bold leading-none">TUNESDAY</h1>
+        <h1 className="text-[#FFF6DF] text-center font-bold leading-none tracking-normal">TUNESDAY</h1>
 
         {/* Buttons */}
-        <div className="flex flex-col items-center gap-2 w-full mx-auto md:w-auto md:mt-2 md:absolute md:top-6 md:right-8 md:items-end self-center">
+        <nav
+          className="flex flex-col items-center gap-2 w-full mx-auto md:w-auto md:mt-2 md:absolute md:top-6 md:right-8 md:items-end self-center"
+          aria-label="Primary actions"
+        >
           {/* Search */}
-          <div className="mt-10 hidden md:block">
+          <div className="mt-10 hidden xl:block">
             <SearchField />
           </div>
 
           {/* Favorites */}
-          <div className="hidden md:block">
+          <div className="hidden xl:block">
             <MainButton
               onClick={goToFavourites}
               aria-label="Favourites"
@@ -48,7 +51,7 @@ function App() {
           </div>
 
           {/* Stats */}
-          <div className="hidden md:block">
+          <div className="hidden xl:block">
             <MainButton
               onClick={goToStats}
               aria-label="View stats"
@@ -74,8 +77,8 @@ function App() {
               )}
             />
           </div>
-        </div>
-      </div>
+        </nav>
+      </header>
 
       {/* Content */}
       <ResponsiveLayout className="flex flex-col bg-[#121415] pt-0 md:pt-20">
@@ -85,7 +88,7 @@ function App() {
           </SelectedSongWindow>
         </main>
       </ResponsiveLayout>
-    </div>
+    </section>
   );
 }
 

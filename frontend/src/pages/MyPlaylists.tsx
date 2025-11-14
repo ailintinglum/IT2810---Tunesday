@@ -61,7 +61,7 @@ export default function MyPlaylists() {
 
   return (
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] font-sans font-bold pb-20 md:pb-0">
-      <div className="fixed top-4 right-4 z-50 hidden md:block">
+      <aside className="fixed top-4 right-4 z-50 hidden md:block" aria-label="Navigate home">
         <MainButton
           onClick={goHome}
           aria-label="Go back to homepage"
@@ -74,12 +74,15 @@ export default function MyPlaylists() {
           className={homeButtonClassName}
           icon={(iconSize) => <Home size={iconSize} />}
         />
-      </div>
-      <div className="w-full py-8 px-4">
+      </aside>
+      <main className="w-full py-8 px-4" aria-labelledby="my-playlists-heading">
         {/* Header med tittel og knapp side ved side */}
-        <div className="flex items-center gap-4 mb-6">
-          <h1 className="text-1xl sm:text-3xl md:text-3xl lg:text-3xl font-extrabold text-[#FFF6DF]">
-            My Playlists
+        <header className="flex items-center gap-4 mb-6">
+          <h1
+            id="my-playlists-heading"
+            className="whitespace-nowrap leading-relaxed md:leading-none font-bold md:font-extrabold tracking-normal md:tracking-wide text-xl sm:text-2xl md:text-3xl lg:text-3xl text-[#FFF6DF]"
+          >
+            MY PLAYLIST
           </h1>
           {!creating && (
             <MainButton
@@ -92,7 +95,7 @@ export default function MyPlaylists() {
               icon={(iconSize) => <Plus size={iconSize} strokeWidth={2.2} />}
             />
           )}
-        </div>
+        </header>
 
         <PlaylistCreateSection
           creating={creating}
@@ -117,15 +120,15 @@ export default function MyPlaylists() {
                   className="w-10 h-10 rounded object-cover"
                 />
               ) : (
-                <div className="w-10 h-10 bg-[#444] rounded flex items-center justify-center text-xl text-[#FFF6DF] font-bold">
+                <span className="w-10 h-10 bg-[#444] rounded flex items-center justify-center text-xl text-[#FFF6DF] font-bold">
                   {playlist.name[0]?.toUpperCase()}
-                </div>
+                </span>
               )}
               <span className="text-lg text-[#FFF6DF] font-semibold">{playlist.name}</span>
             </li>
           ))}
         </ul>
-      </div>
+      </main>
     </ResponsiveLayout>
   );
 }

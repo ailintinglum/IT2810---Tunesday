@@ -13,6 +13,7 @@ export const SONG_FRAGMENT = gql`
     title
     artist
     album
+    audioUrl
     genre
     cover
     favourite
@@ -26,6 +27,13 @@ export const SONG_FRAGMENT = gql`
  */
 export const GET_SONGS = gql`
   ${SONG_FRAGMENT}
+  query GetSongs(
+    $first: Int
+    $offset: Int = 0
+    $filter: FilterInput
+    $sort: SortInput
+    $sortMode: SongSortMode
+  ) {
   query GetSongs(
     $first: Int
     $offset: Int = 0

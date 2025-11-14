@@ -7,7 +7,7 @@ For release 4, we enhanced the tests for frontend components, contexts, hooks, p
 ### Key features and updates
 
 - **Tests**: We have implemented tests for the frontend [components](../frontend/tests/components), [contexts](../frontend/tests/contexts/), [hooks](../frontend/tests/hooks/), [pages](../frontend/tests/hooks/) and [types](../frontend/tests/types/).
-- **Accessibility**: We have edited the font and font-size for most text to ensure it is readable for most users. We have also decreased the amount of div's used, and now rather use semantic elements, to ensure the app is more accessible for screenreaders and keyboard navigation.
+- **Accessibility**: We have edited the font and font-size for most text to ensure it is readable for most users. To make the text readable for all users, we changed some of the text colors that were low in contrast to lighter colors, so they are easier to read. We have also decreased the amount of div's used, and now rather use semantic elements, to ensure the app is more accessible for screenreaders and keyboard navigation.
 - **Responsive design**: We have fixed the design for tablets and phones to both be more accessible and cohesive with the desktop application.
 - **Lazy loading**: We added incremental fetching (`Load more` buttons) to long song lists to cut down on unnecessary database requests and keep the UI responsive.
 

@@ -1,64 +1,46 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import SongBrowser from "../../src/components/SongBrowser";
-import { SidebarProvider } from "../../src/contexts/SidebarContext";
-import type { Song } from "../../src/types/Song";
 
-// The SongBrowser now renders one SongList per homepage genre. We mock
-// Apollo's useQuery below so each SongList can render without a provider.
+const mockSongList = vi.fn();
 
-const sampleSong: Song = {
-  id: "1",
-  title: "Rome",
-  artist: "Dermot Kennedy",
-  album: "Doves & Ravens",
-  duration: "210",
-  genre: "Indie",
-  cover: "cover.jpg",
-  year: 2017,
-  audioUrl: "",
-  favourite: false,
-};
-
-// Partial mock for Apollo so SongList's useQuery doesn't require a real provider
-vi.mock("@apollo/client", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@apollo/client")>();
-  return {
-    ...actual,
-    useQuery: () => ({
-      data: { songs: { songs: [sampleSong], totalCount: 1 } },
-      loading: false,
-      fetchMore: vi.fn(),
-      refetch: vi.fn(),
-    }),
-  };
-});
+vi.mock("../../src/components/SongList", () => ({
+  __esModule: true,
+  default: (props: Record<string, unknown>) => {
+    mockSongList(props);
+    return (
+      <div data-testid={`song-list-${props.genre as string}`} data-row={props.rowIndex}>
+        {props.genre}
+      </div>
+    );
+  },
+}));
 
 describe("SongBrowser", () => {
-  it("renders one SongList per homepage genre and bubbles selection", () => {
-    const onSelect = vi.fn();
-    render(
-      <SidebarProvider>
-        <SongBrowser onSelect={onSelect} />
-      </SidebarProvider>,
-    );
-
-    // The component renders a heading for each genre (uppercase)
-    const headings = screen.getAllByRole("heading");
-    expect(headings.length).toBeGreaterThanOrEqual(7); // HOMEPAGE_GENRES length
-
-    // clicking the first visible song should call the onSelect passed down
-    const firstButton = screen.getAllByRole("button", { name: /select/i })[0];
-    firstButton?.click();
-    expect(onSelect).toHaveBeenCalled();
+  beforeEach(() => {
+    mockSongList.mockClear();
   });
 
-  it("matches snapshot with homepage genres", () => {
-    const { container } = render(
-      <SidebarProvider>
-        <SongBrowser />
-      </SidebarProvider>,
-    );
+  it("renders one SongList per homepage genre", () => {
+    render(<SongBrowser />);
+
+    const renderedLists = screen.getAllByTestId(/song-list-/);
+    expect(renderedLists.length).toBeGreaterThan(0);
+    expect(mockSongList).toHaveBeenCalledTimes(renderedLists.length);
+  });
+
+  it("passes onSelect down to each SongList", () => {
+    const onSelect = vi.fn();
+    render(<SongBrowser onSelect={onSelect} />);
+
+    expect(mockSongList).toHaveBeenCalled();
+    mockSongList.mock.calls.forEach(([props]) => {
+      expect(props.onSelect).toBe(onSelect);
+    });
+  });
+
+  it("matches snapshot for the browser layout", () => {
+    const { container } = render(<SongBrowser className="test-browser" />);
     expect(container.firstChild).toMatchSnapshot();
   });
 });

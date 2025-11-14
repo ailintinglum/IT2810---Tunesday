@@ -4,26 +4,25 @@ import SearchResultsPage from "../../src/pages/SearchResultsPage";
 import { SidebarProvider } from "../../src/contexts/SidebarContext";
 import type { Song } from "../../src/types/Song";
 
-/**
- * SearchResultsPage page test suite ensures expected behaviour remains stable.
- *
- */
-
-const mockUseSongs = vi.fn();
+const mockUseQuery = vi.fn();
 const mockUseSearchFilters = vi.fn();
 const mockUseSearchParams = vi.fn();
 const mockUseNavigate = vi.fn();
 const songsTableSpy = vi.fn();
 const filtersPanelSpy = vi.fn();
 
-vi.mock("../../src/hooks/useSongs", () => ({
-  useSongs: (...args: Parameters<typeof mockUseSongs>) => mockUseSongs(...args),
-}));
-
 vi.mock("../../src/hooks/useSearchFilters", () => ({
   useSearchFilters: (...args: Parameters<typeof mockUseSearchFilters>) =>
     mockUseSearchFilters(...args),
 }));
+
+vi.mock("@apollo/client", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@apollo/client")>();
+  return {
+    ...actual,
+    useQuery: (...args: Parameters<typeof actual.useQuery>) => mockUseQuery(...args),
+  };
+});
 
 vi.mock("react-router-dom", async (importOriginal) => {
   const actual = await importOriginal<typeof import("react-router-dom")>();
@@ -103,7 +102,7 @@ describe("SearchResultsPage", () => {
   ];
 
   beforeEach(() => {
-    mockUseSongs.mockReset();
+    mockUseQuery.mockReset();
     mockUseSearchFilters.mockReset();
     songsTableSpy.mockReset();
     filtersPanelSpy.mockReset();
@@ -119,12 +118,17 @@ describe("SearchResultsPage", () => {
       filterInput: {},
     });
 
-    mockUseSongs.mockReturnValue({
-      songs: sampleSongs,
+    mockUseQuery.mockReturnValue({
+      data: {
+        songs: {
+          songs: sampleSongs,
+          totalCount: 1,
+          filters: { artists: [], genres: [] },
+        },
+      },
       loading: false,
       error: null,
-      filters: { artists: [], genres: [] },
-      totalCount: 1,
+      fetchMore: vi.fn(),
     });
   });
 

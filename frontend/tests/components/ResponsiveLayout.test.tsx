@@ -36,24 +36,16 @@ async function renderWithIsOpen(isOpen: boolean) {
 describe("ResponsiveLayout", () => {
   it("applies correct responsive margins when sidebar is open", async () => {
     const { container } = await renderWithIsOpen(true);
-    // expect(container.firstChild).toHaveClass("ml-56");
     const el = container.firstElementChild as HTMLElement;
-
-    // Checking that all responsive classes exist
     expect(el).toHaveClass("ml-0");
-    expect(el).toHaveClass("md:ml-48");
-    expect(el).toHaveClass("lg:ml-56");
+    expect(el).toHaveClass("xl:ml-56");
   });
 
   it("applies correct responsive margins when sidebar is closed", async () => {
     const { container } = await renderWithIsOpen(false);
-    // expect(container.firstChild).toHaveClass("ml-4");
     const el = container.firstElementChild as HTMLElement;
-
-    // check correct responsive margin classes for closed sidebar
     expect(el).toHaveClass("ml-0");
-    expect(el).toHaveClass("md:ml-6");
-    expect(el).toHaveClass("lg:ml-0");
+    expect(el).toHaveClass("xl:ml-8");
   });
 
   it("matches snapshot when sidebar is open", async () => {

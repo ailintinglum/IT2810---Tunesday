@@ -36,7 +36,7 @@ const COLUMN_CONFIGS: Record<SongTableColumn, ColumnConfig> = {
   TITLE: { label: "Title", wrapperClass: "flex", buttonOffset: "ml-[-0.35rem]" },
   ARTIST: {
     label: "Artist",
-    wrapperClass: "flex",
+    wrapperClass: "flex justify-end md:justify-start",
     spanClass: "-ml-0.6",
     buttonOffset: "ml-[-0.35rem]",
   },
@@ -64,10 +64,10 @@ export default function SongTableHeader({
 }: SongTableHeaderProps) {
   const [openColumn, setOpenColumn] = useState<SongTableColumn | null>(null);
 
-  const titleRef = useRef<HTMLDivElement | null>(null);
-  const artistRef = useRef<HTMLDivElement | null>(null);
-  const albumRef = useRef<HTMLDivElement | null>(null);
-  const genreRef = useRef<HTMLDivElement | null>(null);
+  const titleRef = useRef<HTMLLIElement | null>(null);
+  const artistRef = useRef<HTMLLIElement | null>(null);
+  const albumRef = useRef<HTMLLIElement | null>(null);
+  const genreRef = useRef<HTMLLIElement | null>(null);
 
   const resolveRef = useCallback((column: SongTableColumn) => {
     switch (column) {
@@ -141,14 +141,14 @@ export default function SongTableHeader({
   );
 
   const rootClassName = [
-    "mt-6 grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-end text-xl font-bold text-[#FF7C2B] tracking-wide border-b border-[#FC517C] pb-1",
+    "mt-6 grid grid-cols-[minmax(0,1fr)_minmax(0,120px)] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-end text-xl font-bold text-[#FF7C2B] tracking-wide border-b border-[#FC517C] pb-1 gap-2 md:gap-4",
     className,
   ]
     .filter(Boolean)
     .join(" ");
 
   return (
-    <div className={rootClassName}>
+    <ul className={rootClassName} role="row">
       {COLUMNS.map((column) => {
         const config = COLUMN_CONFIGS[column];
         const wrapperClass = ["relative", config.wrapperClass, "items-center", "gap-1", "text-left"]
@@ -157,7 +157,12 @@ export default function SongTableHeader({
         const menuIsOpen = openColumn === column;
 
         return (
-          <div key={column} className={wrapperClass} ref={resolveRef(column)}>
+          <li
+            key={column}
+            className={wrapperClass}
+            ref={resolveRef(column)}
+            role="columnheader"
+          >
             <span className={config.spanClass}>{config.label}</span>
             <button
               type="button"
@@ -179,11 +184,12 @@ export default function SongTableHeader({
                   borderBottom: "6px solid transparent",
                   borderLeft: "8px solid #FF7C2B",
                 }}
+                title={`Sort ${config.label.toLowerCase()} options`}
               />
             </button>
 
             {menuIsOpen && (
-              <div
+              <section
                 role="menu"
                 className="absolute top-full mt-3 w-40 overflow-hidden rounded-lg border border-[#3A252D] bg-[#1A1618] text-sm font-semibold text-[#FFF6DF] shadow-[0_8px_16px_rgba(0,0,0,0.45)]"
               >
@@ -209,11 +215,11 @@ export default function SongTableHeader({
                 >
                   <span>A-Z</span>
                 </button>
-              </div>
+              </section>
             )}
-          </div>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }

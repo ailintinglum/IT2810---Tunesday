@@ -15,21 +15,22 @@ interface TopSongCardProps {
  */
 export function TopSongCard({ song }: TopSongCardProps) {
   return (
-    <div className="flex flex-row items-start gap-5">
-      <div className="h-30 w-30 rounded-md overflow-hidden bg-neutral-700 flex-shrink-0 shadow-lg">
+    <article
+      className="flex flex-row items-start gap-5"
+      aria-label={`${song.title} by ${song.artist}`}
+    >
+      <figure className="h-30 w-30 rounded-md overflow-hidden bg-neutral-700 flex-shrink-0 shadow-lg">
         {song.cover ? (
           <img src={song.cover} alt={song.title} className="h-full w-full object-cover" />
         ) : null}
-      </div>
-      <div className="flex flex-col">
-        <div className="text-xl font-sans font-bold  text-[#d8d1c1] leading-tight">
-          {song.title}
-        </div>
-        <div className="text-lg text-[#767676] leading-tight">{song.artist}</div>
+      </figure>
+      <section className="flex flex-col cursor-default">
+        <h3 className="text-xl font-sans font-bold text-[#d8d1c1] leading-tight">{song.title}</h3>
+        <p className="text-lg text-[#767676] leading-tight">{song.artist}</p>
         {song.year ? (
-          <div className="text-base text-[#FFF6DF]/60 leading-tight">{song.year}</div>
+          <p className="text-base text-[#FFF6DF]/60 leading-tight">{song.year}</p>
         ) : null}
-      </div>
-    </div>
+      </section>
+    </article>
   );
 }
