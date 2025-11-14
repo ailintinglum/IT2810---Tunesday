@@ -219,6 +219,47 @@ describe("SelectedSongWindow", () => {
     expect(screen.getByText(/select not linked to a song id/i)).toBeInTheDocument();
   });
 
+  it("uses provided onPlay callback when no remote controls exist", () => {
+    const onPlay = vi.fn();
+    render(
+      <SelectedSongWindow onPlay={onPlay}>
+        {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+      </SelectedSongWindow>,
+    );
+
+    fireEvent.click(screen.getByText(/select song/i));
+    const playButton =
+      screen.queryByRole("button", { name: /play song/i }) ??
+      screen.getByRole("button", { name: /pause song/i });
+    fireEvent.click(playButton);
+
+    expect(onPlay).toHaveBeenCalledWith(baseSong);
+  });
+
+  it("toggles remote player when active song is already playing", () => {
+    const onTogglePlay = vi.fn();
+    const onPlay = vi.fn();
+    render(
+      <SelectedSongWindow
+        onPlay={onPlay}
+        onTogglePlay={onTogglePlay}
+        playing
+        activeSongId={baseSong.id}
+      >
+        {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+      </SelectedSongWindow>,
+    );
+
+    fireEvent.click(screen.getByText(/select song/i));
+    const remoteButton =
+      screen.queryByRole("button", { name: /pause song/i }) ??
+      screen.getByRole("button", { name: /play song/i });
+    fireEvent.click(remoteButton);
+
+    expect(onTogglePlay).toHaveBeenCalled();
+    expect(onPlay).not.toHaveBeenCalled();
+  });
+
   it("matches snapshot with song selected", () => {
     const { container } = render(
       <SelectedSongWindow>
