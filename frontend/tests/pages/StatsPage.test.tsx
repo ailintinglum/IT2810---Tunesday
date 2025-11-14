@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import StatsPage from "../../src/pages/StatsPage";
@@ -37,12 +38,15 @@ vi.mock("../../src/components/MainButton", () => ({
   __esModule: true,
   default: ({
     onClick,
+    icon,
     "aria-label": ariaLabel,
   }: {
     onClick?: () => void;
+    icon?: (size: number) => ReactNode;
     "aria-label"?: string;
   }) => (
     <button type="button" onClick={onClick} aria-label={ariaLabel}>
+      {icon?.(24)}
       {ariaLabel}
     </button>
   ),

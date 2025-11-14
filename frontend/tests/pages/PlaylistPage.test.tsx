@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import PlaylistPage from "../../src/pages/PlaylistPage";
 import type { Song } from "../../src/types/Song";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 /**
  * PlaylistPage page test suite ensures expected behaviour remains stable.
  */
@@ -47,13 +48,25 @@ vi.mock("../../src/components/MainButton", () => ({
   __esModule: true,
   default: ({
     onClick,
+    children,
+    icon,
+    className,
+    disabled,
+    title,
     "aria-label": ariaLabel,
-  }: {
-    onClick?: () => void;
-    "aria-label"?: string;
-  }) => (
-    <button type="button" onClick={onClick} aria-label={ariaLabel}>
-      {ariaLabel}
+    "aria-pressed": ariaPressed,
+  }: ButtonHTMLAttributes<HTMLButtonElement> & { icon?: (size: number) => ReactNode }) => (
+    <button
+      type="button"
+      onClick={onClick}
+      className={className}
+      aria-label={ariaLabel}
+      aria-pressed={ariaPressed}
+      title={title}
+      disabled={disabled}
+    >
+      {typeof icon === "function" ? icon(24) : null}
+      {children ?? ariaLabel}
     </button>
   ),
 }));
@@ -109,7 +122,10 @@ describe("PlaylistPage", () => {
       togglePlayPause: vi.fn(),
       next: vi.fn(),
       previous: vi.fn(),
+      playSongById: vi.fn(),
       hasSongs: true,
+      errorMessage: null,
+      clearError: vi.fn(),
     });
 
     mockUseQuery.mockReturnValue({ data: undefined, loading: false, error: undefined });
@@ -181,5 +197,56 @@ describe("PlaylistPage", () => {
   it("matches snapshot with random songs", () => {
     const { container } = render(<PlaylistPage />);
     expect(container.firstChild).toMatchSnapshot();
+  });
+
+  it("navigates home when the desktop button is clicked", () => {
+    render(<PlaylistPage />);
+    fireEvent.click(screen.getByRole("button", { name: /go back to homepage/i }));
+    expect(mockUseNavigate).toHaveBeenCalledWith("/");
+  });
+
+  it("displays audio errors and disables skip controls when no songs are available", () => {
+    mockUseAudioPlayer.mockReturnValue({
+      playing: false,
+      currentSong: null,
+      togglePlayPause: vi.fn(),
+      next: vi.fn(),
+      previous: vi.fn(),
+      playSongById: vi.fn(),
+      hasSongs: false,
+      errorMessage: "Playback failed",
+      clearError: vi.fn(),
+    });
+
+    render(<PlaylistPage />);
+
+    expect(screen.getByText(/playback failed/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /previous song/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /next song/i })).toBeDisabled();
+  });
+
+  it("toggles shuffle mode via the shuffle button", () => {
+    render(<PlaylistPage />);
+    const shuffleButton = screen.getByRole("button", { name: /shuffle/i });
+
+    expect(shuffleButton).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(shuffleButton);
+    expect(shuffleButton).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("renders playlist cover art when a custom playlist provides one", () => {
+    mockUseParams.mockReturnValue({ name: "Cover%20Mix" });
+    mockUseQuery.mockReturnValue({
+      data: {
+        playlistByName: {
+          songs: [{ ...sampleSongs[0], cover: "/cover.png" }],
+        },
+      },
+      loading: false,
+      error: undefined,
+    });
+
+    render(<PlaylistPage />);
+    expect(screen.getByAltText(/cover mix cover/i)).toBeInTheDocument();
   });
 });

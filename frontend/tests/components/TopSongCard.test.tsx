@@ -25,6 +25,21 @@ describe("TopSongCard", () => {
     expect(screen.getByText("2020")).toBeInTheDocument();
   });
 
+  it("omits the cover image and year text when those fields are missing", () => {
+    render(
+      <TopSongCard
+        song={{
+          ...mockSong,
+          cover: "",
+          year: undefined,
+        }}
+      />,
+    );
+
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    expect(screen.queryByText(/2020/)).not.toBeInTheDocument();
+  });
+
   it("matches snapshot for consistent rendering", () => {
     const { container } = render(<TopSongCard song={mockSong} />);
     expect(container.firstChild).toMatchSnapshot();

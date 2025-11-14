@@ -139,6 +139,20 @@ describe("SongCard", () => {
     expect(container.firstChild).toHaveClass("custom-class");
   });
 
+  it("supports keyboard activation for accessibility", () => {
+    const onClick = vi.fn();
+    render(<SongCard {...baseProps} onClick={onClick} />);
+
+    const card = screen.getAllByRole("button")[0];
+    fireEvent.keyDown(card, { key: "Enter" });
+    fireEvent.keyDown(card, { key: " " });
+    expect(onClick).toHaveBeenCalledTimes(2);
+
+    render(<SongCard {...baseProps} />);
+    const cardWithoutClick = screen.getAllByRole("button")[0];
+    fireEvent.keyDown(cardWithoutClick, { key: "Enter" }); // should not throw
+  });
+
   it("matches snapshot for default rendering", () => {
     // Snapshot test to detect unintended UI changes
     const { container } = render(<SongCard {...baseProps} />);

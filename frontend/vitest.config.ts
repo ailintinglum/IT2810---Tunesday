@@ -19,5 +19,12 @@ export default defineConfig({
         path.basename(testPath) + snapExtension,
       );
     },
+    coverage: {
+      provider: "v8",
+      reportsDirectory: path.resolve(__dirname, "./coverage"),
+      reporter: ["text", "json", "html"],
+      include: ["src/**/*"],
+      enabled: true,
+    },
   },
 });

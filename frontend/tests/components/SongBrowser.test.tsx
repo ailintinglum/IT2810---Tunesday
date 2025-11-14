@@ -2,15 +2,28 @@ import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SongBrowser from "../../src/components/SongBrowser";
 
+/**
+ * Tests for the SongBrowser component. Verifies that it correctly renders a
+ * SongList for each homepage genre, forwards callback props,
+ * and maintains a stable layout through snapshot testing. 
+ */
+
 const mockSongList = vi.fn();
+
+type SongListMockProps = {
+  genre?: string;
+  rowIndex?: number;
+  [key: string]: unknown;
+};
 
 vi.mock("../../src/components/SongList", () => ({
   __esModule: true,
-  default: (props: Record<string, unknown>) => {
+  default: (props: SongListMockProps) => {
     mockSongList(props);
+    const genreLabel = typeof props.genre === "string" ? props.genre : String(props.genre ?? "");
     return (
-      <div data-testid={`song-list-${props.genre as string}`} data-row={props.rowIndex}>
-        {props.genre}
+      <div data-testid={`song-list-${genreLabel}`} data-row={props.rowIndex}>
+        {genreLabel}
       </div>
     );
   },
