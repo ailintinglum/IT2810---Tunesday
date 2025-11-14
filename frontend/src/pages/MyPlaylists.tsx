@@ -80,9 +80,9 @@ export default function MyPlaylists() {
         <header className="flex items-center gap-4 mb-6">
           <h1
             id="my-playlists-heading"
-            className="text-1xl sm:text-3xl md:text-3xl lg:text-3xl tracking-wide font-extrabold text-[#FFF6DF]"
+            className="whitespace-nowrap leading-relaxed md:leading-none font-bold md:font-extrabold tracking-normal md:tracking-wide text-xl sm:text-2xl md:text-3xl lg:text-3xl text-[#FFF6DF]"
           >
-            My Playlists
+            MY PLAYLIST
           </h1>
           {!creating && (
             <MainButton

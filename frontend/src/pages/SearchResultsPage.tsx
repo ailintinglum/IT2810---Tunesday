@@ -153,18 +153,18 @@ export default function SearchResultsPage() {
 
       {/* Page content - hide when mobile search is open */}
       <main
-        className={`mx-auto w-full max-w-full px-4 md:px-10 md:py-8 transition-opacity duration-200 isolate ${
+        className={`mx-auto w-full max-w-full px-4 md:px-10 md:py-8 transition-opacity duration-200 ${
           isSearchOpen ? "opacity-0 pointer-events-none" : "opacity-100"
         }`}
         aria-labelledby="search-results-heading"
       >
         {/* Title + result count */}
-        <header className="flex flex-wrap items-end justify-between gap-4">
+        <header className="flex items-end justify-between gap-4 flex-wrap md:flex-nowrap mt-10">
           <h1
             id="search-results-heading"
-            className="leading-none font-extrabold tracking-wide text-3xl md:text-[88px]"
+            className="whitespace-nowrap leading-relaxed md:leading-none font-bold md:font-extrabold tracking-normal md:tracking-wide text-xl sm:text-2xl md:text-[88px] hyphens-auto"
           >
-            {query ? `Results for "${query}"` : "Search"}
+            {query ? `RESULTS FOR "${query}"` : "SEARCH"}
           </h1>
           <p className="text-[#FFF6DF]/70 text-xl self-end pb-2 whitespace-nowrap">
             {loading ? "" : `${totalCount} result${totalCount === 1 ? "" : "s"}`}
@@ -187,7 +187,7 @@ export default function SearchResultsPage() {
         </section>
 
         {/* Main content: songs (full width on mobile) + desktop side filters */}
-        <section className="mt-6 flex flex-col gap-6 md:flex-row md:items-start contain-layout">
+        <section className="mt-6 flex flex-col gap-6 md:flex-row md:items-start">
           <article className="flex-1 min-w-0 order-2 md:order-1">
             <SelectedSongWindow>
               {(onSelect) => (
@@ -205,7 +205,7 @@ export default function SearchResultsPage() {
                   />
                   {/* Load More Button - True Lazy Loading */}
                   {hasMore && !loading && (
-                    <div className="flex justify-center mt-8 mb-4 isolate relative">
+                    <div className="flex justify-center mt-8 mb-4 relative">
                       <button
                         onClick={handleLoadMore}
                         disabled={loadingMore}

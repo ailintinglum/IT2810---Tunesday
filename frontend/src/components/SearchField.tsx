@@ -165,15 +165,7 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
                 <X size={20} />
               </button>
             </label>
-            <button
-              type="submit"
-              disabled={!searchQuery.trim()}
-              className="ml-2 text-[#FFF6DF] hover:text-[#FF7C2B] cursor-pointer disabled:text-gray-500 disabled:cursor-not-allowed -mt-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7C2B] rounded-full p-2"
-              title="Run search"
-              aria-label="Run search"
-            >
-              <Search size={22} aria-hidden="true" />
-            </button>
+
           </form>
         </>
       )}
