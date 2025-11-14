@@ -26,7 +26,7 @@ export function TopSongCard({ song }: TopSongCardProps) {
       </figure>
       <section className="flex flex-col cursor-default">
         <h3 className="text-xl font-sans font-bold text-[#d8d1c1] leading-tight">{song.title}</h3>
-        <p className="text-lg text-[#767676] leading-tight">{song.artist}</p>
+        <p className="text-lg font-sans font-bold text-[#767676] leading-tight">{song.artist}</p>
         {song.year ? (
           <p className="text-base text-[#FFF6DF]/60 leading-tight">{song.year}</p>
         ) : null}

@@ -201,7 +201,7 @@ describe("StatsPage", () => {
 
   it("renders the page title correctly", () => {
     render(<StatsPage />);
-    expect(screen.getByText(/stats of the month/i)).toBeInTheDocument();
+    expect(screen.getByText(/statistics/i)).toBeInTheDocument();
   });
 
   it("renders section headings correctly", () => {
