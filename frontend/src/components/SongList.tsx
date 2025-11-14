@@ -3,28 +3,30 @@ import { useQuery } from "@apollo/client";
 import { GET_SONGS } from "../apollo/queries";
 import type { Song } from "../types/Song";
 import MainButton from "./MainButton";
-import { HiChevronRight } from "react-icons/hi";
+import { HiChevronRight } from "react-icons/hi2";
 import { useSidebar } from "../contexts/SidebarContext";
 
 type Props = {
-  genre: string; // Changed from songs + category to just genre
+  genre: string;
   onSelect?: (song: Song) => void;
   loadMoreCount?: number;
+  rowIndex?: number;
+  totalRows?: number;
 };
 
 /**
  * The SongList component da horizontally scrollable list of songs under a category header.
- * 
- * The component renders a categorized row of songs (for example "pop", "rock" etc.), 
+ *
+ * The component renders a categorized row of songs (for example "pop", "rock" etc.),
  * with the songs displayed as a card showing the cover image, title and artist. The
  * list scrolls horizontally, making it ideal for browsing large music collections organized by genre.
- * 
+ *
  * Features:
  * - Horizontal scrolling layout for easy browsing
  * - Hover effects: cards scale up and show background on interaction
  * - Click handling: triggers onSelect callback when a song is clicked. onSelect gets
  * passed down from parent component (like SongBrowser).
- * 
+ *
  * Accessibility
  * - The songlist component uses Aria-labels to improve accessibility for screenreader users.
  * For example, each song button has an aria-label that describes the song title and artist.
@@ -34,15 +36,17 @@ export default function SongList({
   genre,
   onSelect,
   loadMoreCount = 5,
+  rowIndex = 0,
+  totalRows = 0,
 }: Props) {
   const { isOpen } = useSidebar();
-  
+
   // State for lazy loading
   const [loadingMore, setLoadingMore] = useState(false);
-  
+
   // Use sidebar state to determine initial count: 7 when closed, 5 when open
   const initialCount = isOpen ? 5 : 7;
-  
+
   // True lazy loading with Apollo's fetchMore for this genre
   const { data, loading, fetchMore, refetch } = useQuery(GET_SONGS, {
     variables: {
@@ -63,29 +67,12 @@ export default function SongList({
   }, [isOpen, initialCount, genre, refetch]);
 
   const songs = (data?.songs?.songs as Song[]) || [];
-  const hasMoreSongsToLoad = songs.length < (data?.songs?.totalCount ?? 0);
+  const totalCount = data?.songs?.totalCount ?? 0;
+  const hasMore = songs.length < totalCount;
 
-  // Wheel event handler 
-  const handleHorizontalScrollWheel = (e: React.WheelEvent) => {
-    try {
-      const absoluteXMovement = Math.abs(e.deltaX);
-      const absoluteYMovement = Math.abs(e.deltaY);
-      if (absoluteYMovement > absoluteXMovement) {
-        e.preventDefault();
-        if (typeof window !== "undefined" && window.scrollBy) {
-          window.scrollBy({ top: e.deltaY, left: 0 });
-        }
-      }
-    } catch {
-      // 
-    }
-  };
-
-  const horizontalScrollContainerClasses = "flex gap-1 md:gap-2 px-1 md:px-2 pr-2 justify-start items-start w-full overflow-x-auto scrollbar-hide";
-
-  // True lazy loading function for loading more songs
+  // True lazy loading function
   const handleLoadMore = async () => {
-    if (loadingMore || !hasMoreSongsToLoad) return;
+    if (loadingMore || !hasMore) return;
 
     setLoadingMore(true);
     try {
@@ -114,56 +101,128 @@ export default function SongList({
     }
   };
 
+  const listClassNames =
+    "flex gap-1 md:gap-2 px-1 md:px-2 justify-start items-start w-full overflow-x-auto scrollbar-hide";
+
+  const focusSongButton = (targetRow: number, songIndex: number) => {
+    if (songIndex < 0) return false;
+    if (typeof document === "undefined") return false;
+    const rowElement = document.querySelector<HTMLElement>(`[data-song-row="${targetRow}"]`);
+    if (!rowElement) return false;
+    const buttons = Array.from(
+      rowElement.querySelectorAll<HTMLButtonElement>("button[data-song-index]"),
+    );
+    if (buttons.length === 0) return false;
+
+    const exactMatch = buttons.find((btn) => Number(btn.dataset.songIndex) === songIndex);
+    if (!exactMatch) return false;
+    exactMatch.focus();
+    return true;
+  };
+
+  const handleSongKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, songIndex: number) => {
+    switch (event.key) {
+      case "ArrowRight":
+        if (focusSongButton(rowIndex, songIndex + 1)) event.preventDefault();
+        break;
+      case "ArrowLeft":
+        if (focusSongButton(rowIndex, songIndex - 1)) event.preventDefault();
+        break;
+      case "ArrowDown": {
+        if (!totalRows || rowIndex >= totalRows - 1) break;
+        if (focusSongButton(Math.min(rowIndex + 1, totalRows - 1), songIndex)) {
+          event.preventDefault();
+        }
+        break;
+      }
+      case "ArrowUp":
+        if (rowIndex <= 0) break;
+        if (focusSongButton(Math.max(rowIndex - 1, 0), songIndex)) {
+          event.preventDefault();
+        }
+        break;
+      default:
+        break;
+    }
+  };
+
+  const handleHorizontalScroll = (e: React.WheelEvent<HTMLElement>) => {
+    try {
+      const absX = Math.abs(e.deltaX);
+      const absY = Math.abs(e.deltaY);
+      if (absY > absX) {
+        e.preventDefault();
+        if (typeof window !== "undefined" && window.scrollBy) {
+          window.scrollBy({ top: e.deltaY, left: 0 });
+        }
+      }
+    } catch {
+      // ignore
+    }
+  };
+
   const renderContent = () => {
     // Loading state
     if (loading && songs.length === 0) {
       return (
-        <div className={horizontalScrollContainerClasses} onWheel={handleHorizontalScrollWheel}>
+        <ul
+          className={listClassNames}
+          aria-label={`Loading ${genre} songs`}
+          onWheel={handleHorizontalScroll}
+          data-song-row={rowIndex}
+        >
           {Array.from({ length: initialCount }, (_, index) => (
-            <div key={index} className="w-28 h-48 md:w-36 md:h-60 bg-gray-800 animate-pulse rounded-lg" />
+            <li
+              key={index}
+              className="w-28 h-60 md:w-36 bg-gray-800 animate-pulse rounded-lg"
+              aria-hidden="true"
+            />
           ))}
-        </div>
+        </ul>
       );
     }
 
-    
+    // Success state
     return (
-      <div
-        className={horizontalScrollContainerClasses}
-        role="group"
+      <ul
+        className={listClassNames}
+        role="list"
         aria-label={`Songs in ${genre}`}
-        onWheel={handleHorizontalScrollWheel}
+        onWheel={handleHorizontalScroll}
+        data-song-row={rowIndex}
       >
-        {songs.map((song: Song) => (
-          <button
-            key={song.id}
-            type="button"
-            onClick={() => onSelect?.(song)}
-            aria-label={`Select ${song.title} by ${song.artist}`}
-            className="flex flex-col h-48 md:h-60 items-center rounded-xl transition-all duration-300 cursor-pointer hover:scale-110 hover:bg-[#1b1d1e] pt-2 md:pt-3"
-          >
-            <img
-              src={song.cover}
-              alt={song.title}
-              loading="lazy"
-              className="w-28 h-28 md:w-36 md:h-36 object-cover rounded-lg"
-            />
-            <span className="text-[#e7dfcc] text-center text-sm md:text-lg truncate w-32 md:w-48 font-sans mt-1 md:mt-3">
-              {song.title}
-            </span>
-            <span className="text-[#767676] text-center text-xs md:text-base font-sans truncate w-32 md:w-48">
-              {song.artist}
-            </span>
-          </button>
+        {songs.map((song: Song, songIndex) => (
+          <li key={song.id}>
+            <button
+              type="button"
+              onClick={() => onSelect?.(song)}
+              aria-label={`Select ${song.title} by ${song.artist}`}
+              className="flex flex-col h-60 items-center rounded-xl transition-all duration-300 cursor-pointer hover:scale-110 hover:bg-[#1b1d1e] pt-3"
+              data-song-index={songIndex}
+              onKeyDown={(event) => handleSongKeyDown(event, songIndex)}
+            >
+              <img
+                src={song.cover}
+                alt={song.title}
+                loading="lazy"
+                className="w-28 h-28 md:w-36 md:h-36 object-cover rounded-lg"
+              />
+              <span className="text-[#e7dfcc] uppercase text-center font-bold text-sm md:text-lg truncate w-32 md:w-48 font-sans mt-1 md:mt-3">
+                {song.title}
+              </span>
+              <span className="text-[#a6a2a2] text-center text-xs md:text-base font-sans truncate w-32 md:w-48">
+                {song.artist}
+              </span>
+            </button>
+          </li>
         ))}
-
-        {hasMoreSongsToLoad && (
-          <div className="flex flex-col h-48 md:h-60 items-center justify-center pl-3 md:pl-4">
+        {hasMore && (
+          <li className="flex flex-col h-60 items-center justify-center group">
             <MainButton
               icon={() => (
                 <HiChevronRight
-                  size={32}
-                  className={`transition-transform duration-300 ${
+                  size={42}
+                  className={`transition-transform duration-300 mr-0 ${
                     loadingMore ? "animate-pulse" : ""
                   }`}
                   color="#FF7C2B"
@@ -171,28 +230,26 @@ export default function SongList({
               )}
               onClick={handleLoadMore}
               disabled={loadingMore}
-              size="sm"
+              size="md"
               variant="plain"
               tone="pink"
-              className="transition-transform duration-300 hover:translate-x-1 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="group-hover:scale-110 transition-transform duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
               aria-label={`Load more ${genre} songs`}
             />
-            {loadingMore}
-          </div>
+            {loadingMore && <span className="text-xs text-gray-400 mt-1">Loading...</span>}
+          </li>
         )}
-      </div>
+      </ul>
     );
   };
 
   return (
-    <div className={`mt-5 md:mt-8 w-full ${!isOpen ? "xl:ml-8" : ""}`}>
-      <div className="flex flex-col gap-1 mb-3 md:mb-4">
+    <section className="mt-1.5 md:mt-5 w-full" aria-label={`${genre} song list`}>
+      <header className="flex flex-col gap-1 mb-2">
         <h3 className="text-[#FFF6DF] text-2xl">{genre.toUpperCase()}</h3>
-        <div className="border-t border-[#FC517C] w-75 md:w-150" />
-      </div>
-      <div className="mt-4 md:mt-6">
-        {renderContent()}
-      </div>
-    </div>
+        <hr className="border-t border-[#FC517C] w-75 md:w-150" />
+      </header>
+      <section className="mt-1 md:mt-4 w-full">{renderContent()}</section>
+    </section>
   );
 }

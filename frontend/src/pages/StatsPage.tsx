@@ -42,7 +42,7 @@ export default function StatsPage() {
   return (
     // The StatsPage component uses the ResponsiveLayout component to maintain consistent layout and styling across the application.
     <ResponsiveLayout className="min-h-screen bg-[#0f1617] text-[#FFF6DF] px-6 py-8 md:px-12">
-      <div className="fixed top-4 right-4 z-50 hidden md:block">
+      <aside className="fixed top-4 right-4 z-50 hidden md:block" aria-label="Navigate home">
         <MainButton
           onClick={goHome}
           aria-label="Go back to homepage"
@@ -55,47 +55,62 @@ export default function StatsPage() {
           className={homeButtonClassName}
           icon={(iconSize) => <Home size={iconSize} />}
         />
-      </div>
+      </aside>
 
-      <h1 className="text-1xl sm:text-3xl md:text-3xl lg:text-3xl font-extrabold leading-none tracking-tight text-left mb-12">
-        STATS OF THE MONTH
-      </h1>
+      <main aria-labelledby="stats-heading">
+        <h1
+          id="stats-heading"
+          className="text-xl sm:text-3xl md:text-4xl font-extrabold leading-snug tracking-wide text-left mb-12 cursor-default"
+        >
+          STATISTICS
+        </h1>
 
-      {loading && <div className="text-center text-[#FFF6DF]/60 text-xl mb-10">Loading stats…</div>}
-      {error && (
-        <div className="text-center text-red-400 text-xl mb-10 font-mono">Could not load stats</div>
-      )}
-
-      <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-12 mb-16 max-w-6xl mx-auto w-full">
-        <div className="flex-1">
-          <h2 className="text-2xl mb-6 text-[#FFF6DF]">Top song</h2>
-          {topSong ? (
-            <TopSongCard song={topSong} />
-          ) : (
-            <div className="text-[#FFF6DF]/60 italic">Not enough listening data yet</div>
-          )}
-        </div>
-
-        <div className="flex-1">
-          <h2 className="text-2xl mb-6 text-[#FFF6DF]">Top 3 artists</h2>
-          {topArtists.length > 0 ? (
-            <TopArtistsList artists={topArtists} />
-          ) : (
-            <div className="text-[#FFF6DF]/60 italic">Not enough listening data yet</div>
-          )}
-        </div>
-      </div>
-
-      <div className="max-w-6xl mx-auto w-full mb-24 hidden lg:block">
-        <h2 className="text-2xl mb-6 text-[#FFF6DF]">Today's listening</h2>
-        {timeline.length > 0 ? (
-          <div className="w-full h-[400px]">
-            <ListeningChart data={timeline} />
-          </div>
-        ) : (
-          <div className="text-[#FFF6DF]/60 italic">No listening activity yet</div>
+        {loading && <p className="text-center text-[#FFF6DF]/60 text-xl mb-10">Loading stats…</p>}
+        {error && (
+          <p className="text-center text-red-400 text-xl mb-10 font-mono">Could not load stats</p>
         )}
-      </div>
+
+        <section
+          className="flex flex-col md:flex-row md:items-start md:justify-between gap-12 mb-16 max-w-6xl mx-auto w-full"
+          aria-label="Top stats summaries"
+        >
+          <article className="flex-1">
+            <h2 className="text-2xl mb-6 text-[#FFF6DF] cursor-default">Top song</h2>
+            {topSong ? (
+              <TopSongCard song={topSong} />
+            ) : (
+              <p className="text-[#FFF6DF]/60 italic cursor-default">
+                Not enough listening data yet
+              </p>
+            )}
+          </article>
+
+          <article className="flex-1">
+            <h2 className="text-2xl mb-6 text-[#FFF6DF] cursor-default">Top 3 artists</h2>
+            {topArtists.length > 0 ? (
+              <TopArtistsList artists={topArtists} />
+            ) : (
+              <p className="text-[#FFF6DF]/60 italic cursor-default">
+                Not enough listening data yet
+              </p>
+            )}
+          </article>
+        </section>
+
+        <section
+          className="max-w-6xl mx-auto w-full mb-24 hidden lg:block hidden lg:block"
+          aria-label="Listening timeline"
+        >
+          <h2 className="text-2xl mb-6 text-[#FFF6DF] cursor-default">Today's listening</h2>
+          {timeline.length > 0 ? (
+            <div className="w-full h-[400px]">
+              <ListeningChart data={timeline} />
+            </div>
+          ) : (
+            <p className="text-[#FFF6DF]/60 italic cursor-default">No listening activity yet</p>
+          )}
+        </section>
+      </main>
     </ResponsiveLayout>
   );
 }

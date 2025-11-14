@@ -18,7 +18,7 @@ type UseGroupedSongsArgs = {
 };
 
 /** Custom hook to fetch and group songs by genre
- * 
+ *
  * @return An object containing songs, grouped songs, total count, filters, loading state, error state, and refetch function
  */
 export const useGroupedSongs = ({
@@ -42,11 +42,14 @@ export const useGroupedSongs = ({
   const songs = (data?.songs?.songs as Song[]) || [];
 
   // Group songs by genre
-  const groupedSongs = songs.reduce((acc, song) => {
-    const key = song.genre;
-    (acc[key] ||= []).push(song);
-    return acc;
-  }, {} as Record<string, Song[]>);
+  const groupedSongs = songs.reduce(
+    (acc, song) => {
+      const key = song.genre;
+      (acc[key] ||= []).push(song);
+      return acc;
+    },
+    {} as Record<string, Song[]>,
+  );
 
   return {
     songs,

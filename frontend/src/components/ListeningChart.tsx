@@ -11,7 +11,7 @@ import {
 
 /**
  * Component that renders a line chart showing listening time per hour of the day.
- * 
+ *
  * The chart aggregates listening data points into hourly totals and displays
  * them on a line chart using the Recharts library. The x-axis represents hours
  * of the day (12 AM to 11 PM) and the y-axis represents total listening time
@@ -30,10 +30,9 @@ interface ListeningChartProps {
   data: TimelinePoint[];
 }
 
-
 /**
  * ListeningChart component renders a line chart of listening time per hour.
- * 
+ *
  * @param data from props - array of TimelinePoint objects
  * @returns a line chart visualizing listening time aggregated by hour of the day.
  */
@@ -59,63 +58,63 @@ export function ListeningChart({ data }: ListeningChartProps) {
 
   // Render the line chart using Recharts
   return (
-    <div
+    <figure
       className="w-full rounded-md bg-[#1a1f20] p-6 shadow-xl"
-      role="img"
-      aria-label="Line chart showing listening time in minutes per hour"
+      aria-labelledby="listening-chart-title"
     >
-      <div className="h-[260px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={chartData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#FC517C" opacity={0.2} />
+      <figcaption id="listening-chart-title" className="sr-only">
+        Line chart showing listening time in minutes per hour
+      </figcaption>
+      <ResponsiveContainer width="100%" height={260}>
+        <LineChart data={chartData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#FC517C" opacity={0.2} />
 
-            <XAxis
-              dataKey="time"
-              stroke="#FFF6DF"
-              tick={{ fill: "#FFF6DF" }}
-              interval={2}
-              minTickGap={10}
-              tickMargin={8}
-              style={{ fontSize: "14px" }}
-            />
+          <XAxis
+            dataKey="time"
+            stroke="#FFF6DF"
+            tick={{ fill: "#FFF6DF" }}
+            interval={2}
+            minTickGap={10}
+            tickMargin={8}
+            style={{ fontSize: "14px" }}
+          />
 
-            <YAxis
-              stroke="#FFF6DF"
-              tick={{ fill: "#FFF6DF" }}
-              style={{ fontSize: "14px" }}
-              label={{
-                value: "Minutes",
-                angle: -90,
-                position: "insideLeft",
-                fill: "#FFF6DF",
-                dy: 30,
-              }}
-            />
+          <YAxis
+            stroke="#FFF6DF"
+            tick={{ fill: "#FFF6DF" }}
+            style={{ fontSize: "14px" }}
+            label={{
+              value: "Minutes",
+              angle: -90,
+              position: "insideLeft",
+              fill: "#FFF6DF",
+              dy: 30,
+            }}
+          />
 
-            <Tooltip
-              contentStyle={{
-                backgroundColor: "#151819",
-                border: "1px solid #FC517C",
-                borderRadius: "8px",
-                color: "#FFF6DF",
-                fontSize: "0.8rem",
-              }}
-              labelStyle={{ color: "#FFF6DF" }}
-              formatter={(value: number) => [`${value} min`, "Listening time"]}
-            />
+          <Tooltip
+            contentStyle={{
+              backgroundColor: "#151819",
+              border: "1px solid #FC517C",
+              borderRadius: "8px",
+              color: "#FFF6DF",
+              fontSize: "0.8rem",
+            }}
+            labelStyle={{ color: "#FFF6DF" }}
+            formatter={(value: number) => [`${value} min`, "Listening time"]}
+          />
 
-            <Line
-              type="linear"
-              dataKey="minutes"
-              stroke="#FF7C2B"
-              strokeWidth={3}
-              dot={{ fill: "#FC517C", strokeWidth: 2, r: 4 }}
-              activeDot={{ r: 6, fill: "#FF7C2B" }}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-    </div>
+          <Line
+            type="linear"
+            dataKey="minutes"
+            stroke="#FF7C2B"
+            strokeWidth={3}
+            dot={{ fill: "#FC517C", strokeWidth: 2, r: 4 }}
+            activeDot={{ r: 6, fill: "#FF7C2B" }}
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </figure>
   );
 }
 
@@ -125,4 +124,3 @@ function formatHourLabel(hour: number): string {
   const period = hour < 12 ? "AM" : "PM";
   return `${normalized} ${period}`;
 }
-

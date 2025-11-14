@@ -16,7 +16,7 @@ import type { SongSortMode, SongSortField } from "@/types/SongFilters";
 /**
  * SearchResultsPage is the page that displays the search results for a given query.
  * It uses the useSearchParams hook to get the query from the URL and the useSongs hook to fetch the songs.
- * 
+ *
  * Features:
  * - Displays search results based on user query
  * - Includes filtering options for artists and genres
@@ -129,8 +129,9 @@ export default function SearchResultsPage() {
   return (
     // The SearchResultsPage component uses the ResponsiveLayout component to maintain consistent layout and styling across the application.
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] pb-20 md:pb-0">
-      {/* Desktop home button - only show when sidebar is available (xl screens and above) */}
-      <div className="fixed top-4 right-4 z-50 hidden xl:block">
+      {/* Desktop home button
+      When on a desk top, ensure the button is visible in the top right corner*/}
+      <aside className="fixed top-4 right-4 z-50 hidden md:block" aria-label="Navigate home">
         <MainButton
           onClick={goHome}
           aria-label="Go back to homepage"
@@ -143,31 +144,35 @@ export default function SearchResultsPage() {
           className={homeButtonClassName}
           icon={(iconSize) => <Home size={iconSize} />}
         />
-      </div>
+      </aside>
 
-      {/* Mobile search field (controls isSearchOpen) - show when navbar is used instead of sidebar */}
-      <div className="fixed top-15 right-4 z-50 block xl:hidden">
+      {/* Mobile search field (controls isSearchOpen) */}
+      <section className="fixed top-15 right-4 z-50 block md:hidden" aria-label="Mobile search">
         <SearchField onOpenChange={setIsSearchOpen} />
-      </div>
+      </section>
 
       {/* Page content - hide when mobile search is open */}
-      <div
+      <main
         className={`mx-auto w-full max-w-full px-4 md:px-10 md:py-8 transition-opacity duration-200 ${
           isSearchOpen ? "opacity-0 pointer-events-none" : "opacity-100"
         }`}
+        aria-labelledby="search-results-heading"
       >
         {/* Title + result count */}
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h1 className="leading-none font-extrabold tracking-wide text-3xl md:text-[88px]">
-            {query ? `Results for "${query}"` : "Search"}
+        <header className="flex items-end justify-between gap-4 flex-wrap md:flex-nowrap mt-10">
+          <h1
+            id="search-results-heading"
+            className="whitespace-nowrap leading-relaxed md:leading-none font-bold md:font-extrabold tracking-normal md:tracking-wide text-xl sm:text-2xl md:text-[88px] hyphens-auto"
+          >
+            {query ? `RESULTS FOR "${query}"` : "SEARCH"}
           </h1>
-          <div className="text-[#FFF6DF]/70 text-xl self-end pb-2 whitespace-nowrap">
+          <p className="text-[#FFF6DF]/70 text-xl self-end pb-2 whitespace-nowrap">
             {loading ? "" : `${totalCount} result${totalCount === 1 ? "" : "s"}`}
-          </div>
-        </div>
+          </p>
+        </header>
 
         {/* Mobile-only: filters under the title */}
-        <div className="mt-4 block md:hidden" key="mobile-filters">
+        <section className="mt-4 block md:hidden" key="mobile-filters" aria-label="Mobile filters">
           <SearchFiltersPanel
             query={query}
             filters={filters}
@@ -179,14 +184,14 @@ export default function SearchResultsPage() {
             hasActiveFilters={hasSelection}
             className="w-full"
           />
-        </div>
+        </section>
 
         {/* Main content: songs (full width on mobile) + desktop side filters */}
-        <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-start">
-          <div className="flex-1 min-w-0 order-2 md:order-1">
+        <section className="mt-6 flex flex-col gap-6 md:flex-row md:items-start">
+          <article className="flex-1 min-w-0 order-2 md:order-1">
             <SelectedSongWindow>
               {(onSelect) => (
-                <div>
+                <>
                   <SongsTableList
                     songs={songs}
                     loading={loading}
@@ -209,17 +214,21 @@ export default function SearchResultsPage() {
                         <span className="relative z-10 font-medium">
                           {loadingMore ? "LOADING..." : "LOAD MORE"}
                         </span>
-                        <div className="absolute inset-0 rounded-lg bg-linear-to-r from-[#FC517C]/0 to-[#FF7C2B]/0 group-hover:from-[#FC517C]/10 group-hover:to-[#FF7C2B]/10 transition-all duration-300 ease-out" />
+                        <span className="absolute inset-0 rounded-lg bg-linear-to-r from-[#FC517C]/0 to-[#FF7C2B]/0 group-hover:from-[#FC517C]/10 group-hover:to-[#FF7C2B]/10 transition-all duration-300 ease-out" />
                       </button>
                     </div>
                   )}
-                </div>
+                </>
               )}
             </SelectedSongWindow>
-          </div>
+          </article>
 
           {/* Desktop-only side filter panel */}
-          <div className="order-1 md:order-2 md:w-56 lg:w-60 shrink-0 hidden md:block md:sticky md:top-4" key="desktop-filters">
+          <aside
+            className="order-1 md:order-2 md:w-56 lg:w-60 shrink-0 hidden md:block md:sticky md:top-4"
+            key="desktop-filters"
+            aria-label="Desktop filters"
+          >
             <SearchFiltersPanel
               query={query}
               filters={filters}
@@ -231,9 +240,9 @@ export default function SearchResultsPage() {
               hasActiveFilters={hasSelection}
               className="w-full"
             />
-          </div>
-        </div>
-      </div>
+          </aside>
+        </section>
+      </main>
     </ResponsiveLayout>
   );
 }

@@ -90,9 +90,7 @@ describe("SongCard", () => {
     titleElement = container.querySelector("h2");
     expect(titleElement).toHaveClass("text-3xl");
 
-    rerender(
-      <SongCard {...baseProps} title="This is a very very long title here" />,
-    );
+    rerender(<SongCard {...baseProps} title="This is a very very long title here" />);
     titleElement = container.querySelector("h2");
     expect(titleElement).toHaveClass("text-2xl");
 

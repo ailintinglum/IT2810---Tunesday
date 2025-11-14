@@ -14,14 +14,14 @@ import SongsTableList from "@/components/SongsTableList";
 /**
  * PlaylistPage is the page that shows a single playlist.
  * It uses the query GET_PLAYLIST_BY_NAME to get the data from the backend.
- * 
+ *
  * Features
  * - Displays the playlist name and cover
  * - Allows users to play, pause, skip, and shuffle songs
- * 
+ *
  * Accessibility
  * - Aria-labels and titles for buttons
- * 
+ *
  * @returns A React component that displays the playlist.
  */
 export default function PlaylistPage() {
@@ -56,7 +56,7 @@ export default function PlaylistPage() {
   const coverSrc = isCustom ? songs.find((s: Song) => s.cover)?.cover : null;
 
   // Audio player hook for managing playback
-  const { playing, currentSong, togglePlayPause, playSongById, next, previous, hasSongs, errorMessage } = useAudioPlayer(songs, shuffleOn);
+  const { playing, currentSong, togglePlayPause, playSongById, next, previous, hasSongs, errorMessage } = useAudioPlayer(songs, shuffleOn,);
 
   const playAriaLabel = playing ? "Pause" : "Play";
   const shuffleTone = shuffleOn ? "orange" : "pink";
@@ -66,7 +66,10 @@ export default function PlaylistPage() {
     // The PlaylistPage component uses the ResponsiveLayout component to maintain consistent layout and styling across the application.
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] pb-20 md:pb-0">
       {/*Desktop home button*/}
-      <div className="fixed top-4 right-4 z-50 hidden md:block">
+      <aside
+        className="fixed top-4 right-4 z-50 hidden md:block"
+        aria-label="Navigate home"
+      >
         <MainButton
           onClick={goHome}
           aria-label="Go back to homepage"
@@ -79,13 +82,16 @@ export default function PlaylistPage() {
           className="items-center justify-center bg-[#1a1b1e] hover:bg-[#2a2b2e] border border-[#121415] hover:border-[#FC517C] text-[#FF7C2B] hover:text-[#FF7C2B] hover:scale-105 hover:shadow-lg hover:shadow-[#FF7C2B]/20 transition-all duration-200 focus:ring-0 focus-visible:ring-[#FC517C]/20 cursor-pointer"
           icon={(iconSize) => <Home size={iconSize} />}
         />
-      </div>
+      </aside>
 
-      <div className="w-full px-2 md:px-4 lg:px-8 py-2 md:py-4 lg:py-6">
+      <main
+        className="w-full px-2 md:px-4 lg:px-8 py-2 md:py-4 lg:py-6"
+        aria-labelledby="playlist-heading"
+      >
         {/* Responsive Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6 mb-6">
+        <header className="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6 mb-6">
           {isCustom && (
-            <div className="flex-shrink-0">
+            <figure className="flex-shrink-0">
               {coverSrc ? (
                 <img
                   src={coverSrc}
@@ -93,19 +99,25 @@ export default function PlaylistPage() {
                   className="h-32 w-32 sm:h-40 sm:w-40 md:h-48 md:w-48 lg:h-50 lg:w-50 rounded-lg object-cover bg-[#242424]"
                 />
               ) : (
-                <div className="h-32 w-32 sm:h-40 sm:w-40 md:h-48 md:w-48 lg:h-50 lg:w-50 rounded-lg bg-[#242424]" />
+                <span
+                  className="h-32 w-32 sm:h-40 sm:w-40 md:h-48 md:w-48 lg:h-50 lg:w-50 rounded-lg bg-[#242424]"
+                  aria-hidden="true"
+                />
               )}
-            </div>
+            </figure>
           )}
-          
+
           <div className="min-w-0 flex-1">
-            <h1 className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl break-words">
+            <h1
+              id="playlist-heading"
+              className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl break-words"
+            >
               {playlistName}
             </h1>
           </div>
-        </div>
+        </header>
 
-        <div className="mt-6 flex items-center gap-5">
+        <section className="mt-6 flex items-center gap-5" aria-label="Playback controls">
           <MainButton
             onClick={previous}
             aria-label="Previous song"
@@ -144,14 +156,13 @@ export default function PlaylistPage() {
             tone={shuffleTone}
             icon={(iconSize) => <Shuffle size={iconSize} />}
           />
-        </div>
+        </section>
 
         {/* Error Message */}
         {errorMessage && (
           <div className="mt-4 p-3 font-sans font-bold bg-red-900/30 border border-red-500/50 rounded-md text-[#e7dfcc] text-m">
             <div className="flex items-center justify-between">
               <span>{errorMessage}</span>
-              
             </div>
           </div>
         )}
@@ -174,7 +185,7 @@ export default function PlaylistPage() {
             />
           )}
         </SelectedSongWindow>
-      </div>
+      </main>
     </ResponsiveLayout>
   );
 }

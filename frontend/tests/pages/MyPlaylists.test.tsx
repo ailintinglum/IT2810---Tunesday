@@ -5,7 +5,6 @@ import MyPlaylists from "../../src/pages/MyPlaylists";
  * MyPlaylists page test suite ensures expected behaviour remains stable.
  */
 
-
 const mockUseQuery = vi.fn();
 const mockUseMutation = vi.fn();
 const mockNavigate = vi.fn();
@@ -34,7 +33,15 @@ vi.mock("../../src/components/ResponsiveLayout", () => ({
 
 vi.mock("../../src/components/MainButton", () => ({
   __esModule: true,
-  default: ({ onClick, "aria-label": ariaLabel, icon }: { onClick?: () => void; "aria-label"?: string; icon?: (size: number) => React.ReactNode }) => (
+  default: ({
+    onClick,
+    "aria-label": ariaLabel,
+    icon,
+  }: {
+    onClick?: () => void;
+    "aria-label"?: string;
+    icon?: (size: number) => React.ReactNode;
+  }) => (
     <button type="button" onClick={onClick} aria-label={ariaLabel}>
       {ariaLabel}
       {icon?.(24)}
@@ -84,7 +91,11 @@ describe("MyPlaylists", () => {
     const { rerender } = render(<MyPlaylists />);
     expect(screen.getByText(/loading playlists/i)).toBeInTheDocument();
 
-    mockUseQuery.mockReturnValueOnce({ data: undefined, loading: false, error: { message: "boom" } });
+    mockUseQuery.mockReturnValueOnce({
+      data: undefined,
+      loading: false,
+      error: { message: "boom" },
+    });
     rerender(<MyPlaylists />);
     expect(screen.getByText(/failed to load playlists/i)).toBeInTheDocument();
   });
@@ -113,9 +124,7 @@ describe("MyPlaylists", () => {
   it("matches snapshot with playlists", () => {
     mockUseQuery.mockReturnValue({
       data: {
-        playlists: [
-          { id: "1", name: "Focus", songs: [{ cover: "cover.jpg" }] },
-        ],
+        playlists: [{ id: "1", name: "Focus", songs: [{ cover: "cover.jpg" }] }],
       },
       loading: false,
       error: undefined,
