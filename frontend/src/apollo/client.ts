@@ -1,35 +1,38 @@
-import {
-  ApolloClient, InMemoryCache, createHttpLink, from
-} from '@apollo/client';
-import { onError } from '@apollo/client/link/error';
+import { ApolloClient, InMemoryCache, createHttpLink, from } from "@apollo/client";
+import { onError } from "@apollo/client/link/error";
 
-const DEFAULT_GRAPHQL_PATH = '/graphql';
-const DEFAULT_GRAPHQL_PORT = '3001';
+const DEFAULT_GRAPHQL_PATH = "/graphql";
+const DEFAULT_GRAPHQL_PORT = "3001";
+
+type LocationLike = Pick<Location, "protocol" | "hostname">;
 
 const normalisePath = (path: string | undefined) => {
   if (!path) return DEFAULT_GRAPHQL_PATH;
   const trimmed = path.trim();
   if (!trimmed) return DEFAULT_GRAPHQL_PATH;
-  return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  return trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
 };
 
-const resolvePort = () => {
-  const configured = (import.meta.env.VITE_GRAPHQL_PORT ?? DEFAULT_GRAPHQL_PORT).trim();
-  if (import.meta.env.PROD && configured && configured !== DEFAULT_GRAPHQL_PORT) {
+const resolvePort = (env: ImportMeta["env"]) => {
+  const configured = (env.VITE_GRAPHQL_PORT ?? DEFAULT_GRAPHQL_PORT).trim();
+  if (env.PROD && configured && configured !== DEFAULT_GRAPHQL_PORT) {
     return DEFAULT_GRAPHQL_PORT;
   }
   return configured || DEFAULT_GRAPHQL_PORT;
 };
 
-const getGraphQLUri = () => {
-  const explicitUri = import.meta.env.VITE_GRAPHQL_URI?.trim();
-  const path = normalisePath(import.meta.env.VITE_GRAPHQL_PATH);
-  const port = resolvePort();
-  const portSuffix = port ? `:${port}` : '';
+export const computeGraphQLUri = (
+  env: ImportMeta["env"],
+  location?: LocationLike | null,
+) => {
+  const explicitUri = env.VITE_GRAPHQL_URI?.trim();
+  const path = normalisePath(env.VITE_GRAPHQL_PATH);
+  const port = resolvePort(env);
+  const portSuffix = port ? `:${port}` : "";
 
-  if (import.meta.env.PROD) {
-    if (typeof window !== 'undefined') {
-      const { protocol, hostname } = window.location;
+  if (env.PROD) {
+    if (location) {
+      const { protocol, hostname } = location;
       return `${protocol}//${hostname}${portSuffix}${path}`;
     }
     return `${portSuffix}${path}`;
@@ -40,24 +43,42 @@ const getGraphQLUri = () => {
   return `http://localhost${portSuffix}${path}`;
 };
 
+const getGraphQLUri = () =>
+  computeGraphQLUri(import.meta.env, typeof window !== "undefined" ? window.location : undefined);
+
 const httpLink = createHttpLink({
   uri: getGraphQLUri(),
-  credentials: 'same-origin',
+  credentials: "same-origin",
 });
 
-const errorLink = onError(({ graphQLErrors, networkError }) => {
-  if (graphQLErrors) console.error('[GraphQL]', graphQLErrors);
-  if (networkError)   console.error('[Network]', networkError);
-});
+export const logLinkErrors = ({
+  graphQLErrors,
+  networkError,
+}: {
+  graphQLErrors?: readonly unknown[];
+  networkError?: unknown;
+}) => {
+  if (graphQLErrors && graphQLErrors.length > 0) console.error("[GraphQL]", graphQLErrors);
+  if (networkError) console.error("[Network]", networkError);
+};
+
+const errorLink = onError(logLinkErrors);
+
+type SongPage<T> = { songs: T[]; totalCount: number; hasNextPage: boolean };
+
+export const mergeSongPages = <T>(
+  existing: SongPage<T> = { songs: [], totalCount: 0, hasNextPage: false },
+  incoming: SongPage<T>,
+): SongPage<T> => ({ ...incoming, songs: [...(existing.songs || []), ...incoming.songs] });
 
 const cache = new InMemoryCache({
   typePolicies: {
     Query: {
       fields: {
         songs: {
-          keyArgs: ['filter', 'sort'],
-          merge(existing = { songs: [], totalCount: 0, hasNextPage: false }, incoming) {
-            return { ...incoming, songs: [...(existing.songs || []), ...incoming.songs] };
+          keyArgs: ["filter", "sort"],
+          merge(existing, incoming) {
+            return mergeSongPages(existing as SongPage<unknown>, incoming as SongPage<unknown>);
           },
         },
       },
@@ -69,9 +90,11 @@ export const apolloClient = new ApolloClient({
   link: from([errorLink, httpLink]),
   cache,
   defaultOptions: {
-    watchQuery: { errorPolicy: 'all', notifyOnNetworkStatusChange: true },
-    query:      { errorPolicy: 'all', fetchPolicy: 'cache-first' },
-    mutate:     { errorPolicy: 'all' },
+    watchQuery: { errorPolicy: "all", notifyOnNetworkStatusChange: true },
+    query: { errorPolicy: "all", fetchPolicy: "cache-first" },
+    mutate: { errorPolicy: "all" },
   },
-  ...(import.meta.env.DEV ? { connectToDevTools: true } : {}),
+  ...(import.meta.env.DEV ? { devtools: { enabled: true } } : {}),
 });
+
+export const __testables = { normalisePath, resolvePort, computeGraphQLUri, logLinkErrors, mergeSongPages };

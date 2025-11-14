@@ -9,7 +9,7 @@ export type SortOption = "BEST_MATCH" | "A_Z";
  * Each column (Title, Artist, Album, Genre) can have its sorting options toggled via a dropdown <menu className=""></menu>
  * Users can select to sort the songs based on "Best match" and alphabetically.
  * The component also manages the open/close state of the dropdown menus and handles user interactions.
- * 
+ *
  * Features:
  * - Buttons have "aria" attributes for screen readers and accessibility.
  * - The component is keyboard accessible, meaning the menus can be closed with the Escape key.
@@ -36,7 +36,7 @@ const COLUMN_CONFIGS: Record<SongTableColumn, ColumnConfig> = {
   TITLE: { label: "Title", wrapperClass: "flex", buttonOffset: "ml-[-0.35rem]" },
   ARTIST: {
     label: "Artist",
-    wrapperClass: "flex",
+    wrapperClass: "flex justify-end md:justify-start",
     spanClass: "-ml-0.6",
     buttonOffset: "ml-[-0.35rem]",
   },
@@ -64,10 +64,10 @@ export default function SongTableHeader({
 }: SongTableHeaderProps) {
   const [openColumn, setOpenColumn] = useState<SongTableColumn | null>(null);
 
-  const titleRef = useRef<HTMLDivElement | null>(null);
-  const artistRef = useRef<HTMLDivElement | null>(null);
-  const albumRef = useRef<HTMLDivElement | null>(null);
-  const genreRef = useRef<HTMLDivElement | null>(null);
+  const titleRef = useRef<HTMLLIElement | null>(null);
+  const artistRef = useRef<HTMLLIElement | null>(null);
+  const albumRef = useRef<HTMLLIElement | null>(null);
+  const genreRef = useRef<HTMLLIElement | null>(null);
 
   const resolveRef = useCallback((column: SongTableColumn) => {
     switch (column) {
@@ -141,29 +141,28 @@ export default function SongTableHeader({
   );
 
   const rootClassName = [
-    "mt-6 grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-end text-xl font-bold text-[#FF7C2B] tracking-wide border-b border-[#FC517C] pb-1",
+    "mt-6 grid grid-cols-[minmax(0,1fr)_minmax(0,120px)] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-end text-xl font-bold text-[#FF7C2B] tracking-wide border-b border-[#FC517C] pb-1 gap-2 md:gap-4",
     className,
   ]
     .filter(Boolean)
     .join(" ");
 
   return (
-    <div className={rootClassName}>
+    <ul className={rootClassName} role="row">
       {COLUMNS.map((column) => {
         const config = COLUMN_CONFIGS[column];
-        const wrapperClass = [
-          "relative",
-          config.wrapperClass,
-          "items-center",
-          "gap-1",
-          "text-left",
-        ]
+        const wrapperClass = ["relative", config.wrapperClass, "items-center", "gap-1", "text-left"]
           .filter(Boolean)
           .join(" ");
         const menuIsOpen = openColumn === column;
 
         return (
-          <div key={column} className={wrapperClass} ref={resolveRef(column)}>
+          <li
+            key={column}
+            className={wrapperClass}
+            ref={resolveRef(column)}
+            role="columnheader"
+          >
             <span className={config.spanClass}>{config.label}</span>
             <button
               type="button"
@@ -174,8 +173,9 @@ export default function SongTableHeader({
               className={`relative ${config.buttonOffset ?? ""} flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#121415] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7C2B]`}
             >
               <span
-                className={`block transition-transform duration-150 ease-out ${menuIsOpen ? "rotate-90" : "rotate-0"
-                  }`}
+                className={`block transition-transform duration-150 ease-out ${
+                  menuIsOpen ? "rotate-90" : "rotate-0"
+                }`}
                 style={{
                   display: "block",
                   width: 0,
@@ -184,11 +184,12 @@ export default function SongTableHeader({
                   borderBottom: "6px solid transparent",
                   borderLeft: "8px solid #FF7C2B",
                 }}
+                title={`Sort ${config.label.toLowerCase()} options`}
               />
             </button>
 
             {menuIsOpen && (
-              <div
+              <section
                 role="menu"
                 className="absolute top-full mt-3 w-40 overflow-hidden rounded-lg border border-[#3A252D] bg-[#1A1618] text-sm font-semibold text-[#FFF6DF] shadow-[0_8px_16px_rgba(0,0,0,0.45)]"
               >
@@ -197,8 +198,9 @@ export default function SongTableHeader({
                   role="menuitemradio"
                   aria-checked={isBestMatchActive(column)}
                   onClick={() => handleOptionClick(column, "BEST_MATCH")}
-                  className={`flex w-full items-center justify-between px-4 py-2 uppercase tracking-wide transition ${isBestMatchActive(column) ? "bg-[#2C1F26] text-[#FFF6DF]" : "hover:bg-white/5"
-                    }`}
+                  className={`flex w-full items-center justify-between px-4 py-2 uppercase tracking-wide transition ${
+                    isBestMatchActive(column) ? "bg-[#2C1F26] text-[#FFF6DF]" : "hover:bg-white/5"
+                  }`}
                 >
                   <span>Best match</span>
                 </button>
@@ -207,16 +209,17 @@ export default function SongTableHeader({
                   role="menuitemradio"
                   aria-checked={isAZActive(column)}
                   onClick={() => handleOptionClick(column, "A_Z")}
-                  className={`flex w-full items-center justify-between px-4 py-2 uppercase tracking-wide transition ${isAZActive(column) ? "bg-[#2C1F26] text-[#FFF6DF]" : "hover:bg-white/5"
-                    }`}
+                  className={`flex w-full items-center justify-between px-4 py-2 uppercase tracking-wide transition ${
+                    isAZActive(column) ? "bg-[#2C1F26] text-[#FFF6DF]" : "hover:bg-white/5"
+                  }`}
                 >
                   <span>A-Z</span>
                 </button>
-              </div>
+              </section>
             )}
-          </div>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }

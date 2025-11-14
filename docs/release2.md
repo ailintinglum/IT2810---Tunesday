@@ -2,7 +2,7 @@
 
 ## Release 2
 
-For release 2, the repository contains a web application for displaying songs. Users can view songs from different genres and artists, view their playlists in the side bar and create new playlists. The users can search for songs, artists and albums in the search bar and add songs to their playlists. We have implemented a backend using MongoDB and Apollo Server to provide a GraphQL API for the app. 
+For release 2, the repository contains a web application for displaying songs. Users can view songs from different genres and artists, view their playlists in the side bar and create new playlists. The users can search for songs, artists and albums in the search bar and add songs to their playlists. We have implemented a backend using MongoDB and Apollo Server to provide a GraphQL API for the app.
 
 ### Key Features
 
@@ -51,6 +51,6 @@ The user stories we want to focus on for further releases:
 
 ## Development process
 
-During the initial group meeting for Project 2 - Release 2, we brainstormed and discussed which technologies we wanted to utilize to connect the frontend of Tunesday to the database and backend, following the requirements as well as choosing a stack that fits our app. In this release we focused on connecting the backend and database to the frontend we buildt in the previous release. 
+During the initial group meeting for Project 2 - Release 2, we brainstormed and discussed which technologies we wanted to utilize to connect the frontend of Tunesday to the database and backend, following the requirements as well as choosing a stack that fits our app. In this release we focused on connecting the backend and database to the frontend we buildt in the previous release.
 
 To structure our workflow, we continued using our GitHub project with todos, issues, and milestones based on the features we aimed to implement. Tasks were divided among group members to facilitate parallel development. Reviewing each others code was a crucial measure which ensured the quality and effectiveness of our development process.

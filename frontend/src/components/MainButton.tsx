@@ -17,8 +17,7 @@ type IconRenderer = (iconSize: number) => ReactNode;
  * sizeClassName: Optional custom size class for the button
  * iconSizeOverride: Optional override for the icon size
  */
-export interface MainButtonProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
+export interface MainButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
   size?: MainButtonSize;
   variant?: MainButtonVariant;
   tone?: MainButtonTone;
@@ -86,12 +85,24 @@ export function MainButton({
   type = "button",
   sizeClassName,
   iconSizeOverride,
+  onKeyDown,
   ...buttonProps
 }: MainButtonProps) {
   const { button: mappedSizeClass, icon: mappedIconSize } = sizeStyles[size] ?? sizeStyles.sm;
   const sizeClass = sizeClassName ?? mappedSizeClass;
   const iconSize = iconSizeOverride ?? mappedIconSize;
   const variantClass = toneVariantClasses[tone]?.[variant] ?? toneVariantClasses.pink.outline ?? "";
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (onKeyDown) {
+      onKeyDown(event);
+      if (event.isDefaultPrevented()) return;
+    }
+    if (event.key === "Enter" && !disabled) {
+      event.preventDefault();
+      event.currentTarget.click();
+    }
+  };
 
   return (
     <button
@@ -106,6 +117,7 @@ export function MainButton({
       ]
         .filter(Boolean)
         .join(" ")}
+      onKeyDown={handleKeyDown}
       {...buttonProps}
     >
       {icon(iconSize)}

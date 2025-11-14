@@ -153,6 +153,212 @@ describe("GraphQL API end-to-end", () => {
     await seedDatabase();
   });
 
+  describe("Snapshot Tests", () => {
+    it("matches snapshot for GraphQL schema structure", () => {
+      // Snapshot the schema to detect any breaking changes
+      const schemaSnapshot = typeDefs
+        .split('\n')
+        .filter(line => line.trim() && !line.trim().startsWith('#'))
+        .map(line => line.trim())
+        .join('\n');
+      
+      expect(schemaSnapshot).toMatchSnapshot();
+    });
+
+    it("matches snapshot for songs query response shape", async () => {
+      const SONGS_QUERY = `
+        query Songs {
+          songs(first: 1) {
+            totalCount
+            songs {
+              id
+              title
+              artist
+              album
+              duration
+              genre
+              cover
+              year
+              favourite
+            }
+            filters {
+              genres {
+                value
+                count
+              }
+              artists {
+                value
+                count
+              }
+            }
+          }
+        }
+      `;
+
+      const result = await runOperation<{
+        songs: {
+          totalCount: number;
+          songs: ApiSong[];
+          filters: {
+            genres: { value: string; count: number }[];
+            artists: { value: string; count: number }[];
+          };
+        };
+      }>(SONGS_QUERY);
+
+      // Normalize dynamic data for stable snapshots
+      const snapshotData = {
+        totalCount: result.songs.totalCount,
+        songCount: result.songs.songs.length,
+        firstSong: result.songs.songs[0] ? {
+          ...result.songs.songs[0],
+          id: "[ObjectId]",
+        } : null,
+        filters: result.songs.filters,
+      };
+
+      expect(snapshotData).toMatchSnapshot();
+    });
+
+    it("matches snapshot for playlist response shape", async () => {
+      const createResult = await runOperation<{
+        createPlaylist: ApiPlaylist;
+      }>(
+        `
+          mutation CreatePlaylist($input: CreatePlaylistInput!) {
+            createPlaylist(input: $input) {
+              id
+              name
+              songIds
+              createdAt
+            }
+          }
+        `,
+        {
+          input: {
+            name: "Test Playlist",
+            songIds: [songIds.aurora.toHexString()],
+          },
+        },
+      );
+
+      const snapshotData = {
+        ...createResult.createPlaylist,
+        id: "[ObjectId]",
+        createdAt: "[ISO DateTime]",
+      };
+
+      expect(snapshotData).toMatchSnapshot();
+    });
+
+    it("matches snapshot for favourite toggle response shape", async () => {
+      const result = await runOperation<{
+        toggleFavourite: ApiSong;
+      }>(
+        `
+          mutation ToggleFavourite($id: ID!) {
+            toggleFavourite(id: $id) {
+              id
+              title
+              artist
+              favourite
+            }
+          }
+        `,
+        { id: songIds.aurora.toHexString() },
+      );
+
+      const snapshotData = {
+        ...result.toggleFavourite,
+        id: "[ObjectId]",
+      };
+
+      expect(snapshotData).toMatchSnapshot();
+    });
+
+    it("matches snapshot for search results response shape", async () => {
+      const result = await runOperation<{
+        searchSongs: ApiSong[];
+      }>(
+        `
+          query SearchSongs($query: String!) {
+            searchSongs(query: $query) {
+              id
+              title
+              artist
+              genre
+            }
+          }
+        `,
+        { query: "Aurora" },
+      );
+
+      const snapshotData = result.searchSongs.map(song => ({
+        ...song,
+        id: "[ObjectId]",
+      }));
+
+      expect(snapshotData).toMatchSnapshot();
+    });
+
+    it("matches snapshot for monthly stats response shape", async () => {
+      // Add some listening data first
+      await runOperation(
+        `
+          mutation LogPlay($songId: ID!, $duration: Int!) {
+            logPlay(songId: $songId, durationSec: $duration)
+          }
+        `,
+        { songId: songIds.midnight.toHexString(), duration: 180 },
+      );
+
+      const result = await runOperation<{
+        monthlyStats: {
+          topSong: {
+            title: string;
+            artist: string;
+            cover: string | null;
+            playCount: number;
+          } | null;
+          topArtists: { artist: string; cover: string | null; playCount: number }[];
+          listeningTimeline: { date: string; count: number }[];
+        };
+      }>(
+        `
+          query MonthlyStats {
+            monthlyStats {
+              topSong {
+                title
+                artist
+                cover
+                playCount
+              }
+              topArtists {
+                artist
+                cover
+                playCount
+              }
+              listeningTimeline {
+                date
+                count
+              }
+            }
+          }
+        `,
+      );
+
+      const snapshotData = {
+        topSong: result.monthlyStats.topSong,
+        topArtistsCount: result.monthlyStats.topArtists.length,
+        firstArtist: result.monthlyStats.topArtists[0] || null,
+        timelineLength: result.monthlyStats.listeningTimeline.length,
+        hasTimelineData: result.monthlyStats.listeningTimeline.length > 0,
+      };
+
+      expect(snapshotData).toMatchSnapshot();
+    });
+  });
+
   // Covers Query.songs end to end including filter facets and custom sort modes
   it("returns filtered song pages with accurate facets and sort modes", async () => {
     const SONGS_QUERY = `
@@ -315,7 +521,7 @@ describe("GraphQL API end-to-end", () => {
 
     await db
       .collection("playlists")
-      .updateOne({ _id: new ObjectId(playlistId) }, { $push: { songIds: "bad-id" } });
+      .updateOne({ id: playlistId }, { $push: { songIds: "bad-id" } });
 
     const playlist = await runOperation<{
       playlistByName: ApiPlaylist & { songs: ApiSong[] };

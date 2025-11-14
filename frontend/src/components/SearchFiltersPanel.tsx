@@ -56,18 +56,21 @@ function FilterSection({
 
   // Render a collapsible filter section
   return (
-    <div>
+    <section aria-label={`${title} filters`}>
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="group flex w-full items-center justify-between text-left text-[#FC517C] text-sm uppercase tracking-wide mb-2 transition-colors hover:text-[#FF7C2B]"
+        className="group flex w-full items-center justify-between cursor-pointer text-left text-[#FC517C] text-sm uppercase tracking-wide mb-2 transition-colors hover:text-[#FF7C2B]"
         aria-expanded={isOpen}
         aria-controls={sectionId}
+        aria-label={`Toggle ${title} filter section`}
+        title={`Filter by ${title}`}
       >
         <span>{title}</span>
         <span
-          className={`inline-block h-0 w-0 border-y-4 border-l-4 border-y-transparent transition-transform transform group-hover:border-l-[#FF7C2B] ${isOpen ? "rotate-90 border-l-[#FF7C2B]" : "border-l-[#FC517C]"
-            }`}
+          className={`inline-block h-0 w-0 border-y-4 border-l-4 border-y-transparent transition-transform transform group-hover:border-l-[#FF7C2B] ${
+            isOpen ? "rotate-90 border-l-[#FF7C2B]" : "border-l-[#FC517C]"
+          }`}
         />
       </button>
       {isOpen && (
@@ -79,9 +82,9 @@ function FilterSection({
               <li key={option.value}>
                 <label
                   htmlFor={id}
-                  className="flex items-center justify-between gap-4 rounded-md px-3 py-2 text-sm bg-white/5 hover:bg-white/10 transition cursor-pointer"
+                  className="flex items-center gap-3 rounded-md px-3 py-2 text-sm bg-white/5 hover:bg-white/10 transition cursor-pointer"
                 >
-                  <div className="flex items-center gap-3">
+                  <span className="inline-flex items-center gap-3">
                     <input
                       id={id}
                       type="checkbox"
@@ -90,7 +93,7 @@ function FilterSection({
                       className="h-4 w-4 accent-[#FC517C]"
                     />
                     <span className="text-[#FFF6DF]">{option.value}</span>
-                  </div>
+                  </span>
                   <span className="text-[#FFF6DF]/60 text-xs">{option.count}</span>
                 </label>
               </li>
@@ -98,7 +101,7 @@ function FilterSection({
           })}
         </ul>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -113,36 +116,37 @@ export default function SearchFiltersPanel({
   className = "",
 }: Props) {
   return (
-    <aside className={className}>
-      <div className="bg-[#181b1c] border border-[#FC517C]/40 rounded-2xl p-4 shadow-lg">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-[#FFF6DF] text-lg font-semibold">FILTER BY</h2>
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={onClear}
-              className="text-xs text-[#FC517C] hover:text-[#FF7C2B]"
-            >
-              Clear
-            </button>
-          )}
-        </div>
+    <aside
+      className={`bg-[#181b1c] border border-[#FC517C]/40 rounded-2xl p-4 shadow-lg ${className}`}
+      aria-label="Song filters"
+    >
+      <header className="flex items-center justify-between mb-4">
+        <h2 className="text-[#FFF6DF] text-lg font-semibold">FILTER BY</h2>
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={onClear}
+            className="text-xs text-[#FC517C] hover:text-[#FF7C2B]"
+          >
+            Clear
+          </button>
+        )}
+      </header>
 
-        <div className="space-y-6">
-          <FilterSection
-            title="ARTISTS"
-            options={filters.artists}
-            selected={selectedArtists}
-            onToggle={onToggleArtist}
-          />
-          <FilterSection
-            title="GENRES"
-            options={filters.genres}
-            selected={selectedGenres}
-            onToggle={onToggleGenre}
-          />
-        </div>
-      </div>
+      <section className="space-y-6" aria-label="Available filter categories">
+        <FilterSection
+          title="artists"
+          options={filters.artists}
+          selected={selectedArtists}
+          onToggle={onToggleArtist}
+        />
+        <FilterSection
+          title="genres"
+          options={filters.genres}
+          selected={selectedGenres}
+          onToggle={onToggleGenre}
+        />
+      </section>
     </aside>
   );
 }

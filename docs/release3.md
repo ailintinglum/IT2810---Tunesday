@@ -6,7 +6,6 @@ For release 3, we added the feature of listening to songs in the users playlists
 
 In this release, we also focused a lot on sustanability.
 
-
 ### Key Features
 
 - **Listning to songs** The feature of listening to songs is now available.
@@ -15,11 +14,7 @@ In this release, we also focused a lot on sustanability.
 - **Favorites** The user can now like songs and see their likes songs.
 - **Statistics** The user can now see their own stats over their favoruite song, most listened to artists and how much they have listened to music on Tunesday.
 - **Sustainablity** We have implemented a lot more of optimized and sustainable code. We have used a lot of useMemo and useCallback to make sure the website does not render functions and calculations more than it needs to. We have also implemented more types like `Playlist.ts`to make sure the same code is not duplicated over and over.
-- **Tests** 
-
-
-
-
+-**tests** We have started implementing tests for backend and frontend. These are located in the [Backend test folder](../backend/tests) and [Frontend test folder](../frontend/tests/).
 
 ### User stories
 
@@ -38,13 +33,12 @@ For release 3, we have continued implementing the user stories from release 2 in
 
 The main structure is the same as in release 2, a `frontend`folder with the core functionality and a `backend`folder with the necessary files for running the database and connecting it to the website. The only difference for this release is that we removed the package.json file in the root, and made frontend and backend two separate projects that needs to be started with `npm run dev`seperatley.
 
-
-
 ## For Further Releases
+
 The functionality we wanted for this website is now done. For further releases we want to focus on good test coverage, more optimalized and sustainable code aswell as documentation and accessibility.
 
-
 ## Development process
+
 During the initial group meeting for Project 2 - Release 3, we brainstormed and discussed what features we wanted to prioritize being new and more advances logic for filtering and sorting the searchresults. We also wanted to focus on accessibility and favourites.
 
 To structure our workflow, we continued using our GitHub project with todos, issues, and milestones based on the features we aimed to implement. Tasks were divided among group members to facilitate parallel development. Reviewing each others code was still a crucial measure which ensured the quality and effectiveness of our development process.
