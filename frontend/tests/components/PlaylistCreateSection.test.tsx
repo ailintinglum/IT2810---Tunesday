@@ -40,6 +40,19 @@ describe("PlaylistCreateSection", () => {
     expect(input).toHaveValue("");
   });
 
+  it("ignores submissions that only contain whitespace", () => {
+    const onAdd = vi.fn();
+    render(<PlaylistCreateSection creating onAdd={onAdd} onCancel={() => {}} />);
+
+    const form = screen.getByRole("form", { name: /create new playlist form/i });
+    const input = screen.getByLabelText(/input playlist name/i);
+    fireEvent.change(input, { target: { value: "   " } });
+    fireEvent.submit(form);
+
+    expect(onAdd).not.toHaveBeenCalled();
+    expect(input).toHaveValue("   "); // value remains until user edits
+  });
+
   it("matches snapshot when creating mode is enabled", () => {
     const { container } = render(
       <PlaylistCreateSection creating onAdd={() => {}} onCancel={() => {}} />,

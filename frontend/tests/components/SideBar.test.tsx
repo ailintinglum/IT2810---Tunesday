@@ -31,14 +31,15 @@ vi.mock("react-router-dom", async (importOriginal) => {
   };
 });
 
-const renderWithProviders = () =>
-  render(
-    <MemoryRouter initialEntries={["/"]}>
-      <SidebarProvider>
-        <SideBar />
-      </SidebarProvider>
-    </MemoryRouter>,
-  );
+const sidebarTree = () => (
+  <MemoryRouter initialEntries={["/"]}>
+    <SidebarProvider>
+      <SideBar />
+    </SidebarProvider>
+  </MemoryRouter>
+);
+
+const renderWithProviders = () => render(sidebarTree());
 
 describe("SideBar", () => {
   beforeEach(() => {
@@ -96,5 +97,41 @@ describe("SideBar", () => {
   it("matches snapshot with playlists", () => {
     const { container } = renderWithProviders();
     expect(container.firstChild).toMatchSnapshot();
+  });
+
+  it("allows cancelling playlist creation without submitting", async () => {
+    renderWithProviders();
+
+    fireEvent.click(screen.getByRole("button", { name: /create playlist/i }));
+    const cancelButton = await screen.findByRole("button", { name: /cancel playlist creation/i });
+    fireEvent.click(cancelButton);
+
+    expect(screen.queryByLabelText(/input playlist name/i)).not.toBeInTheDocument();
+  });
+
+  it("displays loading, error, and empty states from the playlist query", () => {
+    mockUseQuery.mockReturnValue({
+      data: undefined,
+      loading: true,
+      error: undefined,
+    });
+    const view = renderWithProviders();
+    expect(screen.getByText(/loading playlists/i)).toBeInTheDocument();
+
+    mockUseQuery.mockReturnValue({
+      data: undefined,
+      loading: false,
+      error: new Error("boom"),
+    });
+    view.rerender(sidebarTree());
+    expect(screen.getByText(/failed to load playlists/i)).toBeInTheDocument();
+
+    mockUseQuery.mockReturnValue({
+      data: { playlists: [] },
+      loading: false,
+      error: undefined,
+    });
+    view.rerender(sidebarTree());
+    expect(screen.getByText(/no playlists yet/i)).toBeInTheDocument();
   });
 });

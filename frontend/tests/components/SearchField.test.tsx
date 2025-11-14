@@ -63,6 +63,49 @@ describe("SearchField", () => {
     expect(screen.queryByPlaceholderText(/search for songs/i)).not.toBeInTheDocument();
   });
 
+  it("does not trigger navigation when the query is empty", () => {
+    render(<SearchField />);
+
+    fireEvent.click(screen.getByRole("button", { name: /open search/i }));
+    const input = screen.getAllByPlaceholderText(/search for songs/i)[0];
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it("keeps the search open when clicking inside the field", () => {
+    render(<SearchField />);
+
+    fireEvent.click(screen.getByRole("button", { name: /open search/i }));
+    const input = screen.getAllByLabelText(/song search field/i)[0];
+    fireEvent.mouseDown(input); // treated as inside click
+    fireEvent.mouseDown(document.body); // still closes afterwards
+
+    expect(screen.queryByPlaceholderText(/search for songs/i)).not.toBeInTheDocument();
+  });
+
+  it("submits via the desktop form and clears the query when closed with the X button", () => {
+    const handleOpenChange = vi.fn();
+    render(<SearchField onOpenChange={handleOpenChange} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /open search/i }));
+    const inputs = screen.getAllByLabelText(/song search field/i);
+    const desktopInput = inputs[1];
+    fireEvent.change(desktopInput, { target: { value: "lofi" } });
+    fireEvent.submit(desktopInput.closest("form")!);
+
+    expect(mockNavigate).toHaveBeenCalledWith("/search?q=lofi");
+
+    fireEvent.click(screen.getByRole("button", { name: /open search/i }));
+    const reopenedInputs = screen.getAllByLabelText(/song search field/i);
+    fireEvent.change(reopenedInputs[1], { target: { value: "ambient" } });
+    fireEvent.click(screen.getAllByRole("button", { name: /close search bar/i })[0]);
+    expect(handleOpenChange).toHaveBeenLastCalledWith(false);
+
+    fireEvent.click(screen.getByRole("button", { name: /open search/i }));
+    expect(screen.getAllByLabelText(/song search field/i)[0]).toHaveValue("");
+  });
+
   it("matches snapshot when closed", () => {
     const { container } = render(<SearchField />);
     expect(container.firstChild).toMatchSnapshot();

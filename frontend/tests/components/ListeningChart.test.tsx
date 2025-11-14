@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ListeningChart } from "../../src/components/ListeningChart";
+import { ListeningChart, addSecondsIfValid, isValidHour } from "../../src/components/ListeningChart";
 
 /**
  * Validates that the chart aggregates listening data correctly and
@@ -9,6 +9,7 @@ import { ListeningChart } from "../../src/components/ListeningChart";
  */
 
 const lineChartSpy = vi.fn();
+const tooltipProps: { formatter?: (value: number) => unknown } = {};
 
 vi.mock("recharts", () => {
   const passthrough = ({ children }: { children?: ReactNode }) => <>{children}</>;
@@ -21,7 +22,10 @@ vi.mock("recharts", () => {
     CartesianGrid: passthrough,
     XAxis: passthrough,
     YAxis: passthrough,
-    Tooltip: passthrough,
+    Tooltip: ({ children, formatter }: { children?: ReactNode; formatter?: (value: number) => unknown }) => {
+      tooltipProps.formatter = formatter;
+      return <>{children}</>;
+    },
     Line: passthrough,
   };
 });
@@ -76,5 +80,25 @@ describe("ListeningChart", () => {
       />,
     );
     expect(container.firstChild).toMatchSnapshot();
+  });
+
+  it("describes the valid hour window", () => {
+    expect(isValidHour(0)).toBe(true);
+    expect(isValidHour(23)).toBe(true);
+    expect(isValidHour(-1)).toBe(false);
+    expect(isValidHour(24)).toBe(false);
+  });
+
+  it("only adds seconds when the hour falls within the playable range", () => {
+    const totals = new Array(24).fill(0);
+    addSecondsIfValid(1, 120, totals);
+    addSecondsIfValid(42, 999, totals);
+    expect(totals[1]).toBe(120);
+    expect(totals.reduce((sum, value) => sum + value, 0)).toBe(120);
+  });
+
+  it("exposes the tooltip formatter that describes the unit", () => {
+    render(<ListeningChart data={[]} />);
+    expect(tooltipProps.formatter?.(5)).toEqual(["5 min", "Listening time"]);
   });
 });
