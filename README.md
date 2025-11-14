@@ -46,8 +46,6 @@ For more information about the different releases, click here:
 - [Release 2](docs/release2.md)
 - [Release 3](docs/release3.md)
 - [Release 4](docs/release4.md)
-- [Release 3](docs/release3.md)
-- [Release 4](docs/release4.md)
 
 ## Technology Stack
 
@@ -132,14 +130,7 @@ The core functionality is implemented in the `src` folder within the `frontend` 
 - [hooks](frontend/src/hooks/): Reusable code that handles the communication with the GraphQL backend. Handles data fetching, UI states and grouping the songs together by artist or genre.
 - [pages](frontend/src/pages/): Contains the different pages except the main page in our app.
 - [types](frontend/src/types/): Contains the reusable types used several times in the project.
-- [apollo](frontend/src/apollo/): The client and queries for connecting the database to the app and fetching/adding data.
-- [components](frontend/src/components/): Core logic and styling for the different components displayed on the homepage.
-- [contexts](frontend/src/contexts/): React Context Providers for managing global application state.
-- [hooks](frontend/src/hooks/): Reusable code that handles the communication with the GraphQL backend. Handles data fetching, UI states and grouping the songs together by artist or genre.
-- [pages](frontend/src/pages/): Contains the different pages except the main page in our app.
-- [types](frontend/src/types/): Contains the reusable types used several times in the project.
 
-In addition, we have files connecting core functionality to the entry point that runs from `main.tsx`:
 In addition, we have files connecting core functionality to the entry point that runs from `main.tsx`:
 
 - [App.tsx](src/App.tsx) combines the different components onto the main webpage
@@ -148,7 +139,7 @@ In addition, we have files connecting core functionality to the entry point that
 - [index.css](src/index.css) styling for `main.tsx`
 
 The `backend` folder contains the backend and database functionality, these are implemented in the [src](backend/src/) folder, which contains the:
-The `backend` folder contains the backend and database functionality, these are implemented in the [src](backend/src/) folder, which contains the:
+
 
 - [index.ts](backend/src/index.ts): This file is responsible for bootstrapping the backend of our application. Meaning, it starts and configures the Apollo GraphQL server and connects it to MongoDB.
 - [schema.ts](backend/src/schema.ts): : This file defines the GraphQL schema for the Tunesday backend. It describes the data structure (types like Song, Playlist, and MonthlyStats) and the operations (queries and mutations) that clients can perform. In short, it acts as the contract between the frontend and backend, specifying exactly what data can be requested or modified and how it’s organized in the GraphQL API.
