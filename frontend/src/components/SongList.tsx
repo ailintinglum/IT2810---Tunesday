@@ -7,7 +7,7 @@ import { HiChevronRight } from "react-icons/hi2";
 import { useSidebar } from "../contexts/SidebarContext";
 
 type Props = {
-  genre: string; // Changed from songs + category to just genre
+  genre: string;
   onSelect?: (song: Song) => void;
   loadMoreCount?: number;
   rowIndex?: number;

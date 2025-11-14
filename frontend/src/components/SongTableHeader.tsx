@@ -36,7 +36,7 @@ const COLUMN_CONFIGS: Record<SongTableColumn, ColumnConfig> = {
   TITLE: { label: "Title", wrapperClass: "flex", buttonOffset: "ml-[-0.35rem]" },
   ARTIST: {
     label: "Artist",
-    wrapperClass: "flex",
+    wrapperClass: "flex justify-end md:justify-start",
     spanClass: "-ml-0.6",
     buttonOffset: "ml-[-0.35rem]",
   },
@@ -141,7 +141,7 @@ export default function SongTableHeader({
   );
 
   const rootClassName = [
-    "mt-6 grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-end text-xl font-bold text-[#FF7C2B] tracking-wide border-b border-[#FC517C] pb-1",
+    "mt-6 grid grid-cols-[minmax(0,1fr)_minmax(0,120px)] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-end text-xl font-bold text-[#FF7C2B] tracking-wide border-b border-[#FC517C] pb-1 gap-2 md:gap-4",
     className,
   ]
     .filter(Boolean)

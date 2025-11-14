@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, type ReactNode } from "react";
 import { Heart } from "lucide-react";
 import MainButton from "./MainButton";
 
@@ -13,6 +13,9 @@ export type SongCardProps = {
   className?: string;
   isFavorited?: boolean;
   onFavoriteClick?: () => void;
+  actionSlot?: ReactNode;
+  actionSlotClassName?: string;
+  footerSlot?: ReactNode;
 };
 
 /**
@@ -91,6 +94,9 @@ export default function SongCard({
   className = "",
   isFavorited = false,
   onFavoriteClick,
+  actionSlot,
+  actionSlotClassName,
+  footerSlot,
 }: SongCardProps) {
   // Memoize formatted duration to avoid unnecessary recalculations
   const formattedDuration = useMemo(() => formatDuration(duration), [duration]);
@@ -134,7 +140,7 @@ export default function SongCard({
         // base layout and visual styling
         "relative w-full max-w-3xl rounded-3xl bg-[#06181E] text-[#FFF6DF]",
         "shadow-xl ring-1 ring-black/10 transition focus-visible:outline-none focus-visible:ring-[#FF7C2B] focus-visible:ring-4",
-        "p-10 text-left",
+        "px-10 py-8 text-left",
         className,
       ].join(" ")}
     >
@@ -187,7 +193,18 @@ export default function SongCard({
         ) : null}
       </header>
 
-      <hr className="my-4 border-[#FC517C] opacity-80" />
+      <div className="relative mt-6 mb-4 h-0.5 bg-[#FC517C] rounded-full">
+        {actionSlot ? (
+          <div
+            className={
+              actionSlotClassName ??
+              "absolute left-1/2 top-1/2 -translate-y-1/2 flex items-center justify-center"
+            }
+          >
+            {actionSlot}
+          </div>
+        ) : null}
+      </div>
 
       <section className="text-lg" aria-label="Song metadata">
         <dl className="cursor-default grid grid-cols-2 gap-6 text-lg">
@@ -201,6 +218,8 @@ export default function SongCard({
           </div>
         </dl>
       </section>
+
+      {footerSlot ? <div className="mt-4 flex justify-center">{footerSlot}</div> : null}
     </article>
   );
 }

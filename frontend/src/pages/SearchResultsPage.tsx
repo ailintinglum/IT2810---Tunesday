@@ -160,7 +160,10 @@ export default function SearchResultsPage() {
       >
         {/* Title + result count */}
         <header className="flex flex-wrap items-end justify-between gap-4">
-          <h1 id="search-results-heading" className="leading-none font-extrabold tracking-wide text-3xl md:text-[88px]">
+          <h1
+            id="search-results-heading"
+            className="leading-none font-extrabold tracking-wide text-3xl md:text-[88px]"
+          >
             {query ? `Results for "${query}"` : "Search"}
           </h1>
           <p className="text-[#FFF6DF]/70 text-xl self-end pb-2 whitespace-nowrap">
@@ -221,7 +224,11 @@ export default function SearchResultsPage() {
           </article>
 
           {/* Desktop-only side filter panel */}
-          <aside className="order-1 md:order-2 md:w-56 lg:w-60 shrink-0 hidden md:block md:sticky md:top-4" key="desktop-filters" aria-label="Desktop filters">
+          <aside
+            className="order-1 md:order-2 md:w-56 lg:w-60 shrink-0 hidden md:block md:sticky md:top-4"
+            key="desktop-filters"
+            aria-label="Desktop filters"
+          >
             <SearchFiltersPanel
               query={query}
               filters={filters}

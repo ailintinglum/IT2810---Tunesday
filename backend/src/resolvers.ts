@@ -74,10 +74,7 @@ interface AggregatedFacet {
   count: number;
 }
 
-interface SongsFacetResult {
-  artists: AggregatedFacet[];
-  genres: AggregatedFacet[];
-}
+
 
 // The timezone used to round timestamps so analytics stay consistent everywhere the system is deployed
 const APP_TIMEZONE = process.env.APP_TIMEZONE ?? process.env.TZ ?? "UTC";
@@ -151,35 +148,63 @@ function buildSongQueries(filter?: SongFilterInput) {
   return { songMatch, facetMatch };
 }
 
-// Compute genre/artist facet counts to feed the filter UI in a single aggregation pass
+// Compute genre/artist facet counts to feed the filter UI with dynamic filtering
 async function loadSongFacets(
   songsCollection: Collection<DbSong>,
-  facetMatch: Filter<DbSong>,
+  filter?: SongFilterInput,
 ): Promise<SongFilters> {
-  const pipeline: object[] = [];
-
-  if (Object.keys(facetMatch).length > 0) {
-    pipeline.push({ $match: facetMatch });
+  console.log("loadSongFacets called with filter:", JSON.stringify(filter, null, 2));
+  
+  // Build base match conditions (search, year) that apply to both artist and genre facets
+  const baseMatch: Filter<DbSong> = {};
+  
+  if (filter?.search && filter.search.trim().length > 0) {
+    const trimmed = filter.search.trim();
+    baseMatch.$or = createSearchConditions(trimmed);
+  }
+  
+  if (typeof filter?.year === "number") {
+    baseMatch.year = filter.year;
   }
 
-  pipeline.push({
-    $facet: {
-      artists: [
-        { $group: { _id: "$artist", count: { $sum: 1 } } },
-        { $match: { _id: { $nin: [null, ""] } } },
-        { $sort: { count: -1, _id: 1 } },
-      ],
-      genres: [
-        { $group: { _id: "$genre", count: { $sum: 1 } } },
-        { $match: { _id: { $nin: [null, ""] } } },
-        { $sort: { count: -1, _id: 1 } },
-      ],
-    },
-  });
+  // For artist facets: include selected genres but not selected artists
+  const artistMatch: Filter<DbSong> = { ...baseMatch };
+  const genres = normalizeValues(filter?.genre, filter?.genres);
+  if (genres) {
+    artistMatch.genre = { $in: genres };
+  }
 
-  const [raw] = await songsCollection
-    .aggregate<SongsFacetResult>(pipeline)
-    .toArray();
+  // For genre facets: include selected artists but not selected genres
+  const genreMatch: Filter<DbSong> = { ...baseMatch };
+  const artists = normalizeValues(filter?.artist, filter?.artists);
+  if (artists) {
+    genreMatch.artist = { $in: artists };
+  }
+
+  // Run separate aggregations for artists and genres with their respective filters
+  const [artistResults, genreResults] = await Promise.all([
+    songsCollection.aggregate<AggregatedFacet>([
+      ...(Object.keys(artistMatch).length > 0 ? [{ $match: artistMatch }] : []),
+      {
+        $group: { _id: "$artist", count: { $sum: 1 } }
+      },
+      { $match: { _id: { $nin: [null, ""] } } },
+      { $sort: { count: -1, _id: 1 } }
+    ]).toArray(),
+    songsCollection.aggregate<AggregatedFacet>([
+      ...(Object.keys(genreMatch).length > 0 ? [{ $match: genreMatch }] : []),
+      {
+        $group: { _id: "$genre", count: { $sum: 1 } }
+      },
+      { $match: { _id: { $nin: [null, ""] } } },
+      { $sort: { count: -1, _id: 1 } }
+    ]).toArray()
+  ]);
+
+  console.log("Artist aggregation results:", artistResults.length, "items");
+  console.log("Genre aggregation results:", genreResults.length, "items");
+  console.log("Sample artist results:", artistResults.slice(0, 3));
+  console.log("Sample genre results:", genreResults.slice(0, 3));
 
   const toFilterOptions = (items: AggregatedFacet[] = []): FilterOption[] =>
     items.map((item) => ({
@@ -187,10 +212,13 @@ async function loadSongFacets(
       count: item.count,
     }));
 
-  return {
-    artists: toFilterOptions(raw?.artists ?? []),
-    genres: toFilterOptions(raw?.genres ?? []),
+  const result = {
+    artists: toFilterOptions(artistResults),
+    genres: toFilterOptions(genreResults),
   };
+
+  console.log("Final filter result:", JSON.stringify(result, null, 2));
+  return result;
 }
 
 // Convert a MongoDB song record into the GraphQL API representation
@@ -270,7 +298,7 @@ export const resolvers = {
       const [docs, totalCount, filters] = await Promise.all([
         cursor.toArray(),
         songsCollection.countDocuments(songMatch),
-        loadSongFacets(songsCollection, facetMatch),
+        loadSongFacets(songsCollection, filter),
       ]);
       return {
         songs: docs.map(toSong),

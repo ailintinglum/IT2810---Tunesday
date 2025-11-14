@@ -30,12 +30,12 @@ function App() {
           aria-label="Primary actions"
         >
           {/* Search */}
-          <div className="mt-10 hidden md:block">
+          <div className="mt-10 hidden xl:block">
             <SearchField />
           </div>
 
           {/* Favorites */}
-          <div className="hidden md:block">
+          <div className="hidden xl:block">
             <MainButton
               onClick={goToFavourites}
               aria-label="Favourites"
@@ -52,7 +52,8 @@ function App() {
             />
           </div>
 
-          <div className="hidden md:block">
+          {/* Stats */}
+          <div className="hidden xl:block">
             <MainButton
               onClick={goToStats}
               aria-label="View stats"

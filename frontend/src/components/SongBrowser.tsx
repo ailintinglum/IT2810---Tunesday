@@ -21,11 +21,13 @@ const MemoizedSongList = React.memo(SongList);
 /**
  * SongBrowser component for displaying and selecting songs
  * Uses true lazy loading where each SongList fetches its own data by genre
+ * Uses true lazy loading where each SongList fetches its own data by genre
  * @param onSelect - Callback function for selecting a song
  * @param className - Optional additional CSS classes for styling
  * @returns JSX.Element
  */
 export default function SongBrowser({ onSelect, className = "" }: SongBrowserProps) {
+  // Render the SongBrowser component with genre-based SongLists
   // Render the SongBrowser component with genre-based SongLists
   return (
     <section

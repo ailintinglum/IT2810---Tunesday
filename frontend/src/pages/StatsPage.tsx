@@ -98,7 +98,7 @@ export default function StatsPage() {
         </section>
 
         <section
-          className="max-w-6xl mx-auto w-full mb-24 hidden lg:block"
+          className="max-w-6xl mx-auto w-full mb-24 hidden lg:block hidden lg:block"
           aria-label="Listening timeline"
         >
           <h2 className="text-2xl mb-6 text-[#FFF6DF] cursor-default">Today's listening</h2>

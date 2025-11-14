@@ -82,7 +82,7 @@ function FilterSection({
               <li key={option.value}>
                 <label
                   htmlFor={id}
-                  className="flex items-center justify-between gap-4 rounded-md px-3 py-2 text-sm bg-white/5 hover:bg-white/10 transition cursor-pointer"
+                  className="flex items-center gap-3 rounded-md px-3 py-2 text-sm bg-white/5 hover:bg-white/10 transition cursor-pointer"
                 >
                   <span className="inline-flex items-center gap-3">
                     <input
