@@ -60,7 +60,7 @@ export default function MyPlaylists() {
   const playlists: Playlist[] = data?.playlists ?? [];
 
   return (
-    <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] font-sans font-bold pb-20 md:pb-0">
+    <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] font-bold pb-20 md:pb-0">
       <aside className="fixed top-4 right-4 z-50 hidden md:block" aria-label="Navigate home">
         <MainButton
           onClick={goHome}
@@ -80,7 +80,7 @@ export default function MyPlaylists() {
         <header className="flex items-center gap-4 mb-6">
           <h1
             id="my-playlists-heading"
-            className="whitespace-nowrap leading-relaxed md:leading-none font-bold md:font-extrabold tracking-normal md:tracking-wide text-xl sm:text-2xl md:text-3xl lg:text-3xl text-[#FFF6DF]"
+            className="whitespace-nowrap leading-relaxed md:leading-none font-extrabold tracking-wide md:tracking-wide text-xl sm:text-2xl md:text-3xl lg:text-3xl text-[#FFF6DF]"
           >
             MY PLAYLIST
           </h1>
