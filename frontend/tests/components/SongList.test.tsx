@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SongList from "../../src/components/SongList";
 import type { Song } from "../../src/types/Song";
@@ -41,7 +41,7 @@ describe("SongList", () => {
     mockUseQuery.mockReturnValue({
       data: { songs: { songs, totalCount: songs.length } },
       loading: false,
-      fetchMore: vi.fn(),
+      fetchMore: vi.fn().mockResolvedValue(undefined),
       refetch: vi.fn(),
     });
   });
@@ -63,5 +63,49 @@ describe("SongList", () => {
   it("matches snapshot for song list with category", () => {
     const { container } = render(<SongList genre="Indie" />);
     expect(container.firstChild).toMatchSnapshot();
+  });
+
+  it("renders loading placeholders while fetching initial songs", () => {
+    mockUseQuery.mockReturnValue({
+      data: undefined,
+      loading: true,
+      fetchMore: vi.fn(),
+      refetch: vi.fn(),
+    });
+
+    const { container } = render(<SongList genre="Indie" />);
+    expect(container.querySelectorAll(".animate-pulse").length).toBeGreaterThan(0);
+  });
+
+  it("loads additional songs when the load-more control is pressed", async () => {
+    const fetchMore = vi.fn().mockResolvedValue(undefined);
+    mockUseQuery.mockReturnValue({
+      data: { songs: { songs, totalCount: 10 } },
+      loading: false,
+      fetchMore,
+      refetch: vi.fn(),
+    });
+
+    render(<SongList genre="Indie" />);
+    fireEvent.click(screen.getByRole("button", { name: /load more indie songs/i }));
+
+    await waitFor(() => expect(fetchMore).toHaveBeenCalled());
+    expect(fetchMore).toHaveBeenCalledWith(
+      expect.objectContaining({
+        variables: expect.objectContaining({ offset: songs.length }),
+      }),
+    );
+  });
+
+  it("omits the load-more control when all songs have loaded", () => {
+    mockUseQuery.mockReturnValue({
+      data: { songs: { songs, totalCount: songs.length } },
+      loading: false,
+      fetchMore: vi.fn(),
+      refetch: vi.fn(),
+    });
+
+    render(<SongList genre="Indie" />);
+    expect(screen.queryByRole("button", { name: /load more indie songs/i })).toBeNull();
   });
 });

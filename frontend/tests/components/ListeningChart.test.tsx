@@ -59,7 +59,7 @@ describe("ListeningChart", () => {
     render(<ListeningChart data={[]} />);
 
     expect(
-      screen.getByRole("img", {
+      screen.getByRole("figure", {
         name: /listening time in minutes per hour/i,
       }),
     ).toBeInTheDocument();

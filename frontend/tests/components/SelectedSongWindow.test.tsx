@@ -91,13 +91,14 @@ describe("SelectedSongWindow", () => {
     );
 
     fireEvent.click(screen.getByText(/select song/i)); // open modal
-    fireEvent.click(await screen.findByRole("button", { name: /create playlist/i }));
+    const addButtons = await screen.findAllByRole("button", { name: /add(?: song)? to playlist/i });
+    fireEvent.click(addButtons.at(-1)!);
 
     expect(await screen.findByText(/no playlists yet/i)).toBeInTheDocument();
   });
 
   it("opens and closes the playlist menu when clicking the plus button", async () => {
-    render(
+    const { findAllByRole } = render(
       <SelectedSongWindow>
         {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
       </SelectedSongWindow>,
@@ -105,42 +106,43 @@ describe("SelectedSongWindow", () => {
 
     fireEvent.click(screen.getByText(/select song/i)); // open modal
 
-    const createButton = await screen.findByRole("button", { name: /create playlist/i });
-    fireEvent.click(createButton);
+    const createButtons = await findAllByRole("button", { name: /add(?: song)? to playlist/i });
+    const menuToggle = createButtons.at(-1)!;
+    fireEvent.click(menuToggle);
 
     // Menu should be visible
     expect(screen.getByRole("menu", { name: /choose playlist/i })).toBeInTheDocument();
 
     // Click again to close
-    fireEvent.click(createButton);
+    fireEvent.click(menuToggle);
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
   it("opens playlist menu and shows available playlists", async () => {
-    const { findByRole, getByText } = render(
+    const { findAllByRole, getByText } = render(
       <SelectedSongWindow>
         {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
       </SelectedSongWindow>,
     );
 
     fireEvent.click(getByText(/select song/i));
-    const createButton = await findByRole("button", { name: /create playlist/i });
-    fireEvent.click(createButton);
+    const playlistButtons = await findAllByRole("button", { name: /add(?: song)? to playlist/i });
+    fireEvent.click(playlistButtons.at(-1)!);
 
     // Playlist should be visible in the menu
     expect(screen.getByText(/roadtrip/i)).toBeInTheDocument();
   });
 
   it("renders playlist menu with correct button states", async () => {
-    const { findByRole, getByText, findByText } = render(
+    const { findAllByRole, getByText, findByText } = render(
       <SelectedSongWindow>
         {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
       </SelectedSongWindow>,
     );
 
     fireEvent.click(getByText(/select song/i));
-    const createButton = await findByRole("button", { name: /create playlist/i });
-    fireEvent.click(createButton);
+    const playlistButtons = await findAllByRole("button", { name: /add(?: song)? to playlist/i });
+    fireEvent.click(playlistButtons.at(-1)!);
 
     const playlistButton = await findByText(/roadtrip/i);
     // Button should not be disabled when song has ID and not loading
@@ -211,9 +213,51 @@ describe("SelectedSongWindow", () => {
     );
 
     fireEvent.click(screen.getByText(/select song/i));
-    fireEvent.click(await screen.findByRole("button", { name: /create playlist/i }));
+    const buttons = await screen.findAllByRole("button", { name: /add(?: song)? to playlist/i });
+    fireEvent.click(buttons.at(-1)!);
 
     expect(screen.getByText(/select not linked to a song id/i)).toBeInTheDocument();
+  });
+
+  it("uses provided onPlay callback when no remote controls exist", () => {
+    const onPlay = vi.fn();
+    render(
+      <SelectedSongWindow onPlay={onPlay}>
+        {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+      </SelectedSongWindow>,
+    );
+
+    fireEvent.click(screen.getByText(/select song/i));
+    const playButton =
+      screen.queryByRole("button", { name: /play song/i }) ??
+      screen.getByRole("button", { name: /pause song/i });
+    fireEvent.click(playButton);
+
+    expect(onPlay).toHaveBeenCalledWith(baseSong);
+  });
+
+  it("toggles remote player when active song is already playing", () => {
+    const onTogglePlay = vi.fn();
+    const onPlay = vi.fn();
+    render(
+      <SelectedSongWindow
+        onPlay={onPlay}
+        onTogglePlay={onTogglePlay}
+        playing
+        activeSongId={baseSong.id}
+      >
+        {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+      </SelectedSongWindow>,
+    );
+
+    fireEvent.click(screen.getByText(/select song/i));
+    const remoteButton =
+      screen.queryByRole("button", { name: /pause song/i }) ??
+      screen.getByRole("button", { name: /play song/i });
+    fireEvent.click(remoteButton);
+
+    expect(onTogglePlay).toHaveBeenCalled();
+    expect(onPlay).not.toHaveBeenCalled();
   });
 
   it("matches snapshot with song selected", () => {
