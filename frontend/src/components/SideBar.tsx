@@ -50,7 +50,7 @@ export default function SideBar() {
     <aside
       id="SideBar"
       aria-label="Sidebar with personal playlists"
-      className={`hidden md:flex fixed top-0 left-0 h-screen z-20 bg-[#151819] flex-col shadow-lg border-r-2 border-[#FC517C] duration-300 ${
+      className={`hidden xl:flex fixed top-0 left-0 h-screen z-20 bg-[#151819] flex-col shadow-lg border-r-2 border-[#FC517C] duration-300 ${
         isOpen ? "w-screen sm:w-60 p-4" : "w-12 p-0"
       }`}
     >
