@@ -27,10 +27,10 @@ import SongsTableList from "@/components/SongsTableList";
 export default function PlaylistPage() {
   const { name: routeName } = useParams<{ name?: string }>();
   const navigate = useNavigate();
-  
+
   const isCustom = !!routeName;
   const playlistName = routeName ? decodeURIComponent(routeName) : "Random songs";
-  
+
   const goHome = () => navigate("/");
 
   // State for shuffle mode
@@ -56,20 +56,25 @@ export default function PlaylistPage() {
   const coverSrc = isCustom ? songs.find((s: Song) => s.cover)?.cover : null;
 
   // Audio player hook for managing playback
-  const { playing, currentSong, togglePlayPause, playSongById, next, previous, hasSongs, errorMessage } = useAudioPlayer(songs, shuffleOn,);
+  const {
+    playing,
+    currentSong,
+    togglePlayPause,
+    playSongById,
+    next,
+    previous,
+    hasSongs,
+    errorMessage,
+  } = useAudioPlayer(songs, shuffleOn);
 
   const playAriaLabel = playing ? "Pause" : "Play";
   const shuffleTone = shuffleOn ? "orange" : "pink";
-
 
   return (
     // The PlaylistPage component uses the ResponsiveLayout component to maintain consistent layout and styling across the application.
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] pb-20 md:pb-0">
       {/*Desktop home button*/}
-      <aside
-        className="fixed top-4 right-4 z-50 hidden md:block"
-        aria-label="Navigate home"
-      >
+      <aside className="fixed top-4 right-4 z-50 hidden md:block" aria-label="Navigate home">
         <MainButton
           onClick={goHome}
           aria-label="Go back to homepage"

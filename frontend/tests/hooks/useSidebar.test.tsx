@@ -5,7 +5,9 @@ import { useSidebar } from "../../src/hooks/useSidebar";
 
 describe("useSidebar hook", () => {
   it("throws when used outside SidebarProvider", () => {
-    expect(() => renderHook(() => useSidebar())).toThrow(/useSidebar must be used within a SidebarProvider/i);
+    expect(() => renderHook(() => useSidebar())).toThrow(
+      /useSidebar must be used within a SidebarProvider/i,
+    );
   });
 
   it("returns context values and updates state when used inside provider", () => {

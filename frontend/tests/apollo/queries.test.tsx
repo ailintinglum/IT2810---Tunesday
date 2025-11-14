@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import { MockedProvider } from "@apollo/client/testing";
 import { InMemoryCache } from "@apollo/client";
-import type { MockedResponse } from "@apollo/client/testing";
 import type { ReactNode } from "react";
 import {
   SONG_FRAGMENT,
@@ -17,6 +16,13 @@ import {
   GET_PLAYLIST_BY_NAME,
   useMonthlyStats,
 } from "../../src/apollo/queries";
+
+/**
+ * This tests test:
+ * GraphQL queries,
+ * mutations, and
+ * useMonthlyStats hook.
+ */
 
 describe("GraphQL Queries and Mutations", () => {
   // (No console suppression here — keep tests noisy so we can see
@@ -157,9 +163,9 @@ describe("GraphQL Queries and Mutations", () => {
       ],
     };
 
-    type MocksType = MockedResponse<Record<string, unknown>>[];
-
-    const createWrapper = (mocks: MocksType) => {
+    // Helper to wrap hooks in a MockedProvider with given mocks
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const createWrapper = (mocks: any[]) => {
       return function WrapperComponent({ children }: { children: ReactNode }) {
         const cache = new InMemoryCache();
         return (
@@ -284,6 +290,7 @@ describe("GraphQL Queries and Mutations", () => {
     });
   });
 
+  // Checks that queries and mutations declare the expected variables
   describe("Query Variables and Parameters", () => {
     it("GET_SONGS should accept proper variables", () => {
       const queryString = GET_SONGS.loc?.source.body || "";

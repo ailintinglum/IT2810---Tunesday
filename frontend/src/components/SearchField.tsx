@@ -169,7 +169,6 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
                 <X size={20} />
               </button>
             </label>
-
           </form>
         </>
       )}

@@ -18,15 +18,3 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
     </SidebarContext.Provider>
   );
 }
-
-/**
- * useSidebar is a custom hook that provides access to the sidebar context
- * @returns The sidebar context values
- */
-export function useSidebar() {
-  const context = useContext(SidebarContext);
-  if (context === undefined) {
-    throw new Error("useSidebar must be used within a SidebarProvider");
-  }
-  return context;
-}

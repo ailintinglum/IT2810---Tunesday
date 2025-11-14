@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SelectedSongWindow from "../../src/components/SelectedSongWindow";
 import type { Song } from "../../src/types/Song";
+import { ADD_SONG_TO_PLAYLIST, TOGGLE_FAVOURITE } from "../../src/apollo/queries";
 
 /**
  * Exercises the modal manager to ensure selection renders the dialog,
@@ -22,6 +23,7 @@ vi.mock("@apollo/client", async (importOriginal) => {
   };
 });
 
+// Base song object reused for all tests
 const baseSong: Song = {
   id: "song-1",
   title: "Test Song",
@@ -36,6 +38,7 @@ const baseSong: Song = {
 };
 
 describe("SelectedSongWindow", () => {
+  // Reset mocks and set default Apollo responses before each test
   beforeEach(() => {
     mockUseQuery.mockReset();
     mockUseMutation.mockReset();
@@ -50,17 +53,18 @@ describe("SelectedSongWindow", () => {
       data: { addSongToPlaylist: { id: "pl-1", songIds: ["song-1"] } },
     });
 
-    let mutationCallCount = 0;
-    mockUseMutation.mockImplementation(() => {
-      const result =
-        mutationCallCount === 0
-          ? [mockAddSongToPlaylist, { loading: false }]
-          : [mockToggleFavourite, {}];
-      mutationCallCount += 1;
-      return result;
+    mockUseMutation.mockImplementation((operation) => {
+      if (operation === ADD_SONG_TO_PLAYLIST) {
+        return [mockAddSongToPlaylist, { loading: false }];
+      }
+      if (operation === TOGGLE_FAVOURITE) {
+        return [mockToggleFavourite, {}];
+      }
+      return [vi.fn(), {}];
     });
   });
 
+  //open/close behaviour
   it("renders a dialog when a song is selected and closes on backdrop click", () => {
     render(
       <SelectedSongWindow>
@@ -268,5 +272,144 @@ describe("SelectedSongWindow", () => {
     );
     fireEvent.click(screen.getByText(/select song/i));
     expect(container.firstChild).toMatchSnapshot();
+  });
+
+  it("displays liked feedback when toggling favourites", async () => {
+    render(
+      <SelectedSongWindow>
+        {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+      </SelectedSongWindow>,
+    );
+
+    fireEvent.click(screen.getByText(/select song/i));
+    fireEvent.click(screen.getByRole("button", { name: /add to favourites/i }));
+
+    expect(mockToggleFavourite).toHaveBeenCalledWith(
+      expect.objectContaining({
+        variables: { id: baseSong.id },
+      }),
+    );
+    expect(await screen.findByText(/liked/i)).toBeInTheDocument();
+  });
+
+  it("adds a song to a playlist and shows success feedback", async () => {
+    const pushSpy = vi.spyOn(window.history, "pushState").mockImplementation(() => {});
+
+    try {
+      render(
+        <SelectedSongWindow>
+          {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+        </SelectedSongWindow>,
+      );
+
+      fireEvent.click(screen.getByText(/select song/i));
+      const menuToggles = await screen.findAllByRole("button", { name: /add song to playlist/i });
+      fireEvent.click(menuToggles.at(-1)!);
+      const playlistButton = await screen.findByText(/roadtrip/i);
+      fireEvent.click(playlistButton);
+
+      await waitFor(() => expect(mockAddSongToPlaylist).toHaveBeenCalled());
+      expect(await screen.findByText(/added/i)).toBeInTheDocument();
+
+      await waitFor(() => expect(pushSpy).toHaveBeenCalled(), { timeout: 1500 });
+    } finally {
+      pushSpy.mockRestore();
+    }
+  });
+
+  it("logs an error when playlist add fails", async () => {
+    const error = new Error("fail");
+    mockAddSongToPlaylist.mockRejectedValueOnce(error);
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    render(
+      <SelectedSongWindow>
+        {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+      </SelectedSongWindow>,
+    );
+
+    fireEvent.click(screen.getByText(/select song/i));
+    const menuToggles = await screen.findAllByRole("button", { name: /add song to playlist/i });
+    fireEvent.click(menuToggles.at(-1)!);
+    fireEvent.click(screen.getByText(/roadtrip/i));
+
+    await waitFor(() => expect(mockAddSongToPlaylist).toHaveBeenCalled());
+    expect(errorSpy).toHaveBeenCalledWith(error);
+    expect(screen.queryByText(/added/i)).not.toBeInTheDocument();
+
+    errorSpy.mockRestore();
+  });
+
+  it("falls back to local audio playback when no remote handlers exist", async () => {
+    const play = vi.fn().mockResolvedValue(undefined);
+    const pause = vi.fn();
+    const load = vi.fn();
+
+    class FakeAudio {
+      public src = "";
+      constructor(url?: string) {
+        if (url) this.src = url;
+      }
+      play = play;
+      pause = pause;
+      load = load;
+    }
+
+    vi.stubGlobal("Audio", FakeAudio as unknown as typeof Audio);
+
+    const songWithAudio = { ...baseSong, audioUrl: "/preview.mp3" };
+    render(
+      <SelectedSongWindow>
+        {(select) => <button onClick={() => select(songWithAudio)}>Select song</button>}
+      </SelectedSongWindow>,
+    );
+
+    fireEvent.click(screen.getByText(/select song/i));
+    const playButton = screen.getByRole("button", { name: /play song/i });
+    fireEvent.click(playButton);
+
+    await waitFor(() => expect(play).toHaveBeenCalled());
+    expect(screen.getByRole("button", { name: /pause song/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /pause song/i }));
+    expect(pause).toHaveBeenCalled();
+
+    vi.unstubAllGlobals();
+  });
+
+  it("shows a local playback error when audio is unavailable", () => {
+    render(
+      <SelectedSongWindow>
+        {(select) => (
+          <button onClick={() => select({ ...baseSong, audioUrl: "" })}>Select song</button>
+        )}
+      </SelectedSongWindow>,
+    );
+
+    fireEvent.click(screen.getByText(/select song/i));
+    fireEvent.click(screen.getByRole("button", { name: /play song/i }));
+
+    expect(screen.getByText(/not available to play/i)).toBeInTheDocument();
+  });
+
+  it("toggles optimistic playing state when using a simple onPlay callback", () => {
+    const onPlay = vi.fn();
+    render(
+      <SelectedSongWindow onPlay={onPlay}>
+        {(select) => (
+          <button onClick={() => select({ ...baseSong, audioUrl: "/song.mp3" })}>
+            Select song
+          </button>
+        )}
+      </SelectedSongWindow>,
+    );
+
+    fireEvent.click(screen.getByText(/select song/i));
+    const playButton = screen.getByRole("button", { name: /play song/i });
+    fireEvent.click(playButton);
+    expect(onPlay).toHaveBeenCalledTimes(1);
+    const pauseButton = screen.getByRole("button", { name: /pause song/i });
+    fireEvent.click(pauseButton);
+    expect(onPlay).toHaveBeenCalledTimes(1); // pause path should not re-trigger onPlay
   });
 });

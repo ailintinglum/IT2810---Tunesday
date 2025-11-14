@@ -114,4 +114,22 @@ describe("SearchFiltersPanel", () => {
     );
     expect(container.firstChild).toMatchSnapshot();
   });
+
+  it("omits filter sections when there are no options to display", () => {
+    render(
+      <SearchFiltersPanel
+        filters={{ artists: [], genres: [] }}
+        selectedArtists={[]}
+        selectedGenres={[]}
+        onToggleArtist={() => {}}
+        onToggleGenre={() => {}}
+        onClear={() => {}}
+        hasActiveFilters={false}
+        query=""
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: /toggle artists filter section/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /toggle genres filter section/i })).toBeNull();
+  });
 });

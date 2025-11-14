@@ -157,12 +157,7 @@ export default function SongTableHeader({
         const menuIsOpen = openColumn === column;
 
         return (
-          <li
-            key={column}
-            className={wrapperClass}
-            ref={resolveRef(column)}
-            role="columnheader"
-          >
+          <li key={column} className={wrapperClass} ref={resolveRef(column)} role="columnheader">
             <span className={config.spanClass}>{config.label}</span>
             <button
               type="button"

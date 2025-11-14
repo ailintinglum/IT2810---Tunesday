@@ -75,14 +75,14 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
 
       audioRef.current.src = songToPlay.audioUrl;
       audioRef.current.load();
-      
+
       // Clear any previous error messages when playing a new song
       setErrorMessage(null);
-      
+
       // Make current song immediately with pink background even if it doesnt work to play the song
       setCurrentSong(songToPlay);
       setCurrentIndex(index % songsWithAudio.length);
-      
+
       audioRef.current
         .play()
         .then(() => {

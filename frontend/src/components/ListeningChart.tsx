@@ -8,6 +8,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import { addSecondsIfValid } from "@/utils/listeningChart";
 
 /**
  * Component that renders a line chart showing listening time per hour of the day.
@@ -45,9 +46,7 @@ export function ListeningChart({ data }: ListeningChartProps) {
       const parsed = new Date(point.time);
       if (Number.isNaN(parsed.getTime())) continue;
       const hour = parsed.getHours();
-      if (hour >= 0 && hour < 24) {
-        hourlyTotals[hour] += point.totalListenSec;
-      }
+      addSecondsIfValid(hour, point.totalListenSec, hourlyTotals);
     }
 
     return hourlyTotals.map((seconds, hour) => ({

@@ -14,9 +14,7 @@ interface ResponsiveLayoutProps {
  * @returns A div that adjusts its left margin based on whether the sidebar is open and the screen size
  */
 export default function ResponsiveLayout({ children, className = "" }: ResponsiveLayoutProps) {
-export default function ResponsiveLayout({ children, className = "" }: ResponsiveLayoutProps) {
   const { isOpen } = useSidebar();
-
 
   // Mobile-first responsive design:
   const getMarginClasses = () => {
@@ -27,11 +25,9 @@ export default function ResponsiveLayout({ children, className = "" }: Responsiv
     return "ml-0 xl:ml-8";
   };
 
-
   return (
     <main className={`transition-all duration-300 ${getMarginClasses()} ${className}`} role="main">
       {children}
     </main>
   );
 }
-

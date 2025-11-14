@@ -162,7 +162,7 @@ export default function SearchResultsPage() {
         <header className="flex items-end justify-between gap-4 flex-wrap md:flex-nowrap mt-10">
           <h1
             id="search-results-heading"
-            className="whitespace-nowrap leading-relaxed md:leading-none font-bold md:font-extrabold tracking-normal md:tracking-wide text-xl sm:text-2xl md:text-[88px] hyphens-auto"
+            className="whitespace-nowrap leading-relaxed md:leading-none font-bold md:font-extrabold tracking-wide md:tracking-wide text-xl sm:text-2xl md:text-[88px] hyphens-auto"
           >
             {query ? `RESULTS FOR "${query}"` : "SEARCH"}
           </h1>

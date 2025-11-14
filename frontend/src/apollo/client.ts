@@ -14,12 +14,8 @@ import { onError } from "@apollo/client/link/error";
 const DEFAULT_GRAPHQL_PATH = "/graphql";
 const DEFAULT_GRAPHQL_PORT = "3001";
 
-/**
- * Normalizes the given path to ensure it starts with a "/".
- * If the path is undefined or empty, returns the default GraphQL path.
- * @param path The input path string to normalize.
- * @returns A normalized path string starting with "/".
- */
+type LocationLike = Pick<Location, "protocol" | "hostname">;
+
 const normalisePath = (path: string | undefined) => {
   if (!path) return DEFAULT_GRAPHQL_PATH;
   const trimmed = path.trim();
@@ -27,33 +23,23 @@ const normalisePath = (path: string | undefined) => {
   return trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
 };
 
-/**
- * Determines the appropriate port for the GraphQL endpoint.
- * In production, it always returns the default port to avoid misconfiguration.
- * In development, it uses the configured port or defaults if not set.
- * @returns The port number as a string or the default graphql port.
- */
-const resolvePort = () => {
-  const configured = (import.meta.env.VITE_GRAPHQL_PORT ?? DEFAULT_GRAPHQL_PORT).trim();
-  if (import.meta.env.PROD && configured && configured !== DEFAULT_GRAPHQL_PORT) {
+const resolvePort = (env: ImportMeta["env"]) => {
+  const configured = (env.VITE_GRAPHQL_PORT ?? DEFAULT_GRAPHQL_PORT).trim();
+  if (env.PROD && configured && configured !== DEFAULT_GRAPHQL_PORT) {
     return DEFAULT_GRAPHQL_PORT;
   }
   return configured || DEFAULT_GRAPHQL_PORT;
 };
 
-/**
- * gets the full GraphQL URI based on environment and runtime context.
- * @returns The full GraphQL URI as a string.
- */
-const getGraphQLUri = () => {
-  const explicitUri = import.meta.env.VITE_GRAPHQL_URI?.trim();
-  const path = normalisePath(import.meta.env.VITE_GRAPHQL_PATH);
-  const port = resolvePort();
+export const computeGraphQLUri = (env: ImportMeta["env"], location?: LocationLike | null) => {
+  const explicitUri = env.VITE_GRAPHQL_URI?.trim();
+  const path = normalisePath(env.VITE_GRAPHQL_PATH);
+  const port = resolvePort(env);
   const portSuffix = port ? `:${port}` : "";
 
-  if (import.meta.env.PROD) {
-    if (typeof window !== "undefined") {
-      const { protocol, hostname } = window.location;
+  if (env.PROD) {
+    if (location) {
+      const { protocol, hostname } = location;
       return `${protocol}//${hostname}${portSuffix}${path}`;
     }
     return `${portSuffix}${path}`;
@@ -64,35 +50,42 @@ const getGraphQLUri = () => {
   return `http://localhost${portSuffix}${path}`;
 };
 
-/**
- * HTTP link for Apollo Client, pointing to the resolved GraphQL URI.
- */
+const getGraphQLUri = () =>
+  computeGraphQLUri(import.meta.env, typeof window !== "undefined" ? window.location : undefined);
+
 const httpLink = createHttpLink({
   uri: getGraphQLUri(),
   credentials: "same-origin",
 });
 
-/**
- * Error handling link for Apollo Client.
- * Logs GraphQL and network errors to the console for debugging.
- */
-const errorLink = onError(({ graphQLErrors, networkError }) => {
-  if (graphQLErrors) console.error("[GraphQL]", graphQLErrors);
+export const logLinkErrors = ({
+  graphQLErrors,
+  networkError,
+}: {
+  graphQLErrors?: readonly unknown[];
+  networkError?: unknown;
+}) => {
+  if (graphQLErrors && graphQLErrors.length > 0) console.error("[GraphQL]", graphQLErrors);
   if (networkError) console.error("[Network]", networkError);
-});
+};
 
-/**
- * In-memory cache configuration for Apollo Client.
- * Implements type policies for merging paginated song lists.
- */
+const errorLink = onError(logLinkErrors);
+
+type SongPage<T> = { songs: T[]; totalCount: number; hasNextPage: boolean };
+
+export const mergeSongPages = <T>(
+  existing: SongPage<T> = { songs: [], totalCount: 0, hasNextPage: false },
+  incoming: SongPage<T>,
+): SongPage<T> => ({ ...incoming, songs: [...(existing.songs || []), ...incoming.songs] });
+
 const cache = new InMemoryCache({
   typePolicies: {
     Query: {
       fields: {
         songs: {
           keyArgs: ["filter", "sort"],
-          merge(existing = { songs: [], totalCount: 0, hasNextPage: false }, incoming) {
-            return { ...incoming, songs: [...(existing.songs || []), ...incoming.songs] };
+          merge(existing, incoming) {
+            return mergeSongPages(existing as SongPage<unknown>, incoming as SongPage<unknown>);
           },
         },
       },
@@ -113,5 +106,13 @@ export const apolloClient = new ApolloClient({
     query: { errorPolicy: "all", fetchPolicy: "cache-first" },
     mutate: { errorPolicy: "all" },
   },
-  ...(import.meta.env.DEV ? { connectToDevTools: true } : {}),
+  ...(import.meta.env.DEV ? { devtools: { enabled: true } } : {}),
 });
+
+export const __testables = {
+  normalisePath,
+  resolvePort,
+  computeGraphQLUri,
+  logLinkErrors,
+  mergeSongPages,
+};

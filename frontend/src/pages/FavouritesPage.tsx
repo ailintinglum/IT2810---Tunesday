@@ -63,7 +63,10 @@ export default function FavouritesPage() {
         />
       </aside>
 
-      <main className="mx-auto w-full max-w-7xl px-3 py-2 md:px-12 md:py-8" aria-labelledby="favourites-heading">
+      <main
+        className="mx-auto w-full max-w-7xl px-3 py-2 md:px-12 md:py-8"
+        aria-labelledby="favourites-heading"
+      >
         <h1
           id="favourites-heading"
           className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl"
@@ -89,9 +92,7 @@ export default function FavouritesPage() {
           </p>
         )}
 
-        {error && (
-          <p className="text-red-400 text-lg font-mono mt-6">{String(error.message)}</p>
-        )}
+        {error && <p className="text-red-400 text-lg font-mono mt-6">{String(error.message)}</p>}
       </main>
     </ResponsiveLayout>
   );

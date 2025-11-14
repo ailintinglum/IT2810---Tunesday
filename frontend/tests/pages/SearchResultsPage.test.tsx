@@ -1,8 +1,15 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SearchResultsPage from "../../src/pages/SearchResultsPage";
 import { SidebarProvider } from "../../src/contexts/SidebarContext";
 import type { Song } from "../../src/types/Song";
+
+/**
+ * Tests for the SearchResultsPage that verifies that it reads the query from the URL,
+ * wires search filters and GraphQL results into the table and filter panel, handles
+ * pagination and merging of extra results, reports errors, and drives navigation and UI state.
+ */
 
 const mockUseQuery = vi.fn();
 const mockUseSearchFilters = vi.fn();
@@ -42,13 +49,23 @@ vi.mock("../../src/components/MainButton", () => ({
   __esModule: true,
   default: ({
     onClick,
+    icon,
+    children,
+    className,
+    disabled,
+    title,
     "aria-label": ariaLabel,
-  }: {
-    onClick?: () => void;
-    "aria-label"?: string;
-  }) => (
-    <button type="button" onClick={onClick} aria-label={ariaLabel}>
-      {ariaLabel}
+  }: ButtonHTMLAttributes<HTMLButtonElement> & { icon?: (size: number) => ReactNode }) => (
+    <button
+      type="button"
+      onClick={onClick}
+      className={className}
+      aria-label={ariaLabel}
+      title={title}
+      disabled={disabled}
+    >
+      {typeof icon === "function" ? icon(24) : null}
+      {children ?? ariaLabel}
     </button>
   ),
 }));
@@ -205,5 +222,158 @@ describe("SearchResultsPage", () => {
       </SidebarProvider>,
     );
     expect(container.firstChild).toMatchSnapshot();
+  });
+
+  it("loads additional results when the load-more button is clicked", async () => {
+    const fetchMore = vi.fn().mockResolvedValue(undefined);
+    mockUseQuery.mockReturnValue({
+      data: {
+        songs: {
+          songs: sampleSongs,
+          totalCount: 2,
+          filters: { artists: [], genres: [] },
+        },
+      },
+      loading: false,
+      error: null,
+      fetchMore,
+    });
+
+    render(<SearchResultsPage />);
+    fireEvent.click(screen.getByRole("button", { name: /load more/i }));
+
+    await waitFor(() => expect(fetchMore).toHaveBeenCalled());
+  });
+
+  it("merges new results through the updateQuery callback", async () => {
+    const fetchMore = vi.fn().mockResolvedValue(undefined);
+    const extendedSongs: Song[] = [
+      ...sampleSongs,
+      {
+        ...sampleSongs[0],
+        id: "extra",
+        title: "Extra Track",
+      },
+    ];
+    mockUseQuery.mockReturnValue({
+      data: {
+        songs: {
+          songs: sampleSongs,
+          totalCount: extendedSongs.length,
+          filters: { artists: [], genres: [] },
+        },
+      },
+      loading: false,
+      error: null,
+      fetchMore,
+    });
+
+    render(<SearchResultsPage />);
+    fireEvent.click(screen.getByRole("button", { name: /load more/i }));
+
+    await waitFor(() => expect(fetchMore).toHaveBeenCalled());
+    const [firstCall] = fetchMore.mock.calls;
+    const { updateQuery } = (firstCall?.[0] || {}) as {
+      updateQuery: (previousResult: unknown, context: { fetchMoreResult?: unknown }) => unknown;
+    };
+    expect(updateQuery).toBeTypeOf("function");
+    const previousResult = {
+      songs: {
+        songs: sampleSongs,
+        totalCount: extendedSongs.length,
+        filters: { artists: [], genres: [] },
+      },
+    };
+
+    const unchanged = updateQuery(previousResult, { fetchMoreResult: undefined });
+    expect(unchanged).toBe(previousResult);
+
+    const merged = updateQuery(previousResult, {
+      fetchMoreResult: {
+        songs: {
+          songs: extendedSongs.slice(1),
+          totalCount: extendedSongs.length,
+          filters: { artists: [], genres: [] },
+        },
+      },
+    }) as typeof previousResult;
+    expect(merged.songs.songs).toHaveLength(extendedSongs.length);
+    expect(merged.songs.songs.at(-1)?.id).toBe("extra");
+  });
+
+  it("logs an error if load more fails", async () => {
+    const error = new Error("network");
+    const fetchMore = vi.fn().mockRejectedValue(error);
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    mockUseQuery.mockReturnValue({
+      data: {
+        songs: {
+          songs: sampleSongs,
+          totalCount: 2,
+          filters: { artists: [], genres: [] },
+        },
+      },
+      loading: false,
+      error: null,
+      fetchMore,
+    });
+
+    render(<SearchResultsPage />);
+    fireEvent.click(screen.getByRole("button", { name: /load more/i }));
+
+    await waitFor(() => expect(fetchMore).toHaveBeenCalled());
+    expect(errorSpy).toHaveBeenCalledWith("Error loading more songs:", error);
+
+    errorSpy.mockRestore();
+  });
+
+  it("hides the main content when the mobile search field opens", () => {
+    render(<SearchResultsPage />);
+    fireEvent.click(screen.getByRole("button", { name: /open search/i }));
+
+    const main = document.querySelector("main");
+    expect(main).toHaveClass("opacity-0");
+  });
+
+  it("resets sorting when the query changes", () => {
+    let params = new URLSearchParams("q=lofi");
+    mockUseSearchParams.mockImplementation(() => [params]);
+
+    const view = render(<SearchResultsPage />);
+    const firstProps = songsTableSpy.mock.calls.at(-1)?.[0];
+    act(() => {
+      firstProps.onSortChange?.("TITLE_ASC");
+      firstProps.onSortFieldChange?.("title");
+    });
+
+    params = new URLSearchParams("q=jazz");
+    view.rerender(<SearchResultsPage />);
+
+    const latestProps = songsTableSpy.mock.calls.at(-1)?.[0];
+    expect(latestProps.sortMode).toBe("BEST_MATCH");
+    expect(latestProps.sortField).toBeNull();
+  });
+
+  it("renders fallback search heading when no query is provided", () => {
+    mockUseSearchParams.mockReturnValue([new URLSearchParams("")]);
+    mockUseQuery.mockReturnValue({
+      data: {
+        songs: { songs: [], totalCount: 0, filters: { artists: [], genres: [] } },
+      },
+      loading: false,
+      error: null,
+      fetchMore: vi.fn(),
+    });
+
+    render(<SearchResultsPage />);
+    expect(screen.getByText("SEARCH")).toBeInTheDocument();
+    expect(screen.getByText("0 results")).toBeInTheDocument();
+  });
+
+  it("navigates home when the desktop button is clicked", () => {
+    render(<SearchResultsPage />);
+    fireEvent.click(screen.getByRole("button", { name: /go back to homepage/i }));
+    expect(mockUseNavigate).toHaveBeenCalledWith("/");
   });
 });
