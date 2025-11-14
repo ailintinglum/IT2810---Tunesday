@@ -62,7 +62,7 @@ export default function StatsPage() {
           id="stats-heading"
           className="text-xl sm:text-3xl md:text-4xl font-extrabold leading-snug tracking-wide text-left mb-12 cursor-default"
         >
-          Statistics
+          STATISTICS
         </h1>
 
         {loading && <p className="text-center text-[#FFF6DF]/60 text-xl mb-10">Loading stats…</p>}
