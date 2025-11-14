@@ -149,25 +149,6 @@ describe("SearchResultsPage", () => {
     });
   });
 
-  // Mock Apollo useQuery so components using it (SongsTable/SongList) don't require a provider here
-  vi.mock("@apollo/client", async (importOriginal) => {
-    const actual = await importOriginal<typeof import("@apollo/client")>();
-    return {
-      ...actual,
-      useQuery: () => {
-        const val = mockUseSongs();
-        const songs = val?.songs ?? [];
-        const totalCount = val?.totalCount ?? (Array.isArray(songs) ? songs.length : 0);
-        return {
-          data: { songs: { songs, totalCount } },
-          loading: !!val?.loading,
-          fetchMore: vi.fn(),
-          refetch: vi.fn(),
-        };
-      },
-    };
-  });
-
   it("renders the query title and passes results to the table", () => {
     render(
       <SidebarProvider>
