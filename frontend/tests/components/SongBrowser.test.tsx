@@ -4,13 +4,20 @@ import SongBrowser from "../../src/components/SongBrowser";
 
 const mockSongList = vi.fn();
 
+type SongListMockProps = {
+  genre?: string;
+  rowIndex?: number;
+  [key: string]: unknown;
+};
+
 vi.mock("../../src/components/SongList", () => ({
   __esModule: true,
-  default: (props: Record<string, unknown>) => {
+  default: (props: SongListMockProps) => {
     mockSongList(props);
+    const genreLabel = typeof props.genre === "string" ? props.genre : String(props.genre ?? "");
     return (
-      <div data-testid={`song-list-${props.genre as string}`} data-row={props.rowIndex}>
-        {props.genre}
+      <div data-testid={`song-list-${genreLabel}`} data-row={props.rowIndex}>
+        {genreLabel}
       </div>
     );
   },

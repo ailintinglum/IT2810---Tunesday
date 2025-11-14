@@ -30,6 +30,14 @@ interface ListeningChartProps {
   data: TimelinePoint[];
 }
 
+export const isValidHour = (hour: number) => hour >= 0 && hour < 24;
+
+export const addSecondsIfValid = (hour: number, seconds: number, hourlyTotals: number[]) => {
+  if (isValidHour(hour)) {
+    hourlyTotals[hour] += seconds;
+  }
+};
+
 /**
  * ListeningChart component renders a line chart of listening time per hour.
  *
@@ -45,9 +53,7 @@ export function ListeningChart({ data }: ListeningChartProps) {
       const parsed = new Date(point.time);
       if (Number.isNaN(parsed.getTime())) continue;
       const hour = parsed.getHours();
-      if (hour >= 0 && hour < 24) {
-        hourlyTotals[hour] += point.totalListenSec;
-      }
+      addSecondsIfValid(hour, point.totalListenSec, hourlyTotals);
     }
 
     return hourlyTotals.map((seconds, hour) => ({
