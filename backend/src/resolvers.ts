@@ -732,6 +732,16 @@ export const resolvers = {
       const playlistsCol = db.collection<DbPlaylist>("playlists");
       const name = input.name?.trim();
 
+      if (!name) {
+        throw new Error("Playlist name cannot be empty");
+      }
+
+      // Check if a playlist with this name already exists
+      const existing = await playlistsCol.findOne({ name });
+      if (existing) {
+        throw new Error(`A playlist with the name "${name}" already exists`);
+      }
+
       const doc: Omit<DbPlaylist, "_id"> = {
         name,
         songIds: Array.isArray(input.songIds) ? input.songIds : [],
