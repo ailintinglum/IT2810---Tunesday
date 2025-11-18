@@ -217,14 +217,18 @@ export default function SongList({
           </li>
         ))}
         {hasMore && (
-          <li className="flex flex-col h-60 items-center justify-center group">
+          <li className="flex flex-col h-60 items-center justify-center">
             <MainButton
+              sizeClassName="h-15 w-15" // size of sideways scroll button
               icon={() => (
                 <HiChevronRight
                   size={42}
-                  className={`transition-transform duration-300 mr-0 ${
-                    loadingMore ? "animate-pulse" : ""
-                  }`}
+                  className={[
+                    "transition-transform duration-300 mr-0 origin-center",
+                    loadingMore
+                      ? "animate-button-pulse-scale"
+                      : "group-hover:animate-button-pulse-scale group-hover:scale-125",
+                  ].join(" ")}
                   color="#FF7C2B"
                 />
               )}
@@ -233,7 +237,7 @@ export default function SongList({
               size="md"
               variant="plain"
               tone="pink"
-              className="group-hover:scale-110 transition-transform duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="group transition-transform duration-300 disabled:opacity-50 disabled:cursor-not-allowed hover:scale-110"
               aria-label={`Load more ${genre} songs`}
             />
             {loadingMore && <span className="text-xs text-gray-400 mt-1">Loading...</span>}

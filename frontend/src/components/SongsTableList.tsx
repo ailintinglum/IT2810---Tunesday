@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import SongTableHeader, { type SongTableColumn, type SortOption } from "./SongTableHeader";
 import type { Song } from "../types/Song";
 import type { SongSortMode, SongSortField } from "../types/SongFilters";
@@ -19,7 +19,6 @@ type Props = {
   songs?: Song[];
   loading?: boolean;
   error?: { message?: string } | null;
-  emptyState?: ReactNode;
   onSelect?: (song: Song) => void;
   className?: string;
   sortMode?: SongSortMode;
@@ -45,7 +44,6 @@ export default function SongsTableList({
   songs = [],
   loading,
   error,
-  emptyState,
   onSelect,
   className = "",
   sortMode,
@@ -163,7 +161,11 @@ export default function SongsTableList({
         // API errors surface directly to the user so testers can report issues with precise messages.
         <p className="mt-8 text-center text-red-400">Error: {errorMessage}</p>
       ) : songs.length === 0 ? (
-        emptyState ?? null
+        // Explicit empty state avoids an abrupt blank area when filters remove all songs.
+        <article className="mt-10 text-center italic text-[#FFF6DF]/70">
+          <hr className="mb-8 h-px w-full bg-[#FC517C]" />
+          <p>No songs found.</p>
+        </article>
       ) : (
         <ul className="mt-2">
           {displayedSongs.map((song) => {

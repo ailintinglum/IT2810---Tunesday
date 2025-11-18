@@ -84,14 +84,6 @@ export default function SearchResultsPage() {
   const totalCount = data?.songs?.totalCount ?? 0;
   const filters = data?.songs?.filters || { artists: [], genres: [] };
   const hasMore = songs.length < totalCount;
-  const emptyResultsState = (
-    <article className="mt-12 text-center text-[#FFF6DF]/80">
-      <hr className="mb-6 h-px w-full bg-[#FC517C] border-0" />
-      <p className="text-2xl font-semibold">
-        {query ? `No results for “${query}”` : "Start by searching for a song"}
-      </p>
-    </article>
-  );
 
   // State to manage mobile search field visibility
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -204,7 +196,6 @@ export default function SearchResultsPage() {
                     songs={songs}
                     loading={loading}
                     error={error as { message?: string } | null}
-                    emptyState={emptyResultsState}
                     onSelect={onSelect}
                     className="mt-2"
                     sortMode={sortMode}

@@ -63,7 +63,10 @@ export default function FavouritesPage() {
         />
       </aside>
 
-      <main className="mx-auto w-full max-w-7xl px-3 py-2 md:px-12 md:py-8" aria-labelledby="favourites-heading">
+      <main
+        className="mx-auto w-full max-w-7xl px-3 py-2 md:px-12 md:py-8"
+        aria-labelledby="favourites-heading"
+      >
         <h1
           id="favourites-heading"
           className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl"
@@ -77,17 +80,17 @@ export default function FavouritesPage() {
               songs={favouriteSongs}
               loading={loading}
               error={error}
-              emptyState={
-                <article className="mt-10 text-center text-[#FFF6DF]/80">
-                  <hr className="mb-6 h-px w-full bg-[#FC517C] border-0" />
-                  <p className="text-xl font-semibold">You have not added any favourites songs yet</p>
-                </article>
-              }
               onSelect={onSelect}
               className="mt-6"
             />
           )}
         </SelectedSongWindow>
+
+        {!loading && favouriteSongs.length === 0 && (
+          <p className="mt-12 text-center text-2xl text-[#FFF6DF]/70">
+            You haven't added any favourite songs yet
+          </p>
+        )}
 
         {error && <p className="text-red-400 text-lg font-mono mt-6">{String(error.message)}</p>}
       </main>
