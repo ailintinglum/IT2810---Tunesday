@@ -90,12 +90,11 @@ Examples: [SearchResultsPage](../frontend/tests/pages/SearchResultsPage.test.tsx
 
 #### Frontend end-to-end UI flows
 
-When a component coordinates several GraphQL mutations/queries, we add “end-to-end” UI tests that mount the real component against a mocked Apollo client and drive the full user journey. The current focus is the `SelectedSongWindow`, since it is responsible for toggling favourites and adding songs to playlists:
+Browser-level tests live under `frontend/e2e/` and are written with Playwright. We intercept the GraphQL `/graphql` endpoint per test so each scenario runs deterministically without depending on the real backend.
 
-- [SelectedSongWindow.e2e.test.tsx](frontend/tests/e2e/SelectedSongWindow.e2e.test.tsx) opens the modal, toggles favourites, adds a song to a playlist, waits for success feedback, and ensures the modal closes.
-- The same suite exercises the error path (playlist mutation failure) to ensure the modal stays open and the UI does not show a false success state.
-
-This keeps frontend coverage aligned with the backend end-to-end GraphQL tests and catches regressions in the actual flows users interact with.
+- `selectedSongWindow.spec.ts` drives the modal end-to-end: select a song tile, toggle favourites (verifying optimistic UI), add to playlist, and ensure the playlist mutation succeeds.
+- `searchFlow.spec.ts` hits `/search?q=lofi`, verifies the initial query response, triggers the “Load more” pagination path, and toggles artist filters (including clearing selections).
+- `playlistFlow.spec.ts` opens `/playlist`, creates a playlist via the inline form, and deletes an existing playlist (covering the browser `confirm` prompt + GraphQL mutations).
 
 #### Custom type
 
@@ -134,8 +133,65 @@ vi.mock("@apollo/client", async (importOriginal) => {
 - **5 pages** - All application routes
 - **1 context** - SidebarContext
 - **2 Apollo modules** - Client and queries/mutations
-- **1 UI E2E flow** - SelectedSongWindow happy/error paths exercised with mocked Apollo client
+- **3 Playwright E2E flows** - SelectedSongWindow modal, Search pagination/filtering, and playlist CRUD (all with mocked GraphQL responses)
 - **Type validation** - Domain type tests
+
+---
+
+## Frontend E2E Testing (Playwright)
+
+We use Playwright for browser-level end-to-end (E2E) tests in addition to Vitest unit/integration tests.
+
+### Setup & Running E2E
+
+1. Install Playwright:
+
+  ```bash
+  npm install --save-dev playwright @playwright/test
+  ```
+
+2. Start Vite-devserveren i et eget terminalvindu:
+
+   ```bash
+   cd frontend
+   npm run dev -- --host 127.0.0.1 --port 5173
+   ```
+
+   *(Hvis du heller vil at Playwright skal starte serveren automatisk, sett `PLAYWRIGHT_START_SERVER=1` før `npm run e2e`. Merk at enkelte miljøer—som skolens server—kan blokkere binding til lokale porter, så manuelt oppstart anbefales der.)*
+
+3. (Valgfritt) Tilpass base-URL/bane hvis du kjører på annen port eller har endret Vite `base`:
+
+   ```bash
+   export PLAYWRIGHT_BASE_URL="http://localhost:4173"
+    export PLAYWRIGHT_APP_BASE="/"
+   ```
+
+   Standardverdier matcher prosjektet vårt (`http://localhost:5173` + `/project2/`).
+
+4. Start testene:
+
+  ```bash
+  npm run e2e
+  ```
+
+- E2E-testene ligger i `frontend/e2e/` og bruker `playwright.config.ts`.
+- NPM-scriptet `e2e` kjører kun Playwright-testene. Unit/integration-testene kjøres med `npm test`.
+- Du kan kombinere begge med et script som `"test:all": "vitest && npx playwright test"` hvis ønskelig.
+
+### Hva E2E-testene gjør
+
+- `selectedSongWindow.spec.ts`: åpner forsiden, klikker på første sangkort, tester favoritt-/playlist-flyt i modalen og sikrer at Play-knappen håndterer både lykkede og feilede scenarier.
+- `searchFlow.spec.ts`: går direkte til `/search?q=lofi`, bekrefter initiale resultater, klikker «LOAD MORE» for å trigge paginering, og åpner/toggler filterseksjoner (inkludert «Clear»).
+- `playlistFlow.spec.ts`: navigerer til `/playlist`, åpner «Create playlist»-skjemaet, legger til en ny spilleliste, og sletter en eksisterende (inkludert håndtering av `confirm`-dialog).
+
+### Tips
+
+- For å debugge, kjør med `npx playwright test --headed` for å se browseren.
+- For å kjøre kun én test:
+
+```bash
+npx playwright test e2e/selectedSongWindow.spec.ts
+```
 
 ---
 
