@@ -773,6 +773,28 @@ export const resolvers = {
       };
     },
 
+    // Remove a song from a playlist by removing the songId from the songIds array
+    removeSongFromPlaylist: async (
+      _parent: unknown,
+      { playlistId, songId }: { playlistId: string; songId: string },
+      { db }: Context,
+    ): Promise<ApiPlaylist> => {
+      const playlistsCol = db.collection<DbPlaylist>("playlists");
+      const _id = new ObjectId(playlistId);
+
+      await playlistsCol.updateOne({ _id }, { $pull: { songIds: songId } });
+
+      const updated = await playlistsCol.findOne({ _id });
+      if (!updated) throw new Error("Playlist not found after update");
+
+      return {
+        id: updated._id.toHexString(),
+        name: updated.name,
+        songIds: updated.songIds ?? [],
+        createdAt: updated.createdAt,
+      };
+    },
+
     // Delete a playlist by ID and return the deleted playlist
     deletePlaylist: async (
       _parent: unknown,

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { X } from "lucide-react";
 import SongTableHeader, { type SongTableColumn, type SortOption } from "./SongTableHeader";
 import type { Song } from "../types/Song";
 import type { SongSortMode, SongSortField } from "../types/SongFilters";
@@ -26,6 +27,8 @@ type Props = {
   sortField?: SongSortField | null;
   onSortFieldChange?: (field: SongSortField | null) => void;
   activeSongId?: string | null;
+  showRemoveButton?: boolean;
+  onRemoveSong?: (song: Song) => void;
 };
 
 const SORTABLE_COLUMNS: SongTableColumn[] = ["TITLE", "ARTIST", "ALBUM", "GENRE"];
@@ -51,6 +54,8 @@ export default function SongsTableList({
   sortField,
   onSortFieldChange,
   activeSongId,
+  showRemoveButton = false,
+  onRemoveSong,
 }: Props) {
   const errorMessage = error?.message;
 
@@ -177,31 +182,49 @@ export default function SongsTableList({
                 key={song.id}
                 className="border-b border-[#FC517C] last:border-b-0 transition-colors"
               >
-                <button
-                  type="button"
-                  onClick={() => onSelect?.(song)}
-                  aria-current={isActive ? "true" : undefined}
+                <div
                   className={[
-                    "grid w-full grid-cols-[minmax(0,1fr)_minmax(0,120px)] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-center gap-2 md:gap-4 py-3 text-left transition-colors",
+                    "group flex items-center w-full transition-colors",
                     isActive ? "bg-[#FC517C]/10 hover:bg-[#FC517C]/10" : "hover:bg-white/5",
                   ].join(" ")}
                 >
-                  <span className="flex items-center gap-5">
-                    <img
-                      src={song.cover}
-                      alt=""
-                      className="h-10 w-10 rounded-md bg-[#242424] object-cover"
-                    />
-                    <span className={`font-sans font-bold ${softShade}`}>{song.title}</span>
-                  </span>
-                  <span className={`font-sans  ${softShade}`}>{song.artist ?? "—"}</span>
-                  <span className={["hidden md:block font-sans ", softShade].join(" ")}>
-                    {song.album ?? "—"}
-                  </span>
-                  <span className={["hidden md:block font-sans ", softShade].join(" ")}>
-                    {song.genre ?? "—"}
-                  </span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => onSelect?.(song)}
+                    aria-current={isActive ? "true" : undefined}
+                    className="grid flex-1 grid-cols-[minmax(0,1fr)_minmax(0,120px)] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-center gap-2 md:gap-4 py-3 text-left"
+                  >
+                    <span className="flex items-center gap-5">
+                      <img
+                        src={song.cover}
+                        alt=""
+                        className="h-10 w-10 rounded-md bg-[#242424] object-cover"
+                      />
+                      <span className={`font-sans font-bold ${softShade}`}>{song.title}</span>
+                    </span>
+                    <span className={`font-sans  ${softShade}`}>{song.artist ?? "—"}</span>
+                    <span className={["hidden md:block font-sans ", softShade].join(" ")}>
+                      {song.album ?? "—"}
+                    </span>
+                    <span className={["hidden md:block font-sans ", softShade].join(" ")}>
+                      {song.genre ?? "—"}
+                    </span>
+                  </button>
+                  {showRemoveButton && (
+                    <button
+                      type="button"
+                      className="opacity-0 group-hover:opacity-100 transition-opacity p-2 mr-2 hover:bg-red-500/20 rounded text-red-400 hover:text-red-300 shrink-0"
+                      aria-label={`Remove ${song.title} from playlist`}
+                      title={`Remove ${song.title} from playlist`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onRemoveSong?.(song);
+                      }}
+                    >
+                      <X size={16} />
+                    </button>
+                  )}
+                </div>
               </li>
             );
           })}
