@@ -191,7 +191,7 @@ export default function MyPlaylists() {
                 </button>
                 <button
                   type="button"
-                  className="opacity-100 xl:opacity-0 xl:group-hover:opacity-100 transition-opacity p-1 hover:bg-red-500/20 rounded text-red-400 hover:text-red-300 shrink-0"
+                  className="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity p-1 hover:bg-red-500/20 rounded text-red-400 hover:text-red-300 shrink-0"
                   aria-label={`Delete playlist ${playlist.name}`}
                   title={`Delete playlist ${playlist.name}`}
                   onClick={(e) => handleDeletePlaylist(playlist.id, playlist.name, e)}

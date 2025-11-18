@@ -19,10 +19,10 @@ export default function ResponsiveLayout({ children, className = "" }: Responsiv
   // Mobile-first responsive design:
   const getMarginClasses = () => {
     if (isOpen) {
-      return "ml-0 xl:ml-56";
+      return "ml-0 lg:ml-56";
     }
     // Sidebar closed, more margin
-    return "ml-0 xl:ml-8";
+    return "ml-0 lg:ml-8";
   };
 
   return (

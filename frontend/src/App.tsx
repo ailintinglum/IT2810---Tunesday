@@ -18,7 +18,7 @@ function App() {
   return (
     <section className="bg-[#121415] min-h-screen relative" aria-label="Tunesday home">
       {/* Header */}
-      <header className="relative w-full z-10 text-center text-[17px] md:text-3xl lg:text-3xl xl:text-3xl pt-0 md:pt-4">
+      <header className="relative w-full z-10 text-center text-[17px] md:text-3xl lg:text-3xl pt-0 md:pt-4">
         {/* Tittel */}
         <h1 className="text-[#FFF6DF] text-center font-bold leading-none tracking-normal">
           TUNESDAY
@@ -30,12 +30,12 @@ function App() {
           aria-label="Primary actions"
         >
           {/* Search */}
-          <div className="mt-10 hidden xl:block">
+          <div className="mt-10 hidden lg:block">
             <SearchField />
           </div>
 
           {/* Favorites */}
-          <div className="hidden xl:block mr-1.25">
+          <div className="hidden lg:block mr-1.25">
             <MainButton
               onClick={goToFavourites}
               aria-label="Favourites"
@@ -53,7 +53,7 @@ function App() {
           </div>
 
           {/* Stats */}
-          <div className="hidden xl:block mr-1 -mt-1">
+          <div className="hidden lg:block mr-1 -mt-1">
             <MainButton
               onClick={goToStats}
               aria-label="View stats"
