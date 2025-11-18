@@ -435,12 +435,12 @@ export default function SelectedSongWindow({
             />
 
             {showLikedFeedback && (
-              <div className="absolute top-10 -right-16 text-[#FC517C] px-2 py-1 rounded-md text-xl font-semibold shadow-lg animate-fade-in z-10 tracking-wide">
+              <div className="absolute top-4 right-0 md:top-10 md:-right-16 text-[#FC517C] px-2 py-1 rounded-md text-xl font-semibold shadow-lg animate-fade-in z-10 tracking-wide">
                 LIKED
               </div>
             )}
             {showRemovedFeedback && (
-              <div className="absolute top-10 -right-22 text-[#FC517C] px-2 py-1 rounded-md text-xl font-semibold shadow-lg animate-fade-in z-10 tracking-wide">
+              <div className="absolute top-4 -right-3 md:top-10 md:-right-22 text-[#FC517C] px-2 py-1 rounded-md text-xl font-semibold shadow-lg animate-fade-in z-10 tracking-wide">
                 UNLIKED
               </div>
             )}
