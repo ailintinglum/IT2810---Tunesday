@@ -55,16 +55,26 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
     return indices;
   }, [shuffleOn, songsWithAudio]);
 
+  const playbackQueue = useMemo(() => {
+    if (shuffleOn && shuffledIndices) {
+      return shuffledIndices
+        .map((index) => songsWithAudio[index])
+        .filter((song): song is Song => Boolean(song));
+    }
+    return songsWithAudio;
+  }, [shuffleOn, shuffledIndices, songsWithAudio]);
+  const queueLength =
+    (shuffleOn && shuffledIndices ? shuffledIndices.length : songsWithAudio.length) || 0;
+
   //Load and play the song located at the requested index.
   //The method changes the true index whenever shuffle is active so we skip through the random order.
   const playSongAtIndex = useCallback(
     (index: number) => {
-      if (songsWithAudio.length === 0) return;
+      if (queueLength === 0) return;
 
+      const normalizedIndex = ((index % queueLength) + queueLength) % queueLength;
       const actualIndex =
-        shuffleOn && shuffledIndices
-          ? shuffledIndices[index % shuffledIndices.length]
-          : index % songsWithAudio.length;
+        shuffleOn && shuffledIndices ? shuffledIndices[normalizedIndex] : normalizedIndex;
 
       const songToPlay = songsWithAudio[actualIndex];
       if (!songToPlay?.audioUrl) return;
@@ -81,7 +91,7 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
       
       // Make current song immediately with pink background even if it doesnt work to play the song
       setCurrentSong(songToPlay);
-      setCurrentIndex(index % songsWithAudio.length);
+      setCurrentIndex(normalizedIndex);
       
       audioRef.current
         .play()
@@ -95,7 +105,7 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
           setErrorMessage("This song is not available to play");
         });
     },
-    [songsWithAudio, shuffleOn, shuffledIndices],
+    [songsWithAudio, shuffleOn, shuffledIndices, queueLength],
   );
 
   // External controls exposed to pages. Each one delegates to playSongAtIndex so shuffle stays consistent
@@ -127,11 +137,20 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
   }, [currentIndex, playSongAtIndex]);
 
   const previous = useCallback(() => {
-    const newIndex = currentIndex - 1 < 0 ? songsWithAudio.length - 1 : currentIndex - 1;
+    if (queueLength === 0) return;
+    const newIndex = (currentIndex - 1 + queueLength) % queueLength;
     playSongAtIndex(newIndex);
-  }, [currentIndex, songsWithAudio.length, playSongAtIndex]);
+  }, [currentIndex, queueLength, playSongAtIndex]);
 
   const clearError = useCallback(() => setErrorMessage(null), []);
+
+  useEffect(() => {
+    if (!currentSong || !playbackQueue?.length) return;
+    const index = playbackQueue.findIndex((song) => song.id === currentSong.id);
+    if (index >= 0 && index !== currentIndex) {
+      setCurrentIndex(index);
+    }
+  }, [playbackQueue, currentSong, currentIndex]);
 
   // Reset when songs change
   useEffect(() => {
@@ -168,5 +187,6 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
     hasSongs: songsWithAudio.length > 0,
     errorMessage,
     clearError,
+    playbackQueue,
   };
 }

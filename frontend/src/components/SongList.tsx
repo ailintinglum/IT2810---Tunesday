@@ -102,7 +102,7 @@ export default function SongList({
   };
 
   const listClassNames =
-    "flex gap-1 md:gap-2 px-1 md:px-2 justify-start items-start w-full overflow-x-auto scrollbar-hide";
+    "flex gap-1 md:gap-2 px-1 md:px-2 justify-start items-start w-full overflow-x-auto overflow-y-hidden scrollbar-hide";
 
   const focusSongButton = (targetRow: number, songIndex: number) => {
     if (songIndex < 0) return false;

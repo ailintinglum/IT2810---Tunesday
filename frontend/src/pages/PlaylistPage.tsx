@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Play, Pause, Shuffle, SkipBack, SkipForward, Home } from "lucide-react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useSongs } from "@/hooks/useSongs";
@@ -53,11 +53,37 @@ export default function PlaylistPage() {
   const songs = isCustom ? (playlistData?.playlistByName?.songs ?? []) : randomSongs;
   const loading = isCustom ? loadingPl : loadingAll;
   const error = isCustom ? errorPl : errorAll;
-  const coverSrc = isCustom ? songs.find((s: Song) => s.cover)?.cover : null;
   const playlistEmptyStateMessage = "This playlist doesn't have any songs yet.";
 
   // Audio player hook for managing playback
-  const { playing, currentSong, togglePlayPause, playSongById, next, previous, hasSongs, errorMessage } = useAudioPlayer(songs, shuffleOn,);
+  const {
+    playing,
+    currentSong,
+    togglePlayPause,
+    playSongById,
+    next,
+    previous,
+    hasSongs,
+    errorMessage,
+    playbackQueue,
+  } = useAudioPlayer(songs, shuffleOn);
+
+  const displaySongs = useMemo(() => {
+    if (!shuffleOn || !playbackQueue || playbackQueue.length === 0) return songs;
+    const queue = playbackQueue.filter((song): song is Song => Boolean(song));
+    const orderedIds = queue.map((song) => song.id);
+    const orderedIdSet = new Set(orderedIds);
+
+    const orderedSongs: Song[] = orderedIds
+      .map((id) => songs.find((song) => song.id === id))
+      .filter((song): song is Song => Boolean(song));
+
+    const remainingSongs = songs.filter((song) => !orderedIdSet.has(song.id));
+
+    return [...orderedSongs, ...remainingSongs];
+  }, [songs, shuffleOn, playbackQueue]);
+
+  const coverSrc = isCustom ? songs.find((s: Song) => s.cover)?.cover : null;
 
   // removing songs from playlist
   const [removeSongFromPlaylist] = useMutation(REMOVE_SONG_FROM_PLAYLIST, {
@@ -204,7 +230,7 @@ export default function PlaylistPage() {
         >
           {(onSelect) => (
             <SongsTableList
-              songs={songs}
+              songs={displaySongs}
               loading={loading}
               error={error as { message?: string } | null}
               onSelect={onSelect}
