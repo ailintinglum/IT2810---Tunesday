@@ -5,7 +5,7 @@ import PlaylistCreateSection from "../components/PlaylistCreateSection";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
 import type { Playlist } from "@/types/Playlist";
 import { GET_PLAYLISTS, CREATE_PLAYLIST } from "@/apollo/queries";
-import { useMutation, useQuery } from "@apollo/client";
+import { useMutation, useQuery, ApolloError } from "@apollo/client";
 import MainButton from "@/components/MainButton";
 
 /**
@@ -23,6 +23,7 @@ import MainButton from "@/components/MainButton";
 export default function MyPlaylists() {
   // State for managing playlist creation form visibility
   const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
 
   // navigate function for routing to playlist pages
   const navigate = useNavigate();
@@ -52,8 +53,36 @@ export default function MyPlaylists() {
    * @param name - the name of the new playlist
    */
   async function handleAddPlaylist(name: string) {
-    await createPlaylist({ variables: { input: { name } } });
-    setCreating(false);
+    try {
+      setCreateError(null);
+      const result = await createPlaylist({ variables: { input: { name } } });
+      
+      // Check for GraphQL errors even if mutation didn't throw
+      if (result.errors && result.errors.length > 0) {
+        const message = result.errors[0].message;
+        setCreateError(message);
+        return;
+      }
+      
+      setCreating(false);
+    } catch (error: unknown) {
+      let message = "Failed to create playlist";
+      
+      // Handle Apollo GraphQL errors
+      if (error instanceof ApolloError) {
+        if (error.graphQLErrors && error.graphQLErrors.length > 0) {
+          message = error.graphQLErrors[0].message;
+        } else if (error.networkError) {
+          message = "Network error occurred";
+        } else if (error.message) {
+          message = error.message;
+        }
+      } else if (error && typeof error === "object" && "message" in error) {
+        message = String(error.message);
+      }
+      
+      setCreateError(message);
+    }
   }
 
   // Map playlists to the component's state
@@ -100,7 +129,11 @@ export default function MyPlaylists() {
         <PlaylistCreateSection
           creating={creating}
           onAdd={handleAddPlaylist}
-          onCancel={() => setCreating(false)}
+          onCancel={() => {
+            setCreating(false);
+            setCreateError(null);
+          }}
+          error={createError || undefined}
         />
 
         {loading && <p className="text-[#FFF6DF]/70">Loading playlists...</p>}
