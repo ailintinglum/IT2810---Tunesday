@@ -123,7 +123,7 @@ export default function PlaylistPage() {
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] pb-20 md:pb-0">
       {/*Desktop home button*/}
       <aside
-        className="fixed top-4 right-4 z-50 hidden md:block"
+        className="fixed top-4 right-4 z-50 hidden lg:block"
         aria-label="Navigate home"
       >
         <MainButton

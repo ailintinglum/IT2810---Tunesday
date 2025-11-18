@@ -63,7 +63,7 @@ export default function FavouritesPage() {
     //A styled MainButton is also rendered to give the user a way to navigate back to the home page,
     //just like all other pages except the homepage (App.tsx) have.
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF]">
-      <aside className="fixed top-4 right-4 z-50 hidden md:block" aria-label="Navigate home">
+      <aside className="fixed top-4 right-4 z-50 hidden lg:block" aria-label="Navigate home">
         <MainButton
           onClick={goHome}
           aria-label="Go back to homepage"

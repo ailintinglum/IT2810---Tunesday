@@ -268,12 +268,15 @@ export default function SongList({
   };
 
   return (
-    <section className="mt-1.5 md:mt-5 w-full" aria-label={`${genre} song list`}>
+    <section
+      className={`${rowIndex === 0 ? "mt-10" : "-mt-8"} md:mt-5 w-full`}
+      aria-label={`${genre} song list`}
+    >
       <header className="flex flex-col gap-1 mb-2">
         <h3 className="text-[#FFF6DF] text-2xl">{genre.toUpperCase()}</h3>
         <hr className="border-t border-[#FC517C] w-75 md:w-150" />
       </header>
-      <section className="mt-1 md:mt-4 w-full">{renderContent()}</section>
+      <section className="mt-4 md:mt-6 w-full">{renderContent()}</section>
     </section>
   );
 }
