@@ -56,7 +56,7 @@ export default function PlaylistCreateSection({
   return (
     <div className="mb-2">
       {error && (
-        <div className="mb-2 p-2 bg-red-900/20 border border-red-500/30 rounded text-red-400 text-sm">
+        <div className="mb-2 p-2 bg-red-900/20 border border-red-500/30 rounded text-red-400 text-sm font-sans">
           {error}
         </div>
       )}
