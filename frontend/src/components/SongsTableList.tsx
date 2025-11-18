@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { X } from "lucide-react";
+import { X, Heart } from "lucide-react";
 import SongTableHeader, { type SongTableColumn, type SortOption } from "./SongTableHeader";
 import type { Song } from "../types/Song";
 import type { SongSortMode, SongSortField } from "../types/SongFilters";
@@ -29,6 +29,8 @@ type Props = {
   activeSongId?: string | null;
   showRemoveButton?: boolean;
   onRemoveSong?: (song: Song) => void;
+  removeButtonIcon?: "heart" | "x";
+  removeButtonLabel?: string;
 };
 
 const SORTABLE_COLUMNS: SongTableColumn[] = ["TITLE", "ARTIST", "ALBUM", "GENRE"];
@@ -56,6 +58,8 @@ export default function SongsTableList({
   activeSongId,
   showRemoveButton = false,
   onRemoveSong,
+  removeButtonIcon = "x",
+  removeButtonLabel = "Remove from playlist",
 }: Props) {
   const errorMessage = error?.message;
 
@@ -213,15 +217,23 @@ export default function SongsTableList({
                   {showRemoveButton && (
                     <button
                       type="button"
-                      className="opacity-0 group-hover:opacity-100 transition-opacity p-2 mr-2 hover:bg-red-500/20 rounded text-red-400 hover:text-red-300 shrink-0"
-                      aria-label={`Remove ${song.title} from playlist`}
-                      title={`Remove ${song.title} from playlist`}
+                      className={`opacity-0 group-hover:opacity-100 transition-opacity p-2 mr-2 rounded shrink-0 ${
+                        removeButtonIcon === "heart"
+                          ? "hover:bg-red-500/20 text-red-500 hover:text-red-400"
+                          : "hover:bg-red-500/20 text-red-400 hover:text-red-300"
+                      }`}
+                      aria-label={`${removeButtonLabel} ${song.title}`}
+                      title={`${removeButtonLabel} ${song.title}`}
                       onClick={(e) => {
                         e.stopPropagation();
                         onRemoveSong?.(song);
                       }}
                     >
-                      <X size={16} />
+                      {removeButtonIcon === "heart" ? (
+                        <Heart size={24} fill="currentColor" />
+                      ) : (
+                        <X size={16} />
+                      )}
                     </button>
                   )}
                 </div>

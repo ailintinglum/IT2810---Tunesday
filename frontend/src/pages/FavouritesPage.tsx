@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Home } from "lucide-react";
-import { useQuery } from "@apollo/client";
-import { GET_FAVOURITES } from "@/apollo/queries";
+import { useQuery, useMutation } from "@apollo/client";
+import { GET_FAVOURITES, TOGGLE_FAVOURITE } from "@/apollo/queries";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
 import MainButton from "@/components/MainButton";
 import SelectedSongWindow from "@/components/SelectedSongWindow";
@@ -39,6 +39,21 @@ export default function FavouritesPage() {
   const { data, loading, error } = useQuery(GET_FAVOURITES, {
     fetchPolicy: "cache-and-network",
   });
+
+  // toggling favourite status
+  const [toggleFavourite] = useMutation(TOGGLE_FAVOURITE, {
+    refetchQueries: [{ query: GET_FAVOURITES }],
+  });
+
+  // Handler for unfavoriting a song
+  const handleUnfavorite = async (song: Song) => {
+    try {
+      await toggleFavourite({ variables: { id: song.id } });
+    } catch (error) {
+      console.error("Error unfavoriting song:", error);
+      alert("Failed to unfavorite song");
+    }
+  };
 
   // Extract favourite songs from the query data
   const favouriteSongs: Song[] = data?.favouriteSongs ?? [];
@@ -82,6 +97,10 @@ export default function FavouritesPage() {
               error={error}
               onSelect={onSelect}
               className="mt-6"
+              showRemoveButton={true}
+              onRemoveSong={handleUnfavorite}
+              removeButtonIcon="heart"
+              removeButtonLabel="Unfavorite"
             />
           )}
         </SelectedSongWindow>
