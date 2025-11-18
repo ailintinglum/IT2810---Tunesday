@@ -99,6 +99,18 @@ describe("GraphQL API end-to-end", () => {
     return singleResult.data;
   }
 
+  async function executeRawOperation<T>(
+    query: string,
+    variables?: Record<string, unknown>,
+  ) {
+    return server.executeOperation<T>(
+      { query, variables },
+      {
+        contextValue: { db, songsCollection },
+      },
+    );
+  }
+
   // reset DB state before each test run
   async function seedDatabase() {
     await Promise.all([
@@ -858,5 +870,157 @@ describe("GraphQL API end-to-end", () => {
     expect(
       monthlyStats.monthlyStats.listeningTimeline.map((point) => point.count),
     ).toContain(Math.round(totalThisHour / 60));
+  });
+
+  describe("SelectedSongWindow flows", () => {
+    it("toggles favourites and adds songs to playlists end-to-end", async () => {
+      const auroraId = songIds.aurora.toHexString();
+
+      const favouriteResult = await runOperation<{
+        toggleFavourite: ApiSong;
+      }>(
+        `
+          mutation ToggleFavourite($id: ID!) {
+            toggleFavourite(id: $id) {
+              id
+              favourite
+            }
+          }
+        `,
+        { id: auroraId },
+      );
+
+      expect(favouriteResult.toggleFavourite).toMatchObject({
+        id: auroraId,
+        favourite: true,
+      });
+
+      const playlistResult = await runOperation<{
+        createPlaylist: ApiPlaylist;
+      }>(
+        `
+          mutation CreatePlaylist($input: CreatePlaylistInput!) {
+            createPlaylist(input: $input) {
+              id
+              name
+            }
+          }
+        `,
+        { input: { name: "Late Night Flow" } },
+      );
+
+      const playlistId = playlistResult.createPlaylist.id;
+
+      const addFirst = await runOperation<{
+        addSongToPlaylist: ApiPlaylist;
+      }>(
+        `
+          mutation AddSongToPlaylist($playlistId: ID!, $songId: ID!) {
+            addSongToPlaylist(playlistId: $playlistId, songId: $songId) {
+              id
+              songIds
+            }
+          }
+        `,
+        { playlistId, songId: auroraId },
+      );
+
+      expect(addFirst.addSongToPlaylist.songIds).toEqual([auroraId]);
+
+      const addDuplicate = await runOperation<{
+        addSongToPlaylist: ApiPlaylist;
+      }>(
+        `
+          mutation AddSongToPlaylist($playlistId: ID!, $songId: ID!) {
+            addSongToPlaylist(playlistId: $playlistId, songId: $songId) {
+              id
+              songIds
+            }
+          }
+        `,
+        { playlistId, songId: auroraId },
+      );
+
+      expect(addDuplicate.addSongToPlaylist.songIds).toEqual([auroraId]);
+
+      const playlists = await runOperation<{
+        playlists: Array<ApiPlaylist & { songs: ApiSong[] }>;
+      }>(
+        `
+          query Playlists {
+            playlists {
+              id
+              name
+              songIds
+              songs {
+                id
+                title
+                favourite
+              }
+            }
+          }
+        `,
+      );
+
+      const playlist = playlists.playlists.find((p) => p.id === playlistId);
+      expect(playlist).toBeDefined();
+      expect(playlist?.songIds).toEqual([auroraId]);
+      expect(playlist?.songs).toEqual([
+        expect.objectContaining({
+          id: auroraId,
+          title: "Aurora Skies",
+          favourite: true,
+        }),
+      ]);
+    });
+
+    it("surfaces meaningful GraphQL errors for invalid song or playlist IDs", async () => {
+      const invalidSongId = new ObjectId().toHexString();
+
+      const favouriteResponse = await executeRawOperation<{
+        toggleFavourite: ApiSong;
+      }>(
+        `
+          mutation ToggleFavourite($id: ID!) {
+            toggleFavourite(id: $id) {
+              id
+            }
+          }
+        `,
+        { id: invalidSongId },
+      );
+
+      if (favouriteResponse.body.kind !== "single") {
+        throw new Error("Expected single GraphQL response for toggleFavourite");
+      }
+      const favouriteError = favouriteResponse.body.singleResult.errors?.[0];
+      expect(favouriteError?.message).toBe("Song not found");
+      expect(favouriteResponse.body.singleResult.data).toBeNull();
+
+      const invalidPlaylistId = new ObjectId().toHexString();
+      const playlistResponse = await executeRawOperation<{
+        addSongToPlaylist: ApiPlaylist;
+      }>(
+        `
+          mutation AddSongToPlaylist($playlistId: ID!, $songId: ID!) {
+            addSongToPlaylist(playlistId: $playlistId, songId: $songId) {
+              id
+            }
+          }
+        `,
+        {
+          playlistId: invalidPlaylistId,
+          songId: songIds.aurora.toHexString(),
+        },
+      );
+
+      if (playlistResponse.body.kind !== "single") {
+        throw new Error("Expected single GraphQL response for addSongToPlaylist");
+      }
+      const playlistError = playlistResponse.body.singleResult.errors?.[0];
+      expect(playlistError?.message).toBe("Playlist not found after update");
+      expect(playlistResponse.body.singleResult.data).toBeNull();
+      expect(await db.collection("playlists").countDocuments()).toBe(0);
+    });
   });
 });

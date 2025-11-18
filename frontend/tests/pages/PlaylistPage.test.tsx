@@ -199,6 +199,24 @@ describe("PlaylistPage", () => {
     expect(container.firstChild).toMatchSnapshot();
   });
 
+  it("forwards errors from the default song feed to the table", () => {
+    const error = { message: "Random feed failed" };
+    mockUseSongs.mockReturnValue({
+      songs: [],
+      loading: false,
+      error,
+    });
+
+    render(<PlaylistPage />);
+
+    expect(songsTableSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        songs: [],
+        error,
+      }),
+    );
+  });
+
   it("navigates home when the desktop button is clicked", () => {
     render(<PlaylistPage />);
     fireEvent.click(screen.getByRole("button", { name: /go back to homepage/i }));
@@ -248,5 +266,25 @@ describe("PlaylistPage", () => {
 
     render(<PlaylistPage />);
     expect(screen.getByAltText(/cover mix cover/i)).toBeInTheDocument();
+  });
+
+  it("passes playlist query errors to the songs table for custom playlists", () => {
+    mockUseParams.mockReturnValue({ name: "Focus%20Flow" });
+    const error = { message: "Playlist failed" };
+    mockUseQuery.mockReturnValue({
+      data: undefined,
+      loading: false,
+      error,
+    });
+
+    render(<PlaylistPage />);
+
+    expect(songsTableSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        error,
+        songs: [],
+      }),
+    );
+    expect(screen.getByText("Focus Flow")).toBeInTheDocument();
   });
 });

@@ -343,4 +343,23 @@ describe("SearchResultsPage", () => {
     fireEvent.click(screen.getByRole("button", { name: /go back to homepage/i }));
     expect(mockUseNavigate).toHaveBeenCalledWith("/");
   });
+
+  it("forwards GraphQL errors to the songs table when the query fails", () => {
+    const error = { message: "Server exploded" };
+    mockUseQuery.mockReturnValue({
+      data: undefined,
+      loading: false,
+      error,
+      fetchMore: vi.fn(),
+    });
+
+    render(<SearchResultsPage />);
+
+    expect(songsTableSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        songs: [],
+        error,
+      }),
+    );
+  });
 });
