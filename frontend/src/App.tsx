@@ -35,7 +35,7 @@ function App() {
           </div>
 
           {/* Favorites */}
-          <div className="hidden xl:block">
+          <div className="hidden xl:block mr-1.25">
             <MainButton
               onClick={goToFavourites}
               aria-label="Favourites"
@@ -53,7 +53,7 @@ function App() {
           </div>
 
           {/* Stats */}
-          <div className="hidden xl:block">
+          <div className="hidden xl:block mr-1 -mt-1">
             <MainButton
               onClick={goToStats}
               aria-label="View stats"
@@ -83,7 +83,7 @@ function App() {
       </header>
 
       {/* Content */}
-      <ResponsiveLayout className="flex flex-col bg-[#121415] pt-0 md:pt-20">
+      <ResponsiveLayout className="flex flex-col bg-[#121415] pt-0 md:pt-20 pb-10">
         <main className="w-full flex justify-start">
           <SelectedSongWindow>
             {(onSelect) => <SongBrowser onSelect={onSelect} />}

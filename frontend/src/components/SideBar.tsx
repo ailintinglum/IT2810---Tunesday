@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeftFromLine, ArrowRightFromLine, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useSidebar } from "@/contexts/SidebarContext";
 import { useMutation, useQuery } from "@apollo/client";
 import { CREATE_PLAYLIST, GET_PLAYLISTS } from "@/apollo/queries";
@@ -62,7 +62,7 @@ export default function SideBar() {
           isOpen ? "right-4 sm:right-0 sm:translate-x-1/2" : "right-0 translate-x-1/2"
         }`}
       >
-        {isOpen ? <ArrowLeftFromLine size={36} /> : <ArrowRightFromLine size={36} />}
+        {isOpen ? <ChevronLeft size={36} /> : <ChevronRight size={36} />}
       </button>
 
       {/* Open state */}
