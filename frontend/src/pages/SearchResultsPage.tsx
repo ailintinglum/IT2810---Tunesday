@@ -93,6 +93,8 @@ export default function SearchResultsPage() {
     setSortField(null);
   }, [query]);
 
+  const emptyStateMessage = `We couldn't find any songs for "${query}"`;
+
   // True lazy loading function
   const handleLoadMore = async () => {
     if (loadingMore || !hasMore) return;
@@ -203,6 +205,7 @@ export default function SearchResultsPage() {
                     error={error as { message?: string } | null}
                     onSelect={onSelect}
                     className="mt-2"
+                    emptyStateMessage={emptyStateMessage}
                     sortMode={sortMode}
                     onSortChange={setSortMode}
                     sortField={sortField}

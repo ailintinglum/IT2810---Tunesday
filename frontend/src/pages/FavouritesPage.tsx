@@ -97,6 +97,7 @@ export default function FavouritesPage() {
               error={error}
               onSelect={onSelect}
               className="mt-6"
+              emptyStateMessage="You haven't added any favourite songs yet."
               showRemoveButton={true}
               onRemoveSong={handleUnfavorite}
               removeButtonIcon="heart"
@@ -104,12 +105,6 @@ export default function FavouritesPage() {
             />
           )}
         </SelectedSongWindow>
-
-        {!loading && favouriteSongs.length === 0 && (
-          <p className="mt-12 text-center text-2xl text-[#FFF6DF]/70">
-            You haven't added any favourite songs yet
-          </p>
-        )}
 
         {error && <p className="text-red-400 text-lg font-mono mt-6">{String(error.message)}</p>}
       </main>

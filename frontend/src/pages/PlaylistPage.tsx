@@ -54,6 +54,7 @@ export default function PlaylistPage() {
   const loading = isCustom ? loadingPl : loadingAll;
   const error = isCustom ? errorPl : errorAll;
   const coverSrc = isCustom ? songs.find((s: Song) => s.cover)?.cover : null;
+  const playlistEmptyStateMessage = "This playlist doesn't have any songs yet.";
 
   // Audio player hook for managing playback
   const { playing, currentSong, togglePlayPause, playSongById, next, previous, hasSongs, errorMessage } = useAudioPlayer(songs, shuffleOn,);
@@ -209,6 +210,7 @@ export default function PlaylistPage() {
               onSelect={onSelect}
               activeSongId={currentSong?.id ?? null}
               className="mt-2"
+              emptyStateMessage={playlistEmptyStateMessage}
               showRemoveButton={isCustom}
               onRemoveSong={handleRemoveSong}
             />
