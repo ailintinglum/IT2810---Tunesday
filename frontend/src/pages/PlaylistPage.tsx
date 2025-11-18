@@ -239,6 +239,7 @@ export default function PlaylistPage() {
               activeSongId={currentSong?.id ?? null}
               className="mt-2"
               emptyStateMessage={playlistEmptyStateMessage}
+
               showRemoveButton={isCustom}
               onRemoveSong={handleRemoveSong}
             />

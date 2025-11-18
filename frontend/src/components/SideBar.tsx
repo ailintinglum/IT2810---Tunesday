@@ -44,15 +44,14 @@ export default function SideBar() {
   async function handleAddPlaylist(name: string) {
     try {
       setCreateError(null);
-      const result = await createPlaylist({ variables: { input: { name } } });
-
+      const result = await createPlaylist({ variables: { input: { name } } })
       // Check for GraphQL errors even if mutation didn't throw
       if (result.errors && result.errors.length > 0) {
         const message = result.errors[0].message;
         setCreateError(message);
         return;
       }
-
+      
       setCreating(false);
     } catch (error: unknown) {
       let message = "Failed to create playlist";
