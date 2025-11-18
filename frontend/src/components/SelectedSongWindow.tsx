@@ -276,6 +276,7 @@ export default function SelectedSongWindow({
               // convert duration to seconds if necessary
               duration={durationToSeconds(selected.duration)}
               coverUrl={selected.cover}
+              coverSize="compact"
               isFavorited={selected.favourite}
               // favorites button: use optimistic response for instant UI feedback
               onFavoriteClick={() => {
