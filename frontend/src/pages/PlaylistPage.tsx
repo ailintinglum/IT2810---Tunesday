@@ -6,8 +6,8 @@ import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
 import MainButton from "@/components/MainButton";
 import SelectedSongWindow from "@/components/SelectedSongWindow";
-import { useQuery } from "@apollo/client";
-import { GET_PLAYLIST_BY_NAME } from "@/apollo/queries";
+import { useQuery, useMutation } from "@apollo/client";
+import { GET_PLAYLIST_BY_NAME, REMOVE_SONG_FROM_PLAYLIST } from "@/apollo/queries";
 import type { Song } from "@/types/Song";
 import SongsTableList from "@/components/SongsTableList";
 
@@ -58,6 +58,33 @@ export default function PlaylistPage() {
   // Audio player hook for managing playback
   const { playing, currentSong, togglePlayPause, playSongById, next, previous, hasSongs, errorMessage } = useAudioPlayer(songs, shuffleOn,);
 
+  // removing songs from playlist
+  const [removeSongFromPlaylist] = useMutation(REMOVE_SONG_FROM_PLAYLIST, {
+    refetchQueries: [{ query: GET_PLAYLIST_BY_NAME, variables: { name: playlistName } }],
+  });
+
+  // Handler for removing a song from the playlist
+  const handleRemoveSong = async (song: Song) => {
+    if (!isCustom || !playlistData?.playlistByName?.id) {
+      console.log("Cannot remove song: isCustom =", isCustom, "playlistId =", playlistData?.playlistByName?.id);
+      return;
+    }
+    
+    
+    try {
+      const result = await removeSongFromPlaylist({
+        variables: {
+          playlistId: playlistData.playlistByName.id,
+          songId: song.id,
+        },
+      });
+      console.log("Remove song result:", result);
+    } catch (error: unknown) {
+      console.error("Full error removing song from playlist:", error);
+  
+    }
+  };
+
   const playAriaLabel = playing ? "Pause" : "Play";
   const shuffleTone = shuffleOn ? "orange" : "pink";
 
@@ -91,7 +118,7 @@ export default function PlaylistPage() {
         {/* Responsive Header */}
         <header className="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6 mb-6">
           {isCustom && (
-            <figure className="flex-shrink-0">
+            <figure className="shrink-0">
               {coverSrc ? (
                 <img
                   src={coverSrc}
@@ -110,7 +137,7 @@ export default function PlaylistPage() {
           <div className="min-w-0 flex-1">
             <h1
               id="playlist-heading"
-              className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl break-words"
+              className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl wrap-break-word"
             >
               {playlistName}
             </h1>
@@ -182,6 +209,8 @@ export default function PlaylistPage() {
               onSelect={onSelect}
               activeSongId={currentSong?.id ?? null}
               className="mt-2"
+              showRemoveButton={isCustom}
+              onRemoveSong={handleRemoveSong}
             />
           )}
         </SelectedSongWindow>
