@@ -732,6 +732,16 @@ export const resolvers = {
       const playlistsCol = db.collection<DbPlaylist>("playlists");
       const name = input.name?.trim();
 
+      if (!name) {
+        throw new Error("Playlist name cannot be empty");
+      }
+
+      // Check if a playlist with this name already exists
+      const existing = await playlistsCol.findOne({ name });
+      if (existing) {
+        throw new Error(`A playlist with the name "${name}" already exists`);
+      }
+
       const doc: Omit<DbPlaylist, "_id"> = {
         name,
         songIds: Array.isArray(input.songIds) ? input.songIds : [],
@@ -770,6 +780,57 @@ export const resolvers = {
         name: updated.name,
         songIds: updated.songIds ?? [],
         createdAt: updated.createdAt,
+      };
+    },
+
+    // Remove a song from a playlist by removing the songId from the songIds array
+    removeSongFromPlaylist: async (
+      _parent: unknown,
+      { playlistId, songId }: { playlistId: string; songId: string },
+      { db }: Context,
+    ): Promise<ApiPlaylist> => {
+      const playlistsCol = db.collection<DbPlaylist>("playlists");
+      const _id = new ObjectId(playlistId);
+
+      await playlistsCol.updateOne({ _id }, { $pull: { songIds: songId } });
+
+      const updated = await playlistsCol.findOne({ _id });
+      if (!updated) throw new Error("Playlist not found after update");
+
+      return {
+        id: updated._id.toHexString(),
+        name: updated.name,
+        songIds: updated.songIds ?? [],
+        createdAt: updated.createdAt,
+      };
+    },
+
+    // Delete a playlist by ID and return the deleted playlist
+    deletePlaylist: async (
+      _parent: unknown,
+      { id }: { id: string },
+      { db }: Context,
+    ): Promise<ApiPlaylist> => {
+      const playlistsCol = db.collection<DbPlaylist>("playlists");
+      const _id = new ObjectId(id);
+
+      // Find the playlist before deleting to return it
+      const existing = await playlistsCol.findOne({ _id });
+      if (!existing) {
+        throw new Error("Playlist not found");
+      }
+
+      // Delete the playlist
+      const result = await playlistsCol.deleteOne({ _id });
+      if (result.deletedCount === 0) {
+        throw new Error("Failed to delete playlist");
+      }
+
+      return {
+        id: existing._id.toHexString(),
+        name: existing.name,
+        songIds: existing.songIds ?? [],
+        createdAt: existing.createdAt,
       };
     },
 

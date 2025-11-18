@@ -129,6 +129,11 @@ export default function SearchResultsPage() {
   return (
     // The SearchResultsPage component uses the ResponsiveLayout component to maintain consistent layout and styling across the application.
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] pb-20 md:pb-0">
+      {/* Desktop search field */}
+      <section className="fixed top-18 right-20 z-50 hidden md:block" aria-label="Desktop search">
+        <SearchField onOpenChange={setIsSearchOpen} />
+      </section>
+
       {/* Desktop home button
       When on a desk top, ensure the button is visible in the top right corner*/}
       <aside className="fixed top-4 right-4 z-50 hidden md:block" aria-label="Navigate home">

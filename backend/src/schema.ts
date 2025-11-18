@@ -173,6 +173,10 @@ export const typeDefs = /* GraphQL */ `
     createPlaylist(input: CreatePlaylistInput!): Playlist!
     # Push an existing song into a playlist by ID.
     addSongToPlaylist(playlistId: ID!, songId: ID!): Playlist!
+    # Remove an existing song from a playlist by ID.
+    removeSongFromPlaylist(playlistId: ID!, songId: ID!): Playlist!
+    # Delete a playlist by ID.
+    deletePlaylist(id: ID!): Playlist!
     # Toggle the favourite flag for a given song.
     toggleFavourite(id: ID!): Song!
     # Record a play event so analytics remain accurate.
