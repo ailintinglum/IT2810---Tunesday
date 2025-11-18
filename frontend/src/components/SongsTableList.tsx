@@ -22,6 +22,7 @@ type Props = {
   error?: { message?: string } | null;
   onSelect?: (song: Song) => void;
   className?: string;
+  emptyStateMessage?: string;
   sortMode?: SongSortMode;
   onSortChange?: (mode: SongSortMode) => void;
   sortField?: SongSortField | null;
@@ -51,6 +52,7 @@ export default function SongsTableList({
   error,
   onSelect,
   className = "",
+  emptyStateMessage = "No songs available yet.",
   sortMode,
   onSortChange,
   sortField,
@@ -172,11 +174,10 @@ export default function SongsTableList({
       ) : songs.length === 0 ? (
         // Explicit empty state avoids an abrupt blank area when filters remove all songs.
         <article className="mt-10 text-center italic text-[#FFF6DF]/70">
-          <hr className="mb-8 h-px w-full bg-[#FC517C]" />
-          <p>No songs found.</p>
+          <p>{emptyStateMessage}</p>
         </article>
       ) : (
-        <ul className="mt-2">
+        <ul className="mt-0">
           {displayedSongs.map((song) => {
             const isActive = activeSongId === song.id;
             const softShade = isActive ? "text-[#FFC2D1]" : "text-[#FFF6DF]";
@@ -196,7 +197,7 @@ export default function SongsTableList({
                     type="button"
                     onClick={() => onSelect?.(song)}
                     aria-current={isActive ? "true" : undefined}
-                    className="grid flex-1 grid-cols-[minmax(0,1fr)_minmax(0,120px)] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-center gap-2 md:gap-4 py-3 text-left"
+                    className="grid flex-1 grid-cols-[minmax(0,1fr)_minmax(0,120px)] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-center gap-2 md:gap-4 py-3 text-left cursor-pointer"
                   >
                     <span className="flex items-center gap-5">
                       <img

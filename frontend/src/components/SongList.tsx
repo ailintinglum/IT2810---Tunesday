@@ -1,18 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useQuery } from "@apollo/client";
 import { GET_SONGS } from "../apollo/queries";
 import type { Song } from "../types/Song";
 import MainButton from "./MainButton";
 import { HiChevronRight } from "react-icons/hi2";
 import { useSidebar } from "../contexts/SidebarContext";
-
-type Props = {
-  genre: string;
-  onSelect?: (song: Song) => void;
-  loadMoreCount?: number;
-  rowIndex?: number;
-  totalRows?: number;
-};
 
 /**
  * The SongList component da horizontally scrollable list of songs under a category header.
@@ -32,6 +24,29 @@ type Props = {
  * For example, each song button has an aria-label that describes the song title and artist.
  * - For horizontal scrolling container, a role="group" and aria-label is added to describe the group of songs.
  */
+
+type Props = {
+  genre: string;
+  onSelect?: (song: Song) => void;
+  loadMoreCount?: number;
+  rowIndex?: number;
+  totalRows?: number;
+};
+
+// State for not showing duplicates when loading
+const uniqueSongsById = (songs: Song[]) => {
+  const seen = new Set<string>();
+  const unique: Song[] = [];
+
+  for (const song of songs) {
+    if (!song || !song.id || seen.has(song.id)) continue;
+    seen.add(song.id);
+    unique.push(song);
+  }
+
+  return unique;
+};
+
 export default function SongList({
   genre,
   onSelect,
@@ -66,7 +81,8 @@ export default function SongList({
     });
   }, [isOpen, initialCount, genre, refetch]);
 
-  const songs = (data?.songs?.songs as Song[]) || [];
+  const rawSongs = (data?.songs?.songs as Song[]) || [];
+  const songs = useMemo(() => uniqueSongsById(rawSongs), [rawSongs]);
   const totalCount = data?.songs?.totalCount ?? 0;
   const hasMore = songs.length < totalCount;
 
@@ -85,11 +101,15 @@ export default function SongList({
         updateQuery: (previousResult, { fetchMoreResult }) => {
           if (!fetchMoreResult) return previousResult;
 
+          const previousSongs = (previousResult?.songs?.songs as Song[]) || [];
+          const newSongs = (fetchMoreResult?.songs?.songs as Song[]) || [];
+
           return {
             ...previousResult,
             songs: {
               ...previousResult.songs,
-              songs: [...previousResult.songs.songs, ...fetchMoreResult.songs.songs],
+              ...fetchMoreResult.songs,
+              songs: uniqueSongsById([...previousSongs, ...newSongs]),
             },
           };
         },
@@ -102,7 +122,7 @@ export default function SongList({
   };
 
   const listClassNames =
-    "flex gap-1 md:gap-2 px-1 md:px-2 justify-start items-start w-full overflow-x-auto scrollbar-hide";
+    "flex gap-1 md:gap-2 px-1 md:px-2 justify-start items-start w-full overflow-x-auto overflow-y-hidden scrollbar-hide";
 
   const focusSongButton = (targetRow: number, songIndex: number) => {
     if (songIndex < 0) return false;
@@ -217,14 +237,18 @@ export default function SongList({
           </li>
         ))}
         {hasMore && (
-          <li className="flex flex-col h-60 items-center justify-center group">
+          <li className="flex flex-col h-60 items-center justify-center">
             <MainButton
+              sizeClassName="h-15 w-15" // size of sideways scroll button
               icon={() => (
                 <HiChevronRight
                   size={42}
-                  className={`transition-transform duration-300 mr-0 ${
-                    loadingMore ? "animate-pulse" : ""
-                  }`}
+                  className={[
+                    "transition-transform duration-300 mr-0 origin-center",
+                    loadingMore
+                      ? "animate-button-pulse-scale"
+                      : "group-hover:animate-button-pulse-scale group-hover:scale-125",
+                  ].join(" ")}
                   color="#FF7C2B"
                 />
               )}
@@ -233,7 +257,7 @@ export default function SongList({
               size="md"
               variant="plain"
               tone="pink"
-              className="group-hover:scale-110 transition-transform duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="group transition-transform duration-300 disabled:opacity-50 disabled:cursor-not-allowed hover:scale-110"
               aria-label={`Load more ${genre} songs`}
             />
             {loadingMore && <span className="text-xs text-gray-400 mt-1">Loading...</span>}
