@@ -773,6 +773,35 @@ export const resolvers = {
       };
     },
 
+    // Delete a playlist by ID and return the deleted playlist
+    deletePlaylist: async (
+      _parent: unknown,
+      { id }: { id: string },
+      { db }: Context,
+    ): Promise<ApiPlaylist> => {
+      const playlistsCol = db.collection<DbPlaylist>("playlists");
+      const _id = new ObjectId(id);
+
+      // Find the playlist before deleting to return it
+      const existing = await playlistsCol.findOne({ _id });
+      if (!existing) {
+        throw new Error("Playlist not found");
+      }
+
+      // Delete the playlist
+      const result = await playlistsCol.deleteOne({ _id });
+      if (result.deletedCount === 0) {
+        throw new Error("Failed to delete playlist");
+      }
+
+      return {
+        id: existing._id.toHexString(),
+        name: existing.name,
+        songIds: existing.songIds ?? [],
+        createdAt: existing.createdAt,
+      };
+    },
+
     // Persist a playback event so analytics resolvers can aggregate listening behaviour.
     logPlay: async (
       _parent: unknown,
