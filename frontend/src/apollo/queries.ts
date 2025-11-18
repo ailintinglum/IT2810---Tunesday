@@ -125,6 +125,26 @@ export const ADD_SONG_TO_PLAYLIST = gql`
   }
 `;
 
+export const DELETE_PLAYLIST = gql`
+  mutation DeletePlaylist($id: ID!) {
+    deletePlaylist(id: $id) {
+      id
+      name
+    }
+  }
+`;
+
+export const REMOVE_SONG_FROM_PLAYLIST = gql`
+  mutation RemoveSongFromPlaylist($playlistId: ID!, $songId: ID!) {
+    removeSongFromPlaylist(playlistId: $playlistId, songId: $songId) {
+      id
+      name
+      songIds
+      createdAt
+    }
+  }
+`;
+
 export const LOG_PLAY = gql`
   mutation LogPlay($songId: ID!, $durationSec: Int!) {
     logPlay(songId: $songId, durationSec: $durationSec)

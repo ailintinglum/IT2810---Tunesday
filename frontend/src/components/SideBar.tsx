@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeftFromLine, ArrowRightFromLine, Plus } from "lucide-react";
+import { ArrowLeftFromLine, ArrowRightFromLine, Plus, X } from "lucide-react";
 import { useSidebar } from "@/contexts/SidebarContext";
-import { useMutation, useQuery } from "@apollo/client";
-import { CREATE_PLAYLIST, GET_PLAYLISTS } from "@/apollo/queries";
+import { useMutation, useQuery, ApolloError } from "@apollo/client";
+import { CREATE_PLAYLIST, GET_PLAYLISTS, DELETE_PLAYLIST } from "@/apollo/queries";
 import PlaylistCreateSection from "./PlaylistCreateSection";
 import MainButton from "./MainButton";
 import type { Playlist } from "@/types/Playlist";
@@ -23,6 +23,7 @@ export default function SideBar() {
 
   // State for managing playlist creation form visibility
   const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
 
   // navigate function for routing to playlist pages
   const navigate = useNavigate();
@@ -32,14 +33,67 @@ export default function SideBar() {
   const [createPlaylist] = useMutation(CREATE_PLAYLIST, {
     refetchQueries: [{ query: GET_PLAYLISTS }],
   });
+  const [deletePlaylist] = useMutation(DELETE_PLAYLIST, {
+    refetchQueries: [{ query: GET_PLAYLISTS }],
+  });
 
   /**
    * handleAddPlaylist - handles adding a new playlist
    * @param name - the name of the playlist
    */
   async function handleAddPlaylist(name: string) {
-    await createPlaylist({ variables: { input: { name } } });
-    setCreating(false);
+    try {
+      setCreateError(null);
+      const result = await createPlaylist({ variables: { input: { name } } });
+      
+      // Check for GraphQL errors even if mutation didn't throw
+      if (result.errors && result.errors.length > 0) {
+        const message = result.errors[0].message;
+        setCreateError(message);
+        return;
+      }
+      
+      setCreating(false);
+    } catch (error: unknown) {
+      let message = "Failed to create playlist";
+      
+      // Handle Apollo GraphQL errors
+      if (error instanceof ApolloError) {
+        if (error.graphQLErrors && error.graphQLErrors.length > 0) {
+          message = error.graphQLErrors[0].message;
+        } else if (error.networkError) {
+          message = "Network error occurred";
+        } else if (error.message) {
+          message = error.message;
+        }
+      } else if (error && typeof error === "object" && "message" in error) {
+        message = String(error.message);
+      }
+      
+      setCreateError(message);
+    }
+  }
+
+  /**
+   * handleDeletePlaylist - handles deleting a playlist
+   * @param playlistId - the ID of the playlist to delete
+   * @param playlistName - the name of the playlist (for confirmation)
+   */
+  async function handleDeletePlaylist(
+    playlistId: string,
+    playlistName: string,
+    e: React.MouseEvent,
+  ) {
+    e.stopPropagation(); // Prevent navigation when clicking delete
+    
+    if (confirm(`Are you sure you want to delete the playlist "${playlistName}"?`)) {
+      try {
+        await deletePlaylist({ variables: { id: playlistId } });
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : "Unknown error";
+        alert(`Failed to delete playlist: ${message}`);
+      }
+    }
   }
 
   // Map playlists to the component's state
@@ -74,7 +128,7 @@ export default function SideBar() {
       {isOpen && (
         <>
           <section className="pt-15">
-            <header className="flex items-center justify-between mb-3 border-b-1 border-[#FF7C2B] pb-1">
+            <header className="flex items-center justify-between mb-3 border-b border-[#FF7C2B] pb-1">
               <h3 className="text-2xl text-[#FFF6DF] font-bold font-sans">MY PLAYLISTS</h3>
               {!creating && (
                 <MainButton
@@ -93,7 +147,11 @@ export default function SideBar() {
             <PlaylistCreateSection
               creating={creating}
               onAdd={handleAddPlaylist}
-              onCancel={() => setCreating(false)}
+              onCancel={() => {
+                setCreating(false);
+                setCreateError(null);
+              }}
+              error={createError || undefined}
             />
           </section>
 
@@ -110,31 +168,42 @@ export default function SideBar() {
               )}
               {playlists.map((pl) => (
                 <li key={pl.id}>
-                  <button
-                    type="button"
-                    className="group flex items-center gap-2 text-left w-full cursor-pointer rounded-lg px-1 py-1 hover:bg-[#242424] transition-colors"
-                    aria-label={`Go to playlist ${pl.name}`}
-                    title={`Go to playlist ${pl.name}`}
-                    onClick={() => navigate(`/playlist/custom/${encodeURIComponent(pl.name)}`)}
-                  >
-                    {pl.songs?.[0]?.cover ? (
-                      <img
-                        src={pl.songs[0].cover}
-                        alt={`${pl.name} cover`}
-                        aria-label="Playlist cover image"
-                        title="Playlist cover image"
-                        className="h-6 w-6 md:h-8 md:w-8 rounded-md object-cover bg-[#2E3335] group-hover:opacity-90 transition flex-shrink-0 cursor-pointer"
-                      />
-                    ) : (
-                      <span
-                        aria-hidden="true"
-                        className="h-6 w-6 md:h-8 md:w-8 rounded-md bg-[#2E3335] group-hover:opacity-90 transition flex-shrink-0"
-                      />
-                    )}
-                    <span className="text-[#FFF6DF] text-lg md:text-xl transition-colors truncate group-hover:text-[#FF7C2B] font-sans">
-                      {pl.name}
-                    </span>
-                  </button>
+                  <div className="group flex items-center gap-2 text-left w-full cursor-pointer rounded-lg px-1 py-1 hover:bg-[#242424] transition-colors relative">
+                    <button
+                      type="button"
+                      className="flex items-center gap-2 flex-1 min-w-0"
+                      aria-label={`Go to playlist ${pl.name}`}
+                      title={`Go to playlist ${pl.name}`}
+                      onClick={() => navigate(`/playlist/custom/${encodeURIComponent(pl.name)}`)}
+                    >
+                      {pl.songs?.[0]?.cover ? (
+                        <img
+                          src={pl.songs[0].cover}
+                          alt={`${pl.name} cover`}
+                          aria-label="Playlist cover image"
+                          title="Playlist cover image"
+                          className="h-6 w-6 md:h-8 md:w-8 rounded-md object-cover bg-[#2E3335] group-hover:opacity-90 transition shrink-0 cursor-pointer"
+                        />
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          className="h-6 w-6 md:h-8 md:w-8 rounded-md bg-[#2E3335] group-hover:opacity-90 transition shrink-0"
+                        />
+                      )}
+                      <span className="text-[#FFF6DF] text-lg md:text-xl transition-colors truncate group-hover:text-[#FF7C2B] font-sans">
+                        {pl.name}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-red-500/20 rounded text-red-400 hover:text-red-300 shrink-0"
+                      aria-label={`Delete playlist ${pl.name}`}
+                      title={`Delete playlist ${pl.name}`}
+                      onClick={(e) => handleDeletePlaylist(pl.id, pl.name, e)}
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>
