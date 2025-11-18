@@ -70,15 +70,17 @@ export default function PlaylistPage() {
 
   const displaySongs = useMemo(() => {
     if (!shuffleOn || !playbackQueue || playbackQueue.length === 0) return songs;
-    const queue = playbackQueue.filter((song): song is Song => Boolean(song));
+    const queue: Song[] = playbackQueue.filter((song: Song | undefined): song is Song =>
+      Boolean(song),
+    );
     const orderedIds = queue.map((song) => song.id);
     const orderedIdSet = new Set(orderedIds);
 
     const orderedSongs: Song[] = orderedIds
-      .map((id) => songs.find((song) => song.id === id))
+      .map((id) => songs.find((song: { id: string; }) => song.id === id))
       .filter((song): song is Song => Boolean(song));
 
-    const remainingSongs = songs.filter((song) => !orderedIdSet.has(song.id));
+    const remainingSongs = songs.filter((song: { id: string; }) => !orderedIdSet.has(song.id));
 
     return [...orderedSongs, ...remainingSongs];
   }, [songs, shuffleOn, playbackQueue]);
