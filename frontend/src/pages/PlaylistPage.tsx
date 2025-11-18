@@ -114,6 +114,33 @@ export default function PlaylistPage() {
     }
   };
 
+  // removing songs from playlist
+  const [removeSongFromPlaylist] = useMutation(REMOVE_SONG_FROM_PLAYLIST, {
+    refetchQueries: [{ query: GET_PLAYLIST_BY_NAME, variables: { name: playlistName } }],
+  });
+
+  // Handler for removing a song from the playlist
+  const handleRemoveSong = async (song: Song) => {
+    if (!isCustom || !playlistData?.playlistByName?.id) {
+      console.log("Cannot remove song: isCustom =", isCustom, "playlistId =", playlistData?.playlistByName?.id);
+      return;
+    }
+    
+    
+    try {
+      const result = await removeSongFromPlaylist({
+        variables: {
+          playlistId: playlistData.playlistByName.id,
+          songId: song.id,
+        },
+      });
+      console.log("Remove song result:", result);
+    } catch (error: unknown) {
+      console.error("Full error removing song from playlist:", error);
+  
+    }
+  };
+
   const playAriaLabel = playing ? "Pause" : "Play";
   const shuffleTone = shuffleOn ? "orange" : "pink";
 
@@ -239,6 +266,7 @@ export default function PlaylistPage() {
               activeSongId={currentSong?.id ?? null}
               className="mt-2"
               emptyStateMessage={playlistEmptyStateMessage}
+
               showRemoveButton={isCustom}
               onRemoveSong={handleRemoveSong}
             />
