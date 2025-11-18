@@ -117,8 +117,8 @@ export default function MyPlaylists() {
   const playlists: Playlist[] = data?.playlists ?? [];
 
   return (
-    <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] font-bold pb-20 md:pb-0">
-      <aside className="fixed top-4 right-4 z-50 hidden md:block" aria-label="Navigate home">
+    <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] font-bold pb-20">
+      <aside className="fixed top-4 right-4 z-50 hidden lg:block" aria-label="Navigate home">
         <MainButton
           onClick={goHome}
           aria-label="Go back to homepage"
@@ -132,12 +132,13 @@ export default function MyPlaylists() {
           icon={(iconSize) => <Home size={iconSize} />}
         />
       </aside>
-      <main className="w-full py-8 px-4" aria-labelledby="my-playlists-heading">
+      <main className="w-full py-8 px-4 overflow-x-hidden" aria-labelledby="my-playlists-heading">
         {/* Header med tittel og knapp side ved side */}
-        <header className="flex items-center gap-4 mb-6">
+        <header className="flex w-full flex-wrap items-center justify-between gap-3 mb-6 border-b border-[#FC517C]/30 pb-3">
           <h1
             id="my-playlists-heading"
-            className="whitespace-nowrap leading-relaxed md:leading-none font-extrabold tracking-wide md:tracking-wide text-xl sm:text-2xl md:text-3xl lg:text-3xl text-[#FFF6DF]"
+            className="flex-1 min-w-0 whitespace-nowrap leading-tight font-extrabold tracking-wide text-[#FFF6DF]"
+            style={{ fontSize: "clamp(1.25rem, 8vw, 3rem)" }}
           >
             MY PLAYLIST
           </h1>
@@ -145,7 +146,7 @@ export default function MyPlaylists() {
             <MainButton
               onClick={() => setCreating(true)}
               aria-label="Create playlist"
-              className="shrink-0 -mt-1"
+              className="shrink-0 -mt-1 h-8 w-8 md:h-10 md:w-10"
               size="xs"
               tone="orange"
               variant="outlineFill"

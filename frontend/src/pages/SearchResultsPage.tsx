@@ -138,7 +138,7 @@ export default function SearchResultsPage() {
 
       {/* Desktop home button
       When on a desk top, ensure the button is visible in the top right corner*/}
-      <aside className="fixed top-4 right-4 z-50 hidden md:block" aria-label="Navigate home">
+      <aside className="fixed top-4 right-4 z-50 hidden lg:block" aria-label="Navigate home">
         <MainButton
           onClick={goHome}
           aria-label="Go back to homepage"
