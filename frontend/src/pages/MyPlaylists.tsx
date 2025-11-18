@@ -4,9 +4,10 @@ import { Plus, Home } from "lucide-react";
 import PlaylistCreateSection from "../components/PlaylistCreateSection";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
 import type { Playlist } from "@/types/Playlist";
-import { GET_PLAYLISTS, CREATE_PLAYLIST } from "@/apollo/queries";
+import { GET_PLAYLISTS, CREATE_PLAYLIST, DELETE_PLAYLIST } from "@/apollo/queries";
 import { useMutation, useQuery, ApolloError } from "@apollo/client";
 import MainButton from "@/components/MainButton";
+import { X } from "lucide-react";
 
 /**
  * MyPlaylists is the page that shows all the user's playlists.
@@ -46,6 +47,11 @@ export default function MyPlaylists() {
   const [createPlaylist] = useMutation(CREATE_PLAYLIST, {
     refetchQueries: [{ query: GET_PLAYLISTS }],
   });
+  
+  // Mutation to delete a playlist
+  const [deletePlaylist] = useMutation(DELETE_PLAYLIST, {
+    refetchQueries: [{ query: GET_PLAYLISTS }],
+  });
 
   /**
    * handleAddPlaylist - handles adding a new playlist
@@ -82,6 +88,28 @@ export default function MyPlaylists() {
       }
       
       setCreateError(message);
+    }
+  }
+
+  /**
+   * handleDeletePlaylist - handles deleting a playlist
+   * @param playlistId - the ID of the playlist to delete
+   * @param playlistName - the name of the playlist (for confirmation)
+   */
+  async function handleDeletePlaylist(
+    playlistId: string,
+    playlistName: string,
+    e: React.MouseEvent,
+  ) {
+    e.stopPropagation(); // Prevent navigation when clicking delete
+    
+    if (confirm(`Are you sure you want to delete the playlist "${playlistName}"?`)) {
+      try {
+        await deletePlaylist({ variables: { id: playlistId } });
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : "Unknown error";
+        alert(`Failed to delete playlist: ${message}`);
+      }
     }
   }
 
@@ -136,28 +164,41 @@ export default function MyPlaylists() {
           error={createError || undefined}
         />
 
-        {loading && <p className="text-[#FFF6DF]/70">Loading playlists...</p>}
-        {error && <p className="text-red-400">Failed to load playlists</p>}
+        {loading && <p className="text-[#FFF6DF]/70 font-sans">Loading playlists...</p>}
+        {error && <p className="text-red-400 font-sans">Failed to load playlists</p>}
 
         <ul className="space-y-2 mt-6 w-full">
           {playlists.map((playlist) => (
-            <li
-              key={playlist.id}
-              className="flex items-center gap-3 p-3 rounded bg-[#232628] hover:bg-[#2E3335] cursor-pointer transition w-full"
-              onClick={() => navigate(`/playlist/custom/${encodeURIComponent(playlist.name)}`)}
-            >
-              {playlist.songs?.[0]?.cover ? (
-                <img
-                  src={playlist.songs[0].cover}
-                  alt={`${playlist.name} cover`}
-                  className="w-10 h-10 rounded object-cover"
-                />
-              ) : (
-                <span className="w-10 h-10 bg-[#444] rounded flex items-center justify-center text-xl text-[#FFF6DF] font-bold">
-                  {playlist.name[0]?.toUpperCase()}
-                </span>
-              )}
-              <span className="text-lg text-[#FFF6DF] font-semibold">{playlist.name}</span>
+            <li key={playlist.id}>
+              <div className="group flex items-center gap-3 p-3 rounded bg-[#232628] hover:bg-[#2E3335] cursor-pointer transition w-full relative">
+                <button
+                  type="button"
+                  className="flex items-center gap-3 flex-1 min-w-0"
+                  onClick={() => navigate(`/playlist/custom/${encodeURIComponent(playlist.name)}`)}
+                >
+                  {playlist.songs?.[0]?.cover ? (
+                    <img
+                      src={playlist.songs[0].cover}
+                      alt={`${playlist.name} cover`}
+                      className="w-10 h-10 rounded object-cover"
+                    />
+                  ) : (
+                    <span className="w-10 h-10 bg-[#444] rounded flex items-center justify-center text-xl text-[#FFF6DF] font-bold">
+                      {playlist.name[0]?.toUpperCase()}
+                    </span>
+                  )}
+                  <span className="text-lg text-[#FFF6DF] font-semibold">{playlist.name}</span>
+                </button>
+                <button
+                  type="button"
+                  className="opacity-100 xl:opacity-0 xl:group-hover:opacity-100 transition-opacity p-1 hover:bg-red-500/20 rounded text-red-400 hover:text-red-300 shrink-0"
+                  aria-label={`Delete playlist ${playlist.name}`}
+                  title={`Delete playlist ${playlist.name}`}
+                  onClick={(e) => handleDeletePlaylist(playlist.id, playlist.name, e)}
+                >
+                  <X size={24} />
+                </button>
+              </div>
             </li>
           ))}
         </ul>

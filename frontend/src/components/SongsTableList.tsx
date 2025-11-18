@@ -217,7 +217,7 @@ export default function SongsTableList({
                   {showRemoveButton && (
                     <button
                       type="button"
-                      className={`opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity p-2 mr-2 rounded shrink-0 ${
+                      className={`opacity-100 xl:opacity-0 xl:group-hover:opacity-100 transition-opacity p-2 mr-2 rounded shrink-0 ${
                         removeButtonIcon === "heart"
                           ? "hover:bg-red-500/20 text-red-500 hover:text-red-400"
                           : "hover:bg-red-500/20 text-red-400 hover:text-red-300"
@@ -232,7 +232,7 @@ export default function SongsTableList({
                       {removeButtonIcon === "heart" ? (
                         <Heart size={24} fill="currentColor" />
                       ) : (
-                        <X size={16} />
+                        <X size={24} />
                       )}
                     </button>
                   )}
