@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { useSidebar } from "@/contexts/SidebarContext";
 import { useMutation, useQuery, ApolloError } from "@apollo/client";
 import { CREATE_PLAYLIST, GET_PLAYLISTS, DELETE_PLAYLIST } from "@/apollo/queries";
@@ -45,18 +45,18 @@ export default function SideBar() {
     try {
       setCreateError(null);
       const result = await createPlaylist({ variables: { input: { name } } });
-      
+
       // Check for GraphQL errors even if mutation didn't throw
       if (result.errors && result.errors.length > 0) {
         const message = result.errors[0].message;
         setCreateError(message);
         return;
       }
-      
+
       setCreating(false);
     } catch (error: unknown) {
       let message = "Failed to create playlist";
-      
+
       // Handle Apollo GraphQL errors
       if (error instanceof ApolloError) {
         if (error.graphQLErrors && error.graphQLErrors.length > 0) {
@@ -69,7 +69,7 @@ export default function SideBar() {
       } else if (error && typeof error === "object" && "message" in error) {
         message = String(error.message);
       }
-      
+
       setCreateError(message);
     }
   }
@@ -85,7 +85,7 @@ export default function SideBar() {
     e: React.MouseEvent,
   ) {
     e.stopPropagation(); // Prevent navigation when clicking delete
-    
+
     if (confirm(`Are you sure you want to delete the playlist "${playlistName}"?`)) {
       try {
         await deletePlaylist({ variables: { id: playlistId } });

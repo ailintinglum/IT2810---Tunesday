@@ -48,6 +48,7 @@ export default function SelectedSongWindow({
   const [menuOpen, setMenuOpen] = useState(false);
   const modalRef = useRef<HTMLElement | null>(null);
   const [showLikedFeedback, setShowLikedFeedback] = useState(false);
+  const [showRemovedFeedback, setShowRemovedFeedback] = useState(false);
   const [showAddedFeedback, setShowAddedFeedback] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -282,7 +283,10 @@ export default function SelectedSongWindow({
               onFavoriteClick={() => {
                 if (!selected.favourite) {
                   setShowLikedFeedback(true);
-                  setTimeout(() => setShowLikedFeedback(false), 2000);
+                  setTimeout(() => setShowLikedFeedback(false), 1000);
+                } else {
+                  setShowRemovedFeedback(true);
+                  setTimeout(() => setShowRemovedFeedback(false), 1000);
                 }
 
                 toggleFavourite({
@@ -433,6 +437,11 @@ export default function SelectedSongWindow({
             {showLikedFeedback && (
               <div className="absolute top-10 -right-16 text-[#FC517C] px-2 py-1 rounded-md text-xl font-semibold shadow-lg animate-fade-in z-10 tracking-wide">
                 LIKED
+              </div>
+            )}
+            {showRemovedFeedback && (
+              <div className="absolute top-10 -right-22 text-[#FC517C] px-2 py-1 rounded-md text-xl font-semibold shadow-lg animate-fade-in z-10 tracking-wide">
+                UNLIKED
               </div>
             )}
 

@@ -176,7 +176,7 @@ export default function SongsTableList({
           <p>No songs found.</p>
         </article>
       ) : (
-        <ul className="mt-2">
+        <ul className="mt-0">
           {displayedSongs.map((song) => {
             const isActive = activeSongId === song.id;
             const softShade = isActive ? "text-[#FFC2D1]" : "text-[#FFF6DF]";
@@ -196,7 +196,7 @@ export default function SongsTableList({
                     type="button"
                     onClick={() => onSelect?.(song)}
                     aria-current={isActive ? "true" : undefined}
-                    className="grid flex-1 grid-cols-[minmax(0,1fr)_minmax(0,120px)] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-center gap-2 md:gap-4 py-3 text-left"
+                    className="grid flex-1 grid-cols-[minmax(0,1fr)_minmax(0,120px)] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-center gap-2 md:gap-4 py-3 text-left cursor-pointer"
                   >
                     <span className="flex items-center gap-5">
                       <img

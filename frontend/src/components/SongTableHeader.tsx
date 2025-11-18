@@ -155,6 +155,8 @@ export default function SongTableHeader({
           .filter(Boolean)
           .join(" ");
         const menuIsOpen = openColumn === column;
+        const isColumnSorted =
+          column === "TITLE" ? activeSortMode === "TITLE_ASC" : activeSortField === column;
 
         return (
           <li
@@ -174,7 +176,7 @@ export default function SongTableHeader({
             >
               <span
                 className={`block transition-transform duration-150 ease-out ${
-                  menuIsOpen ? "rotate-90" : "rotate-0"
+                  isColumnSorted ? "rotate-90" : "rotate-0"
                 }`}
                 style={{
                   display: "block",
@@ -198,7 +200,7 @@ export default function SongTableHeader({
                   role="menuitemradio"
                   aria-checked={isBestMatchActive(column)}
                   onClick={() => handleOptionClick(column, "BEST_MATCH")}
-                  className={`flex w-full items-center justify-between px-4 py-2 uppercase tracking-wide transition ${
+                  className={`flex w-full items-center justify-between px-4 py-2 uppercase tracking-wide transition cursor-pointer ${
                     isBestMatchActive(column) ? "bg-[#2C1F26] text-[#FFF6DF]" : "hover:bg-white/5"
                   }`}
                 >
@@ -209,7 +211,7 @@ export default function SongTableHeader({
                   role="menuitemradio"
                   aria-checked={isAZActive(column)}
                   onClick={() => handleOptionClick(column, "A_Z")}
-                  className={`flex w-full items-center justify-between px-4 py-2 uppercase tracking-wide transition ${
+                  className={`flex w-full items-center justify-between px-4 py-2 uppercase tracking-wide transition cursor-pointer ${
                     isAZActive(column) ? "bg-[#2C1F26] text-[#FFF6DF]" : "hover:bg-white/5"
                   }`}
                 >
