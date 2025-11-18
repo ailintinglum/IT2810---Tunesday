@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeftFromLine, ArrowRightFromLine, Plus, X } from "lucide-react";
 import { useSidebar } from "@/contexts/SidebarContext";
-import { useMutation, useQuery } from "@apollo/client";
+import { useMutation, useQuery, ApolloError } from "@apollo/client";
 import { CREATE_PLAYLIST, GET_PLAYLISTS, DELETE_PLAYLIST } from "@/apollo/queries";
 import PlaylistCreateSection from "./PlaylistCreateSection";
 import MainButton from "./MainButton";
@@ -23,6 +23,7 @@ export default function SideBar() {
 
   // State for managing playlist creation form visibility
   const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
 
   // navigate function for routing to playlist pages
   const navigate = useNavigate();
@@ -41,8 +42,59 @@ export default function SideBar() {
    * @param name - the name of the playlist
    */
   async function handleAddPlaylist(name: string) {
-    await createPlaylist({ variables: { input: { name } } });
-    setCreating(false);
+    console.log("=== STARTING PLAYLIST CREATION ===");
+    console.log("Creating playlist with name:", name);
+    console.log("Current createError state:", createError);
+    
+    try {
+      setCreateError(null);
+      console.log("About to call createPlaylist mutation");
+      const result = await createPlaylist({ variables: { input: { name } } });
+      console.log("Mutation result:", result);
+      
+      // Check for GraphQL errors even if mutation didn't throw
+      if (result.errors && result.errors.length > 0) {
+        console.log("GraphQL errors found in result:", result.errors);
+        const message = result.errors[0].message;
+        console.log("Setting error from result:", message);
+        setCreateError(message);
+        return;
+      }
+      
+      console.log("Playlist created successfully");
+      setCreating(false);
+    } catch (error: unknown) {
+      console.log("=== ERROR CAUGHT ===");
+      console.error("Full error object:", error);
+      console.error("Error type:", typeof error);
+      console.error("Error instanceof ApolloError:", error instanceof ApolloError);
+      
+      let message = "Failed to create playlist";
+      
+      // Handle Apollo GraphQL errors
+      if (error instanceof ApolloError) {
+        console.log("Processing Apollo error");
+        console.log("GraphQL errors:", error.graphQLErrors);
+        console.log("Network error:", error.networkError);
+        if (error.graphQLErrors && error.graphQLErrors.length > 0) {
+          message = error.graphQLErrors[0].message;
+          console.log("Using GraphQL error message:", message);
+        } else if (error.networkError) {
+          message = "Network error occurred";
+        } else if (error.message) {
+          message = error.message;
+        }
+      } else if (error && typeof error === "object" && "message" in error) {
+        message = String(error.message);
+        console.log("Using generic error message:", message);
+      }
+      
+      console.log("Final error message to set:", message);
+      setCreateError(message);
+      console.log("After setCreateError, state should be:", message);
+    }
+    
+    console.log("=== END PLAYLIST CREATION ===");
   }
 
   /**
@@ -118,7 +170,11 @@ export default function SideBar() {
             <PlaylistCreateSection
               creating={creating}
               onAdd={handleAddPlaylist}
-              onCancel={() => setCreating(false)}
+              onCancel={() => {
+                setCreating(false);
+                setCreateError(null);
+              }}
+              error={createError || undefined}
             />
           </section>
 
