@@ -39,8 +39,6 @@ export default function PlaylistCreateSection({
 }: PlaylistCreateSectionProps) {
   const [name, setName] = useState("");
 
-  console.log("PlaylistCreateSection rendered with error:", error);
-
   if (!creating) return null;
 
   // Handle form submission to add a new playlist
