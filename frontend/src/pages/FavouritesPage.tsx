@@ -77,21 +77,19 @@ export default function FavouritesPage() {
               songs={favouriteSongs}
               loading={loading}
               error={error}
+              emptyState={
+                <article className="mt-10 text-center text-[#FFF6DF]/80">
+                  <hr className="mb-6 h-px w-full bg-[#FC517C] border-0" />
+                  <p className="text-xl font-semibold">You have not added any favourites songs yet</p>
+                </article>
+              }
               onSelect={onSelect}
               className="mt-6"
             />
           )}
         </SelectedSongWindow>
 
-        {!loading && favouriteSongs.length === 0 && (
-          <p className="mt-12 text-center text-2xl text-[#FFF6DF]/70">
-            You haven't added any favourite songs yet ❤️
-          </p>
-        )}
-
-        {error && (
-          <p className="text-red-400 text-lg font-mono mt-6">{String(error.message)}</p>
-        )}
+        {error && <p className="text-red-400 text-lg font-mono mt-6">{String(error.message)}</p>}
       </main>
     </ResponsiveLayout>
   );

@@ -54,6 +54,12 @@ export default function PlaylistPage() {
   const loading = isCustom ? loadingPl : loadingAll;
   const error = isCustom ? errorPl : errorAll;
   const coverSrc = isCustom ? songs.find((s: Song) => s.cover)?.cover : null;
+  const emptyPlaylistState = (
+    <article className="mt-10 text-center text-[#FFF6DF]/80">
+      <hr className="mb-6 h-px w-full bg-[#FC517C] border-0" />
+      <p className="text-xl font-semibold">This playlist is empty</p>
+    </article>
+  );
 
   // Audio player hook for managing playback
   const { playing, currentSong, togglePlayPause, playSongById, next, previous, hasSongs, errorMessage } = useAudioPlayer(songs, shuffleOn,);
@@ -179,6 +185,7 @@ export default function PlaylistPage() {
               songs={songs}
               loading={loading}
               error={error as { message?: string } | null}
+              emptyState={emptyPlaylistState}
               onSelect={onSelect}
               activeSongId={currentSong?.id ?? null}
               className="mt-2"
