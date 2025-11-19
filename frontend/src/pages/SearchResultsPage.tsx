@@ -136,8 +136,7 @@ export default function SearchResultsPage() {
         <SearchField onOpenChange={setIsSearchOpen} />
       </section>
 
-      {/* Desktop home button
-      When on a desk top, ensure the button is visible in the top right corner*/}
+      {/* Desktop home button */}
       <aside className="fixed top-4 right-4 z-50 hidden lg:block" aria-label="Navigate home">
         <MainButton
           onClick={goHome}
@@ -166,14 +165,14 @@ export default function SearchResultsPage() {
         aria-labelledby="search-results-heading"
       >
         {/* Title + result count */}
-        <header className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-2 sm:gap-4 flex-wrap mt-10">
+        <header className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-2 lg:gap-4 flex-wrap mt-10">
           <h1
             id="search-results-heading"
-            className="w-full text-left font-normal tracking-wide text-lg sm:text-2xl md:text-3xl lg:text-4xl leading-tight break-words"
+            className="w-full lg:w-auto text-left font-normal tracking-wide text-lg sm:text-2xl md:text-3xl lg:text-4xl leading-tight break-words"
           >
             {query ? `RESULTS FOR "${query}"` : "SEARCH"}
           </h1>
-          <p className="text-[#FFF6DF]/70 text-base sm:text-lg md:text-xl self-start sm:self-end pb-1 sm:pb-2 whitespace-nowrap">
+          <p className="text-[#FFF6DF]/70 text-base sm:text-lg md:text-xl self-start lg:self-end pb-1 lg:pb-2 whitespace-nowrap lg:ml-auto">
             {loading ? "" : `${totalCount} result${totalCount === 1 ? "" : "s"}`}
           </p>
         </header>
