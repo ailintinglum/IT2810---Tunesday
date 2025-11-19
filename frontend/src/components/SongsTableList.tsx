@@ -197,9 +197,9 @@ export default function SongsTableList({
                     type="button"
                     onClick={() => onSelect?.(song)}
                     aria-current={isActive ? "true" : undefined}
-                    className="grid flex-1 grid-cols-[minmax(0,1fr)_minmax(0,120px)] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-center gap-2 md:gap-4 py-3 text-left cursor-pointer"
+                    className="grid flex-1 grid-cols-[minmax(0,1fr)_minmax(0,120px)] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-center gap-2 md:gap-4 py-3 text-left cursor-pointer pl-0"
                   >
-                    <span className="flex items-center gap-5">
+                    <span className="flex items-center gap-5 pr-2">
                       <img
                         src={song.cover}
                         alt=""
@@ -207,11 +207,17 @@ export default function SongsTableList({
                       />
                       <span className={`font-sans font-bold ${softShade}`}>{song.title}</span>
                     </span>
-                    <span className={`font-sans  ${softShade}`}>{song.artist ?? "—"}</span>
-                    <span className={["hidden md:block font-sans ", softShade].join(" ")}>
+                    <span className={`font-sans ${softShade} text-left pl-5`}>
+                      {song.artist ?? "—"}
+                    </span>
+                    <span
+                      className={["hidden md:block font-sans text-left pl-8", softShade].join(" ")}
+                    >
                       {song.album ?? "—"}
                     </span>
-                    <span className={["hidden md:block font-sans ", softShade].join(" ")}>
+                    <span
+                      className={["hidden md:block font-sans text-left pl-10", softShade].join(" ")}
+                    >
                       {song.genre ?? "—"}
                     </span>
                   </button>
@@ -220,7 +226,7 @@ export default function SongsTableList({
                       type="button"
                       className={`opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity p-2 mr-2 rounded shrink-0 ${
                         removeButtonIcon === "heart"
-                          ? "hover:bg-red-500/20 text-red-500 hover:text-red-400"
+                          ? "hover:bg-[#FC517C]/20 text-[#FC517C] hover:text-[#FC517C]/80"
                           : "hover:bg-red-500/20 text-red-400 hover:text-red-300"
                       }`}
                       aria-label={`${removeButtonLabel} ${song.title}`}
