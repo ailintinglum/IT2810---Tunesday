@@ -1,5 +1,5 @@
 import SongList from "@/components/SongList";
-import type { Song } from "../types/Song";
+import type { Song } from "@/types/Song";
 import React from "react";
 
 /**

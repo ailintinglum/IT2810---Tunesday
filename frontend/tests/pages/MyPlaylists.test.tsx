@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import MyPlaylists from "../../src/pages/MyPlaylists";
+import MyPlaylists from "@/pages/MyPlaylists";
 /**
  * MyPlaylists page test suite ensures expected behaviour remains stable.
  */
@@ -26,12 +26,12 @@ vi.mock("react-router-dom", async (importOriginal) => {
   };
 });
 
-vi.mock("../../src/components/ResponsiveLayout", () => ({
+vi.mock("@/components/ResponsiveLayout", () => ({
   __esModule: true,
   default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
-vi.mock("../../src/components/MainButton", () => ({
+vi.mock("@/components/MainButton", () => ({
   __esModule: true,
   default: ({
     onClick,
@@ -49,7 +49,7 @@ vi.mock("../../src/components/MainButton", () => ({
   ),
 }));
 
-vi.mock("../../src/components/PlaylistCreateSection", () => ({
+vi.mock("@/components/PlaylistCreateSection", () => ({
   __esModule: true,
   default: ({ creating, onAdd }: { creating: boolean; onAdd: (name: string) => void }) => (
     <div data-testid="create-section">

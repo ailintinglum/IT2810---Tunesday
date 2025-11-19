@@ -1,11 +1,11 @@
-import type { Song } from "../types/Song";
+import type { Song } from "@/types/Song";
 import { useState, useRef, useEffect, useCallback, type ReactNode } from "react";
 import { Plus, Play, Pause } from "lucide-react";
 import SongCard from "./SongCard";
 import MainButton from "./MainButton";
 import { useMutation, useQuery } from "@apollo/client";
 import type { Reference } from "@apollo/client";
-import { GET_PLAYLISTS, ADD_SONG_TO_PLAYLIST, TOGGLE_FAVOURITE } from "../apollo/queries";
+import { GET_PLAYLISTS, ADD_SONG_TO_PLAYLIST, TOGGLE_FAVOURITE } from "@/apollo/queries";
 
 /**
  * Props for SelectedSongWindow component

@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ListeningChart, addSecondsIfValid, isValidHour } from "../../src/components/ListeningChart";
+import { ListeningChart, addSecondsIfValid, isValidHour } from "@/components/ListeningChart";
 
 /**
  * Validates that the chart aggregates listening data correctly and

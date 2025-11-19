@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import SideBar from "../../src/components/SideBar";
-import { SidebarProvider } from "../../src/contexts/SidebarContext";
+import SideBar from "@/components/SideBar";
+import { SidebarProvider } from "@/contexts/SidebarContext";
 import { MemoryRouter } from "react-router-dom";
 
 /**

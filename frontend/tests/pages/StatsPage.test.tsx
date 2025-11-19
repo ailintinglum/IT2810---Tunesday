@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import StatsPage from "../../src/pages/StatsPage";
+import StatsPage from "@/pages/StatsPage";
 /**
  * StatsPage page test suite ensures expected behaviour remains stable.
  */
@@ -12,8 +12,8 @@ const topSongSpy = vi.fn();
 const topArtistsSpy = vi.fn();
 const listeningChartSpy = vi.fn();
 
-vi.mock("../../src/apollo/queries", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../src/apollo/queries")>();
+vi.mock("@/apollo/queries", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/apollo/queries")>();
   return {
     ...actual,
     useMonthlyStats: (...args: Parameters<typeof mockUseMonthlyStats>) =>
@@ -29,12 +29,12 @@ vi.mock("react-router-dom", async (importOriginal) => {
   };
 });
 
-vi.mock("../../src/components/ResponsiveLayout", () => ({
+vi.mock("@/components/ResponsiveLayout", () => ({
   __esModule: true,
   default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
-vi.mock("../../src/components/MainButton", () => ({
+vi.mock("@/components/MainButton", () => ({
   __esModule: true,
   default: ({
     onClick,
@@ -52,7 +52,7 @@ vi.mock("../../src/components/MainButton", () => ({
   ),
 }));
 
-vi.mock("../../src/components/TopSongCard", () => ({
+vi.mock("@/components/TopSongCard", () => ({
   __esModule: true,
   TopSongCard: (props: unknown) => {
     topSongSpy(props);
@@ -60,7 +60,7 @@ vi.mock("../../src/components/TopSongCard", () => ({
   },
 }));
 
-vi.mock("../../src/components/TopArtists", () => ({
+vi.mock("@/components/TopArtists", () => ({
   __esModule: true,
   TopArtistsList: (props: unknown) => {
     topArtistsSpy(props);
@@ -68,7 +68,7 @@ vi.mock("../../src/components/TopArtists", () => ({
   },
 }));
 
-vi.mock("../../src/components/ListeningChart", () => ({
+vi.mock("@/components/ListeningChart", () => ({
   __esModule: true,
   ListeningChart: (props: unknown) => {
     listeningChartSpy(props);

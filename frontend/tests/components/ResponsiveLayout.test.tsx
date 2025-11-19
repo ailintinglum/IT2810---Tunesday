@@ -16,7 +16,7 @@ beforeEach(() => {
 
 // Helper function that mocks the sidebar state (open/closed) and renders the layout
 async function renderWithIsOpen(isOpen: boolean) {
-  vi.doMock("../../src/contexts/SidebarContext", () => ({
+  vi.doMock("@/contexts/SidebarContext", () => ({
     useSidebar: () => ({
       isOpen,
       setIsOpen: vi.fn(),
@@ -25,7 +25,7 @@ async function renderWithIsOpen(isOpen: boolean) {
   }));
 
   // Import after mocking so the mock is applied correctly
-  const { default: ResponsiveLayout } = await import("../../src/components/ResponsiveLayout");
+  const { default: ResponsiveLayout } = await import("@/components/ResponsiveLayout");
   return render(
     <ResponsiveLayout>
       <div>content</div>

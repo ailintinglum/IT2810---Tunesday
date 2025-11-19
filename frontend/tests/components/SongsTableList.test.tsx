@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import SongsTableList from "../../src/components/SongsTableList";
-import type { Song } from "../../src/types/Song";
+import SongsTableList from "@/components/SongsTableList";
+import type { Song } from "@/types/Song";
 
 /**
  * Covers list rendering, local sorting, and active-row highlighting for the tabular view.

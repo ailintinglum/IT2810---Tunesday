@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, Home } from "lucide-react";
-import PlaylistCreateSection from "../components/PlaylistCreateSection";
+import PlaylistCreateSection from "@/components/PlaylistCreateSection";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
 import type { Playlist } from "@/types/Playlist";
 import { GET_PLAYLISTS, CREATE_PLAYLIST, DELETE_PLAYLIST } from "@/apollo/queries";

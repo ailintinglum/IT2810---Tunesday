@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import SelectedSongWindow from "../../src/components/SelectedSongWindow";
-import type { Song } from "../../src/types/Song";
-import { ADD_SONG_TO_PLAYLIST, TOGGLE_FAVOURITE } from "../../src/apollo/queries";
+import SelectedSongWindow from "@/components/SelectedSongWindow";
+import type { Song } from "@/types/Song";
+import { ADD_SONG_TO_PLAYLIST, TOGGLE_FAVOURITE } from "@/apollo/queries";
 
 /**
  * Exercises the modal manager to ensure selection renders the dialog,

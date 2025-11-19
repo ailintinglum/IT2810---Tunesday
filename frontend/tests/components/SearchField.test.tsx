@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import SearchField from "../../src/components/SearchField";
+import SearchField from "@/components/SearchField";
 
 /**
  * Covers the floating search affordance, verifying open/close signaling,

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { SongSortMode, SongSortField } from "../types/SongFilters";
+import type { SongSortMode, SongSortField } from "@/types/SongFilters";
 
 export type SongTableColumn = "TITLE" | "ARTIST" | "ALBUM" | "GENRE";
 export type SortOption = "BEST_MATCH" | "A_Z";
