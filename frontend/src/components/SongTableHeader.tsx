@@ -36,20 +36,18 @@ const COLUMN_CONFIGS: Record<SongTableColumn, ColumnConfig> = {
   TITLE: { label: "Title", wrapperClass: "flex", buttonOffset: "ml-[-0.35rem]" },
   ARTIST: {
     label: "Artist",
-    wrapperClass: "flex justify-end md:justify-start",
-    spanClass: "-ml-0.6",
-    buttonOffset: "ml-[-0.35rem]",
+    wrapperClass: "hidden md:flex md:justify-start",
+    buttonOffset: "ml-[-0.35rem]"
+,
   },
   ALBUM: {
     label: "Album",
     wrapperClass: "hidden md:flex",
-    spanClass: "-ml-0.6",
     buttonOffset: "ml-[-0.35rem]",
   },
   GENRE: {
     label: "Genre",
     wrapperClass: "hidden md:flex",
-    spanClass: "-ml-0.6",
     buttonOffset: "ml-[-0.35rem]",
   },
 };
@@ -141,7 +139,7 @@ export default function SongTableHeader({
   );
 
   const rootClassName = [
-    "mt-6 grid grid-cols-[minmax(0,1fr)_minmax(0,120px)] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-end text-xl font-bold text-[#FF7C2B] tracking-wide border-b border-[#FC517C] pb-1 gap-2 md:gap-4",
+    "mt-6 grid grid-cols-[1fr] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-end text-xl font-bold text-[#FF7C2B] tracking-wide border-b border-[#FC517C] pb-1 gap-2 md:gap-4",
     className,
   ]
     .filter(Boolean)
@@ -172,10 +170,10 @@ export default function SongTableHeader({
               aria-expanded={menuIsOpen}
               aria-label={`Change ${config.label.toLowerCase()} sort order`}
               onClick={() => toggleMenu(column)}
-              className={`relative ${config.buttonOffset ?? ""} flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#121415] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7C2B]`}
+              className={`group relative ${config.buttonOffset ?? ""} flex h-8 w-8 cursor-pointer items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7C2B] [&:hover_span]:[--arrow-color:#FC517C]!`}
             >
               <span
-                className={`block transition-transform duration-150 ease-out ${
+                className={`block transition-all duration-200 ease-out ${
                   isColumnSorted ? "rotate-90" : "rotate-0"
                 }`}
                 style={{
@@ -184,8 +182,9 @@ export default function SongTableHeader({
                   height: 0,
                   borderTop: "6px solid transparent",
                   borderBottom: "6px solid transparent",
-                  borderLeft: "8px solid #FF7C2B",
-                }}
+                  borderLeft: "8px solid var(--arrow-color, #FF7C2B)",
+                  "--arrow-color": "#FF7C2B",
+                } as React.CSSProperties & { "--arrow-color": string }}
                 title={`Sort ${config.label.toLowerCase()} options`}
               />
             </button>

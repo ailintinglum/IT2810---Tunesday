@@ -71,15 +71,15 @@ export default function PlaylistCreateSection({
           aria-label="Input playlist name"
           title="Input playlist name"
           placeholder="Playlist name"
-          className="min-w-0 flex-1 bg-[#2E3335] text-[#FFF6DF] placeholder-[#9CA3AF] border-[#FF7C2B] rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-[#FF7C2B]"
+          className="min-w-0 flex-1 font-sans font-bold bg-[#2E3335] text-[#FFF6DF] placeholder-[#9CA3AF] border-[#FF7C2B] rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-[#FF7C2B]"
         />
         <button
           type="submit"
-          className="px-2 py-1 text-xs rounded bg-[#FF7C2B] text-[#121415] font-semibold hover:bg-[#FF9653] transition cursor-pointer"
+          className="px-2 py-1 text-xs font-thin rounded bg-[#FF7C2B] text-[#121415] font-semibold hover:bg-[#FF9653] transition cursor-pointer"
           aria-label="Add playlist"
           title="Add playlist"
         >
-          Add
+          ADD
         </button>
         <button
           type="button"
@@ -89,9 +89,9 @@ export default function PlaylistCreateSection({
           }}
           aria-label="Cancel playlist creation"
           title="Cancel playlist creation"
-          className="px-2 py-1 text-xs rounded bg-[#2E3335] text-[#FFF6DF] font-semibold hover:bg-[#3A4042] transition cursor-pointer"
+          className="px-2 py-1 text-xs rounded font-thin bg-[#2E3335] text-[#FFF6DF] font-semibold hover:bg-[#3A4042] transition cursor-pointer"
         >
-          Cancel
+          CANCEL
         </button>
       </form>
     </div>

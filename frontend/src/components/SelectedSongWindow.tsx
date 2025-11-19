@@ -95,7 +95,7 @@ export default function SelectedSongWindow({
 
         if (silentFailure) {
           if (import.meta.env.DEV) {
-            console.debug("SelectedSongWindow: local play failed (silenced)", err);
+            console.debug("local play failed", err);
           }
         } else {
           setLocalError(unavailableMessage);
@@ -125,18 +125,7 @@ export default function SelectedSongWindow({
     };
   }, [selected, stopLocalPlayback]);
 
-  // Debugging: log remote player state and selection to help trace why UI may not update
-  // Remove or guard these logs in production.
-  if (import.meta.env.DEV) {
-    console.debug("SelectedSongWindow debug:", {
-      selectedId: selected?.id,
-      activeSongId,
-      hasRemoteControl,
-      playing,
-      isActiveRemote,
-      propsShowingPlaying,
-    });
-  }
+
 
   const { data: playlistsData } = useQuery(GET_PLAYLISTS, {
     fetchPolicy: "cache-and-network",
@@ -206,7 +195,7 @@ export default function SelectedSongWindow({
     return () => document.removeEventListener("keydown", handleKeyDown, true);
   }, [selected]);
 
-  // Keep focus inside the modal when it is open so background content is not reached via Tab.
+  // Keep focus on the card when it is open so background content is not reached via Tab.
   useEffect(() => {
     if (!selected) return;
     const node = modalRef.current;
@@ -263,7 +252,7 @@ export default function SelectedSongWindow({
             setSelected(null);
           }}
         >
-          {/* Modal content - SongCard */}
+          {/* the SongCard component */}
           <article
             className="w-full max-w-[24rem] flex items-center justify-center py-8 relative"
             onClick={(e) => e.stopPropagation()}
@@ -279,7 +268,7 @@ export default function SelectedSongWindow({
               coverUrl={selected.cover}
               coverSize="compact"
               isFavorited={selected.favourite}
-              // favorites button: use optimistic response for instant UI feedback
+              // favorites button that use optimistic response for instant UI feedback
               onFavoriteClick={() => {
                 if (!selected.favourite) {
                   setShowLikedFeedback(true);
@@ -306,7 +295,7 @@ export default function SelectedSongWindow({
                   },
                 });
               }}
-              // click song card to close modal
+              // click song card to close the component
               onClick={() => {
                 setMenuOpen(false);
                 setSelected(null);
@@ -341,7 +330,7 @@ export default function SelectedSongWindow({
                       aria-label="Choose playlist"
                       className="absolute bottom-full mb-3 w-60 rounded-md border border-[#FF7C2B] bg-[#151819] shadow-xl z-10"
                     >
-                      {/* Menu items */}
+                      {/*Choose playlist menu */}
                       <header className="px-3 py-1 text-m text-[#151819] bg-[#FF7C2B] cursor-default">
                         {selected.id ? "CHOOSE PLAYLIST" : "Select not linked to a song id"}
                       </header>
@@ -355,7 +344,7 @@ export default function SelectedSongWindow({
                                 disabled={adding || !selected.id}
                                 onClick={() => handleAdd(pl.id)}
                                 title={`Add song to ${pl.name}`}
-                                className="w-full text-left px-3 py-1 text-[#FFF6DF] hover:bg-white/5 disabled:opacity-60 cursor-pointer"
+                                className="w-full text-left px-3 py-1 font-sans text-[#FFF6DF] hover:bg-white/5 disabled:opacity-60 cursor-pointer"
                               >
                                 {pl.name}
                               </button>
@@ -363,7 +352,7 @@ export default function SelectedSongWindow({
                           ),
                         )}
 
-                        {/* handle no playlists case */}
+                        {/* handle if no playlist */}
                         {(!playlistsData?.playlists || playlistsData.playlists.length === 0) && (
                           <li className="px-3 py-1 text-[#FFF6DF]/60 italic">No playlists yet</li>
                         )}
@@ -409,7 +398,7 @@ export default function SelectedSongWindow({
                         return;
                       }
 
-                      // Local fallback: ephemeral audio
+                      // Local fallback
                       if (!isPlaying) {
                         await playLocalAudio();
                       } else {
