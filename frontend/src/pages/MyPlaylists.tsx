@@ -10,7 +10,8 @@ import MainButton from "@/components/MainButton";
 import { X } from "lucide-react";
 
 /**
- * MyPlaylists is the page that shows all the user's playlists.
+ * MyPlaylists is the page that shows all the user's playlists instead of the sidebar when using
+ * mobile screens.
  * It uses the query GET_PLAYLISTS to get the data from the backend.
  *
  * Features
@@ -137,10 +138,10 @@ export default function MyPlaylists() {
         <header className="flex w-full flex-wrap items-center justify-between gap-3 mb-6 border-b border-[#FC517C]/30 pb-3">
           <h1
             id="my-playlists-heading"
-            className="flex-1 min-w-0 whitespace-nowrap leading-tight font-extrabold tracking-wide text-[#FFF6DF]"
-            style={{ fontSize: "clamp(1.25rem, 8vw, 3rem)" }}
+            className="flex-1 min-w-0 whitespace-nowrap leading-tight tracking-wide font-extrabold tracking-wide text-[#FFF6DF]"
+            style={{ fontSize: "clamp(2rem, 10vw, 4rem)" }}
           >
-            MY PLAYLIST
+            MY PLAYLISTS
           </h1>
           {!creating && (
             <MainButton
@@ -171,10 +172,10 @@ export default function MyPlaylists() {
         <ul className="space-y-2 mt-6 w-full">
           {playlists.map((playlist) => (
             <li key={playlist.id}>
-              <div className="group flex items-center gap-3 p-3 rounded bg-[#232628] hover:bg-[#2E3335] cursor-pointer transition w-full relative">
+              <div className="group flex items-center font-sans gap-3 p-3 rounded  bg-[#232628] hover:bg-[#2E3335] cursor-pointer transition w-full relative">
                 <button
                   type="button"
-                  className="flex items-center gap-3 flex-1 min-w-0"
+                  className="flex items-center gap-3 flex-1 min-w-0 font-medium"
                   onClick={() => navigate(`/playlist/custom/${encodeURIComponent(playlist.name)}`)}
                 >
                   {playlist.songs?.[0]?.cover ? (
@@ -188,7 +189,7 @@ export default function MyPlaylists() {
                       {playlist.name[0]?.toUpperCase()}
                     </span>
                   )}
-                  <span className="text-lg text-[#FFF6DF] font-semibold">{playlist.name}</span>
+                  <span className="text-lg text-[#FFF6DF]">{playlist.name}</span>
                 </button>
                 <button
                   type="button"

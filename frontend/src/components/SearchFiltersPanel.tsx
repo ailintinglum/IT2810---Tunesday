@@ -60,11 +60,11 @@ function FilterSection({
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="group flex w-full items-center justify-between cursor-pointer text-left text-[#FC517C] text-sm uppercase tracking-wide mb-2 transition-colors hover:text-[#FF7C2B]"
+        className="group flex w-full items-center justify-between cursor-pointer text-left tracking-wide text-[#FC517C] text-sm uppercase tracking-wide mb-2 transition-colors hover:text-[#FF7C2B]"
         aria-expanded={isOpen}
         aria-controls={sectionId}
         aria-label={`Toggle ${title} filter section`}
-        title={`Filter by ${title}`}
+        title={`FILTER BY ${title}`}
       >
         <span>{title}</span>
         <span
@@ -121,24 +121,25 @@ export default function SearchFiltersPanel({
       aria-label="Song filters"
     >
       <header className="flex items-center justify-between mb-4">
-        <h2 className="text-[#FFF6DF] text-lg font-semibold">FILTER BY</h2>
+        <h2 className="text-[#FFF6DF] text-lg ">FILTER BY</h2>
         {hasActiveFilters && (
           <button
             type="button"
             onClick={onClear}
-            className="text-xs text-[#FC517C] hover:text-[#FF7C2B]"
+            className="text-xs font-sans font-bold text-[#FC517C] hover:text-[#FF7C2B]"
           >
-            Clear
+            CLEAR
           </button>
         )}
       </header>
 
-      <section className="space-y-6" aria-label="Available filter categories">
+      <section className="space-y-6 font-sans font-extrabold" aria-label="Available filter categories">
         <FilterSection
           title="artists"
           options={filters.artists}
           selected={selectedArtists}
           onToggle={onToggleArtist}
+          
         />
         <FilterSection
           title="genres"

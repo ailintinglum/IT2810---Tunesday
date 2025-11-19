@@ -37,7 +37,8 @@ const COLUMN_CONFIGS: Record<SongTableColumn, ColumnConfig> = {
   ARTIST: {
     label: "Artist",
     wrapperClass: "flex justify-end md:justify-start",
-    buttonOffset: "ml-[-0.35rem]",
+    buttonOffset: "ml-[-0.35rem]"
+,
   },
   ALBUM: {
     label: "Album",
@@ -169,10 +170,10 @@ export default function SongTableHeader({
               aria-expanded={menuIsOpen}
               aria-label={`Change ${config.label.toLowerCase()} sort order`}
               onClick={() => toggleMenu(column)}
-              className={`relative ${config.buttonOffset ?? ""} flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#121415] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7C2B]`}
+              className={`group relative ${config.buttonOffset ?? ""} flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#121415] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7C2B] [&:hover_span]:[--arrow-color:#FC517C]!`}
             >
               <span
-                className={`block transition-transform duration-150 ease-out ${
+                className={`block transition-all duration-200 ease-out ${
                   isColumnSorted ? "rotate-90" : "rotate-0"
                 }`}
                 style={{
@@ -181,8 +182,9 @@ export default function SongTableHeader({
                   height: 0,
                   borderTop: "6px solid transparent",
                   borderBottom: "6px solid transparent",
-                  borderLeft: "8px solid #FF7C2B",
-                }}
+                  borderLeft: "8px solid var(--arrow-color, #FF7C2B)",
+                  "--arrow-color": "#FF7C2B",
+                } as React.CSSProperties & { "--arrow-color": string }}
                 title={`Sort ${config.label.toLowerCase()} options`}
               />
             </button>
