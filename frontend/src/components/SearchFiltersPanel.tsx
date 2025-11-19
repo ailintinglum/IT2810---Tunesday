@@ -44,79 +44,170 @@ function FilterSection({
   options,
   selected,
   onToggle,
+  limit = 5,
+  enableViewAll = false,
 }: {
   title: string;
   options: FilterOption[];
   selected: string[];
   onToggle: (value: string) => void;
+  limit?: number;
+  enableViewAll?: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [showAll, setShowAll] = useState(false);
 
   if (!options || options.length === 0) return null;
   const sectionId = `filter-${title.toLowerCase()}`;
 
-  // Sort by count descending
-  const sortedOptions = [...options].sort((a, b) => b.count - a.count);
-
   // Filter by search (case-insensitive)
-  const filteredOptions = search
-    ? sortedOptions.filter((option) => option.value.toLowerCase().includes(search.toLowerCase()))
-    : sortedOptions;
+  const filteredOptions = options
+    ? options.filter((option) => option.value.toLowerCase().includes(search.toLowerCase()))
+    : [];
 
-  // Limit to top 5
-  const limitedOptions = filteredOptions.slice(0, 5);
+  // Sort alphabetically for "view all"
+  const alphabeticalOptions = [...filteredOptions].sort((a, b) =>
+    a.value.localeCompare(b.value, undefined, { sensitivity: "base" })
+  );
+
+  // Sort by "best match" (count desc) for limited view
+  const bestMatchOptions = [...filteredOptions].sort((a, b) => {
+    if (b.count === a.count) {
+      return a.value.localeCompare(b.value, undefined, { sensitivity: "base" });
+    }
+    return b.count - a.count;
+  });
+
+  const displayedOptions =
+    enableViewAll && showAll ? alphabeticalOptions : bestMatchOptions.slice(0, limit);
+
+  const showTopLabel = enableViewAll && !showAll;
+
+  const groupedOptions = alphabeticalOptions.reduce<{ letter: string; items: FilterOption[] }[]>(
+    (groups, option) => {
+      const trimmed = option.value.trim();
+      const firstChar = trimmed.charAt(0).toUpperCase();
+      const letter = firstChar.match(/[A-ZÅÄÖÆØ]/i) ? firstChar : "#";
+      const existing = groups.find((group) => group.letter === letter);
+      if (existing) {
+      existing.items.push(option);
+    } else {
+      groups.push({ letter, items: [option] });
+    }
+    return groups;
+  }, []);
+
+  const shouldShowViewAll = enableViewAll && filteredOptions.length > limit;
+
+  const handleViewAllToggle = () => {
+    setIsOpen(true);
+    setShowAll((prev) => !prev);
+  };
 
   return (
     <section aria-label={`${title} filters`}>
-      <header className="flex items-center justify-between mb-2">
-        <span className="font-bold text-[#FFF6DF] text-lg sm:text-xl">{title}</span>
-          <span className="relative">
-            <MainButton
-              icon={() => isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-              onClick={() => setIsOpen((prev) => !prev)}
-              aria-label={`Toggle ${title} filter section`}
-              className="w-7 h-7 sm:w-8 sm:h-8 p-0 bg-transparent border-0 rounded-full flex items-center justify-center transition"
-            />
-            <span className="pointer-events-none absolute inset-0 rounded-full border border-[#FC517C]/30 bg-[#181b1c]/60 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition"></span>
+      <header className="flex items-center justify-between mb-2 gap-3">
+        <div className="flex items-center gap-3">
+          <span className="font-bold text-[#FFF6DF] text-lg sm:text-xl capitalize">
+            {title}
           </span>
+
+          {shouldShowViewAll && isOpen && (
+            <button
+              type="button"
+              onClick={handleViewAllToggle}
+              className="text-xs font-semibold uppercase tracking-wide mt-2 text-[#FC517C] hover:text-[#FF7C2B] hover:underline cursor-pointer transition"
+            >
+              {showAll ? "View less" : "View all"}
+            </button>
+          )}
+        </div>
+        <span className="relative">
+          <MainButton
+            icon={() => (isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
+            onClick={() => setIsOpen((prev) => !prev)}
+            aria-label={`Toggle ${title} filter section`}
+            className="w-7 h-7 sm:w-8 sm:h-8 p-0 bg-transparent border-0 rounded-full flex items-center justify-center transition"
+          />
+          <span className="pointer-events-none absolute inset-0 rounded-full border border-[#FC517C]/30 bg-[#181b1c]/60 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition"></span>
+        </span>
       </header>
       {isOpen && (
         <>
           {title === "artists" && (
             <input
               type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
               placeholder="Search artists..."
               className="mb-2 w-full rounded-md px-2 py-1 text-sm bg-[#222] text-[#FFF6DF] border border-[#FC517C]/30"
               aria-label="Search artists"
             />
           )}
-          <ul id={sectionId} className="space-y-1">
-            {limitedOptions.map((option) => {
-              const id = `${title}-${option.value}`;
-              const isChecked = selected.includes(option.value);
-              return (
-                <li key={option.value}>
-                  <label
-                    htmlFor={id}
-                    className="flex items-center gap-3 rounded-md px-3 py-2 text-sm bg-white/5 hover:bg-white/10 transition cursor-pointer"
-                  >
-                    <input
-                      id={id}
-                      type="checkbox"
-                      checked={isChecked}
-                      onChange={() => onToggle(option.value)}
-                      className="h-4 w-4 accent-[#FC517C] mr-2"
-                    />
-                    <span className="text-[#FFF6DF]">{option.value}</span>
-                    <span className="text-[#FFF6DF]/60 text-xs ml-auto">{option.count}</span>
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
+
+          {showTopLabel && (
+            <p className="text-xs uppercase tracking-wide text-[#FFF6DF]/60 mb-2">
+              Top 5 best matches
+            </p>
+          )}
+          {enableViewAll && showAll ? (
+            <div id={sectionId} className="space-y-3 max-h-64 overflow-y-auto pr-1">
+              {groupedOptions.map((group) => (
+                <div key={group.letter} className="space-y-1">
+                  <p className="text-[#FFF6DF]/60 text-xs font-semibold uppercase tracking-widest pl-1">
+                    {group.letter}
+                  </p>
+                  {group.items.map((option) => {
+                    const id = `${title}-${option.value}`;
+                    const isChecked = selected.includes(option.value);
+                    return (
+                      <label
+                        key={option.value}
+                        htmlFor={id}
+                        className="flex items-center gap-3 rounded-md px-3 py-2 text-sm bg-white/5 hover:bg-white/10 transition cursor-pointer"
+                      >
+                        <input
+                          id={id}
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => onToggle(option.value)}
+                          className="h-4 w-4 accent-[#FC517C] mr-2"
+                        />
+                        <span className="text-[#FFF6DF]">{option.value}</span>
+                        <span className="text-[#FFF6DF]/60 text-xs ml-auto">{option.count}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <ul id={sectionId} className="space-y-1">
+              {displayedOptions.map((option) => {
+                const id = `${title}-${option.value}`;
+                const isChecked = selected.includes(option.value);
+                return (
+                  <li key={option.value}>
+                    <label
+                      htmlFor={id}
+                      className="flex items-center gap-3 rounded-md px-3 py-2 text-sm bg-white/5 hover:bg-white/10 transition cursor-pointer"
+                    >
+                      <input
+                        id={id}
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => onToggle(option.value)}
+                        className="h-4 w-4 accent-[#FC517C] mr-2"
+                      />
+                      <span className="text-[#FFF6DF]">{option.value}</span>
+                      <span className="text-[#FFF6DF]/60 text-xs ml-auto">{option.count}</span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </>
       )}
     </section>
@@ -156,12 +247,16 @@ export default function SearchFiltersPanel({
           options={filters.artists}
           selected={selectedArtists}
           onToggle={onToggleArtist}
+          limit={5}
+          enableViewAll
         />
         <FilterSection
           title="genres"
           options={filters.genres}
           selected={selectedGenres}
           onToggle={onToggleGenre}
+          limit={5}
+          enableViewAll
         />
       </section>
     </aside>
