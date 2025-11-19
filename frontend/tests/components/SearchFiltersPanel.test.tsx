@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import SearchFiltersPanel from "../../src/components/SearchFiltersPanel";
-import type { SongFilterOptions } from "../../src/types/SongFilters";
+import SearchFiltersPanel from "@/components/SearchFiltersPanel";
+import type { SongFilterOptions } from "@/types/SongFilters";
 
 /**
  * Locks down the accordion-based filters so the clear button, toggles,

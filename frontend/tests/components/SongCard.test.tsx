@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import SongCard from "../../src/components/SongCard";
+import SongCard from "@/components/SongCard";
 import { describe, it, expect, vi } from "vitest";
 
 /**

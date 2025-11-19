@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import SearchResultsPage from "../../src/pages/SearchResultsPage";
-import type { Song } from "../../src/types/Song";
+import SearchResultsPage from "@/pages/SearchResultsPage";
+import type { Song } from "@/types/Song";
 
 /**
  * Tests for the SearchResultsPage that verifies that it reads the query from the URL,
@@ -17,7 +17,7 @@ const mockUseNavigate = vi.fn();
 const songsTableSpy = vi.fn();
 const filtersPanelSpy = vi.fn();
 
-vi.mock("../../src/hooks/useSearchFilters", () => ({
+vi.mock("@/hooks/useSearchFilters", () => ({
   useSearchFilters: (...args: Parameters<typeof mockUseSearchFilters>) =>
     mockUseSearchFilters(...args),
 }));
@@ -39,12 +39,12 @@ vi.mock("react-router-dom", async (importOriginal) => {
   };
 });
 
-vi.mock("../../src/components/ResponsiveLayout", () => ({
+vi.mock("@/components/ResponsiveLayout", () => ({
   __esModule: true,
   default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
-vi.mock("../../src/components/MainButton", () => ({
+vi.mock("@/components/MainButton", () => ({
   __esModule: true,
   default: ({
     onClick,
@@ -69,7 +69,7 @@ vi.mock("../../src/components/MainButton", () => ({
   ),
 }));
 
-vi.mock("../../src/components/SearchField", () => ({
+vi.mock("@/components/SearchField", () => ({
   __esModule: true,
   default: ({ onOpenChange }: { onOpenChange?: (open: boolean) => void }) => (
     <button type="button" onClick={() => onOpenChange?.(true)}>
@@ -78,7 +78,7 @@ vi.mock("../../src/components/SearchField", () => ({
   ),
 }));
 
-vi.mock("../../src/components/SearchFiltersPanel", () => ({
+vi.mock("@/components/SearchFiltersPanel", () => ({
   __esModule: true,
   default: (props: unknown) => {
     filtersPanelSpy(props);
@@ -86,14 +86,14 @@ vi.mock("../../src/components/SearchFiltersPanel", () => ({
   },
 }));
 
-vi.mock("../../src/components/SelectedSongWindow", () => ({
+vi.mock("@/components/SelectedSongWindow", () => ({
   __esModule: true,
   default: ({ children }: { children: (select: (song: Song) => void) => React.ReactNode }) => (
     <div>{children(vi.fn())}</div>
   ),
 }));
 
-vi.mock("../../src/components/SongsTableList", () => ({
+vi.mock("@/components/SongsTableList", () => ({
   __esModule: true,
   default: (props: any) => {
     songsTableSpy(props);

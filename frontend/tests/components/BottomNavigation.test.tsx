@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import BottomNavigation from "../../src/components/BottomNavigation";
+import BottomNavigation from "@/components/BottomNavigation";
 
 /**
  * Exercises the mobile-only navigation component to guarantee

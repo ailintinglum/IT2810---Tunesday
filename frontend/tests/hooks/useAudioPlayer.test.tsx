@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { useAudioPlayer } from "../../src/hooks/useAudioPlayer";
-import type { Song } from "../../src/types/Song";
+import { useAudioPlayer } from "@/hooks/useAudioPlayer";
+import type { Song } from "@/types/Song";
 import { global } from "@apollo/client/utilities/globals";
 
 const mockUseMutation = vi.fn();

@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { TopArtistsList } from "../../src/components/TopArtists";
+import { TopArtistsList } from "@/components/TopArtists";
 
 /**
  * Ensures top artists always render names and fallback text when covers are missing.

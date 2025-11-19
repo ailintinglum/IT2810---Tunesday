@@ -12,6 +12,7 @@ export interface DbSong {
   year?: number;
   audioUrl?: string;
   favourite?: boolean;
+  spotifyId?: string;
 }
 
 // API model for songs (what GraphQL returns)

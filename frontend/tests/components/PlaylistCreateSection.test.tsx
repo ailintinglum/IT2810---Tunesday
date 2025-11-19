@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import PlaylistCreateSection from "../../src/components/PlaylistCreateSection";
+import PlaylistCreateSection from "@/components/PlaylistCreateSection";
 
 /**
  * Ensures the inline playlist creation UI respects the `creating` flag

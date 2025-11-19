@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { X, Heart } from "lucide-react";
 import SongTableHeader, { type SongTableColumn, type SortOption } from "./SongTableHeader";
-import type { Song } from "../types/Song";
-import type { SongSortMode, SongSortField } from "../types/SongFilters";
+import type { Song } from "@/types/Song";
+import type { SongSortMode, SongSortField } from "@/types/SongFilters";
 
 /**
  * The SongTableList component renders a sortable table of songs and higlights the currently playing song.

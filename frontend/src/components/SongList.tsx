@@ -1,10 +1,10 @@
 import { useState, useEffect, useMemo } from "react";
 import { useQuery } from "@apollo/client";
-import { GET_SONGS } from "../apollo/queries";
-import type { Song } from "../types/Song";
+import { GET_SONGS } from "@/apollo/queries";
+import type { Song } from "@/types/Song";
 import MainButton from "./MainButton";
 import { HiChevronRight } from "react-icons/hi2";
-import { useSidebar } from "../contexts/SidebarContext";
+import { useSidebar } from "@/contexts/SidebarContext";
 
 /**
  * The SongList component da horizontally scrollable list of songs under a category header.

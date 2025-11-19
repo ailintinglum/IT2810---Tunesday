@@ -14,7 +14,7 @@ import {
   LOG_PLAY,
   GET_PLAYLIST_BY_NAME,
   useMonthlyStats,
-} from "../../src/apollo/queries";
+} from "@/apollo/queries";
 
 /**
  * This tests test:
