@@ -158,7 +158,7 @@ export default function SongsTableList({
 
   return (
     <section className={className} aria-label="Song table list">
-      {/* Header exposes sort controls; selections feed back via callbacks so the parent can persist choices if desired. */}
+      {/* Header  */}
       <SongTableHeader
         activeSortMode={resolvedSortMode}
         activeSortField={resolvedSortField}
@@ -166,13 +166,13 @@ export default function SongsTableList({
       />
 
       {loading ? (
-        // Waiting state keeps the layout stable while data arrives.
+        // Waiting state keeps the layout stable while data comes in
         <p className="mt-8 text-center text-[#FFF6DF]/70">Loading…</p>
       ) : errorMessage ? (
-        // API errors surface directly to the user so testers can report issues with precise messages.
+        // API errors shows to the user so it is easier to see
         <p className="mt-8 text-center text-red-400">Error: {errorMessage}</p>
       ) : songs.length === 0 ? (
-        // Explicit empty state avoids an abrupt blank area when filters remove all songs.
+        // empty state avoids an blank area when filters remove all songs
         <article className="mt-10 text-center italic text-[#FFF6DF]/70">
           <p>{emptyStateMessage}</p>
         </article>
@@ -181,7 +181,7 @@ export default function SongsTableList({
           {displayedSongs.map((song) => {
             const isActive = activeSongId === song.id;
             const softShade = isActive ? "text-[#FFC2D1]" : "text-[#FFF6DF]";
-            // Each row is a button so users can trigger playback; the active row differs from the others so that a user know which song that is being played
+            // Each row is a button so users can trigger playback. the active row is different from the others so that a user know which song that is being played
             return (
               <li
                 key={song.id}
@@ -197,9 +197,25 @@ export default function SongsTableList({
                     type="button"
                     onClick={() => onSelect?.(song)}
                     aria-current={isActive ? "true" : undefined}
-                    className="grid flex-1 grid-cols-[minmax(0,1fr)_minmax(0,120px)] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-center gap-2 md:gap-4 py-3 text-left cursor-pointer pl-0"
+                    className="grid flex-1 grid-cols-[1fr] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-center gap-2 md:gap-4 py-3 text-left cursor-pointer pl-0"
                   >
-                    <span className="flex items-center gap-5 pr-2">
+                    {/* Mobile layout is a single column with stacked title/artist */}
+                    <span className="flex items-center gap-5 pr-2 md:hidden">
+                      <img
+                        src={song.cover}
+                        alt=""
+                        className="h-10 w-10 rounded-md bg-[#242424] object-cover shrink-0"
+                      />
+                      <div className="flex flex-col">
+                        <span className={`font-sans font-bold ${softShade}`}>{song.title}</span>
+                        <span className="font-sans text-[#FFF6DF]/60 text-sm">
+                          {song.artist ?? "—"}
+                        </span>
+                      </div>
+                    </span>
+                    
+                    {/* Desktop layout - separate columns */}
+                    <span className="hidden md:flex items-center gap-5 pr-2">
                       <img
                         src={song.cover}
                         alt=""
@@ -207,7 +223,7 @@ export default function SongsTableList({
                       />
                       <span className={`font-sans font-bold ${softShade}`}>{song.title}</span>
                     </span>
-                    <span className={`font-sans ${softShade} text-left`}>
+                    <span className={`hidden md:block font-sans ${softShade} text-left`}>
                       {song.artist ?? "—"}
                     </span>
                     <span className={["hidden md:block font-sans text-left", softShade].join(" ")}>

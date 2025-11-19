@@ -138,7 +138,7 @@ export default function MyPlaylists() {
         <header className="flex w-full flex-wrap items-center justify-between gap-3 mb-6 border-b border-[#FC517C]/30 pb-3">
           <h1
             id="my-playlists-heading"
-            className="flex-1 min-w-0 whitespace-nowrap leading-tight tracking-wide font-extrabold tracking-wide text-[#FFF6DF]"
+            className="flex-1 min-w-0 whitespace-nowrap text-3xl leading-tight tracking-wide font-extrabold tracking-wide text-[#FFF6DF]"
             style={{ fontSize: "clamp(2rem, 10vw, 4rem)" }}
           >
             MY PLAYLISTS

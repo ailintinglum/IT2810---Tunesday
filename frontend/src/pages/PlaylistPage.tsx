@@ -239,7 +239,7 @@ export default function PlaylistPage() {
               error={error as { message?: string } | null}
               onSelect={onSelect}
               activeSongId={currentSong?.id ?? null}
-              className="mt-2 [&_span:nth-child(2)]:pl-4 [&_span:nth-child(3)]:pl-7 [&_span:nth-child(4)]:pl-10"
+              className="mt-2 [&_span:nth-child(2)]:pl-0 [&_span:nth-child(3)]:pl-5 [&_span:nth-child(4)]:pl-8 [&_span:nth-child(5)]:pl-10"
               emptyStateMessage={playlistEmptyStateMessage}
 
               showRemoveButton={isCustom}
