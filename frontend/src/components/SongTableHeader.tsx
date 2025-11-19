@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SongSortMode, SongSortField } from "@/types/SongFilters";
-import { ArrowUpDown } from "lucide-react"
+import { ArrowUpDown } from "lucide-react";
 
 export type SongTableColumn = "TITLE" | "ARTIST" | "ALBUM" | "GENRE";
 export type SortOption = "RELEASE_YEAR" | "A_Z";

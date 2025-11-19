@@ -96,7 +96,7 @@ export default function FavouritesPage() {
               loading={loading}
               error={error}
               onSelect={onSelect}
-              className="mt-6"
+              className="mt-6 [&_span:nth-child(2)]:pl-0 [&_span:nth-child(3)]:pl-4 [&_span:nth-child(4)]:pl-7 [&_span:nth-child(5)]:pl-10"
               emptyStateMessage="You haven't added any favourite songs yet."
               showRemoveButton={true}
               onRemoveSong={handleUnfavorite}

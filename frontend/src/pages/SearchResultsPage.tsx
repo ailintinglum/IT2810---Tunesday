@@ -168,7 +168,8 @@ export default function SearchResultsPage() {
         <header className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-2 lg:gap-4 flex-wrap mt-10">
           <h1
             id="search-results-heading"
-            className="w-full lg:w-auto text-left font-normal tracking-wide text-lg sm:text-2xl md:text-3xl lg:text-4xl leading-tight break-words"
+            className="font-bold md:font-extrabold tracking-wide md:tracking-wide text-xl sm:text-2xl md:text-[88px] md:whitespace-nowrap overflow-wrap-break-word md:leading-none"
+            style={{ lineHeight: "1" }}
           >
             {query ? `RESULTS FOR "${query}"` : "SEARCH"}
           </h1>
@@ -192,9 +193,9 @@ export default function SearchResultsPage() {
           />
         </section>
 
-        {/* Main content: songs (full width on mobile) + desktop side filters */}
-        <section className="mt-6 flex flex-col gap-6 md:flex-row md:items-start">
-          <article className="flex-1 min-w-0 order-2 md:order-1">
+        {/* Main content */}
+        <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-start">
+          <div className="flex-1 md:max-w-[calc(100%-16rem)] order-2 md:order-1">
             <SelectedSongWindow>
               {(onSelect) => (
                 <>
@@ -209,7 +210,9 @@ export default function SearchResultsPage() {
                     onSortChange={setSortMode}
                     sortField={sortField}
                     onSortFieldChange={setSortField}
+
                   />
+                  {/* Load-more button */}
                   {hasMore && !loading && (
                     <div className="flex justify-center mt-8 mb-4 relative">
                       <button
@@ -227,7 +230,7 @@ export default function SearchResultsPage() {
                 </>
               )}
             </SelectedSongWindow>
-          </article>
+          </div>
 
           {/* Desktop-only side filter panel */}
           <aside
@@ -247,7 +250,7 @@ export default function SearchResultsPage() {
               className="w-full"
             />
           </aside>
-        </section>
+        </div>
       </main>
     </ResponsiveLayout>
   );

@@ -91,12 +91,14 @@ function FilterSection({
       const letter = firstChar.match(/[A-ZÅÄÖÆØ]/i) ? firstChar : "#";
       const existing = groups.find((group) => group.letter === letter);
       if (existing) {
-      existing.items.push(option);
-    } else {
-      groups.push({ letter, items: [option] });
-    }
-    return groups;
-  }, []);
+        existing.items.push(option);
+      } else {
+        groups.push({ letter, items: [option] });
+      }
+      return groups;
+    },
+    []
+  );
 
   const shouldShowViewAll = enableViewAll && filteredOptions.length > limit;
 
@@ -138,8 +140,8 @@ function FilterSection({
           {title === "artists" && (
             <input
               type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
               placeholder="Search artists..."
               className="mb-2 w-full rounded-md px-2 py-1 text-sm bg-[#222] text-[#FFF6DF] border border-[#FC517C]/30"
               aria-label="Search artists"
