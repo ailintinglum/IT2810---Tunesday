@@ -9,7 +9,7 @@ import { useSidebar } from "@/contexts/SidebarContext";
 /**
  * The SongList component da horizontally scrollable list of songs under a category header.
  *
- * The component renders a categorized row of songs (for example "pop", "rock" etc.),
+ * The component renders a categorized row of songs (for example "Pop", "Rock" etc.),
  * with the songs displayed as a card showing the cover image, title and artist. The
  * list scrolls horizontally, making it ideal for browsing large music collections organized by genre.
  *

@@ -166,20 +166,20 @@ export default function SearchResultsPage() {
         aria-labelledby="search-results-heading"
       >
         {/* Title + result count */}
-        <header className="flex items-end justify-between gap-4 flex-wrap md:flex-nowrap mt-10">
+        <header className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-2 sm:gap-4 flex-wrap mt-10">
           <h1
             id="search-results-heading"
-            className="whitespace-nowrap leading-relaxed md:leading-none font-bold md:font-extrabold tracking-wide md:tracking-wide text-xl sm:text-2xl md:text-[88px] hyphens-auto"
+            className="w-full text-left font-normal tracking-wide text-lg sm:text-2xl md:text-3xl lg:text-4xl leading-tight break-words"
           >
             {query ? `RESULTS FOR "${query}"` : "SEARCH"}
           </h1>
-          <p className="text-[#FFF6DF]/70 text-xl self-end pb-2 whitespace-nowrap">
+          <p className="text-[#FFF6DF]/70 text-base sm:text-lg md:text-xl self-start sm:self-end pb-1 sm:pb-2 whitespace-nowrap">
             {loading ? "" : `${totalCount} result${totalCount === 1 ? "" : "s"}`}
           </p>
         </header>
 
-        {/* Mobile-only: filters under the title */}
-        <section className="mt-4 block md:hidden" key="mobile-filters" aria-label="Mobile filters">
+        {/* Smaller screens: filters under the title */}
+        <section className="mt-7 block lg:hidden" key="mobile-filters" aria-label="Mobile filters">
           <SearchFiltersPanel
             query={query}
             filters={filters}
@@ -211,7 +211,6 @@ export default function SearchResultsPage() {
                     sortField={sortField}
                     onSortFieldChange={setSortField}
                   />
-                  {/* Load More Button - True Lazy Loading */}
                   {hasMore && !loading && (
                     <div className="flex justify-center mt-8 mb-4 relative">
                       <button
@@ -233,7 +232,7 @@ export default function SearchResultsPage() {
 
           {/* Desktop-only side filter panel */}
           <aside
-            className="order-1 md:order-2 md:w-56 lg:w-60 shrink-0 hidden md:block md:sticky md:top-4"
+            className="order-1 lg:order-2 md:w-56 lg:w-60 shrink-0 hidden lg:block lg:sticky lg:top-4"
             key="desktop-filters"
             aria-label="Desktop filters"
           >

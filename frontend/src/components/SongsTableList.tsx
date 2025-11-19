@@ -46,6 +46,17 @@ const PROPERTY_MAP: Record<SongTableColumn, keyof Song> = {
   GENRE: "genre",
 };
 
+// Helper to get year value, fallback to 0 if missing or invalid
+function getYear(song: Song): number {
+  const year = song.year;
+  if (typeof year === "number") return year;
+  if (typeof year === "string") {
+    const parsed = parseInt(year, 10);
+    return isNaN(parsed) ? 0 : parsed;
+  }
+  return 0;
+}
+
 export default function SongsTableList({
   songs = [],
   loading,
@@ -109,9 +120,9 @@ export default function SongsTableList({
 
   const handleOptionSelect = useCallback(
     (column: SongTableColumn, option: SortOption) => {
-      if (option === "BEST_MATCH") {
+      if (option === "RELEASE_YEAR") {
         setSortModeValue("BEST_MATCH");
-        setSortFieldValue(null);
+        setSortFieldValue("YEAR");
         return;
       }
 
@@ -130,6 +141,11 @@ export default function SongsTableList({
   // Decide which set of songs to render: if parent controls sorting we keep their order, otherwise we sort locally.
   const displayedSongs = useMemo(() => {
     if (isControlledSort) return songs;
+
+    // Sort by year if sortField is 'YEAR'
+    if (internalSortField === "YEAR") {
+      return [...songs].sort((a, b) => getYear(b) - getYear(a)); // Descending: newest first
+    }
 
     const targetColumn = isSortableColumn(internalSortField)
       ? internalSortField
@@ -188,8 +204,7 @@ export default function SongsTableList({
                 className="border-b border-[#FC517C] last:border-b-0 transition-colors"
               >
                 <div
-                  className={[
-                    "group flex items-center w-full transition-colors",
+                  className={["group flex items-start w-full transition-colors",
                     isActive ? "bg-[#FC517C]/10 hover:bg-[#FC517C]/10" : "hover:bg-white/5",
                   ].join(" ")}
                 >
@@ -197,7 +212,7 @@ export default function SongsTableList({
                     type="button"
                     onClick={() => onSelect?.(song)}
                     aria-current={isActive ? "true" : undefined}
-                    className="grid flex-1 grid-cols-[minmax(0,1fr)_minmax(0,120px)] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-center gap-2 md:gap-4 py-3 text-left cursor-pointer"
+                    className="grid flex-1 grid-cols-[minmax(0,1fr)_minmax(0,120px)] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-start gap-2 md:gap-4 py-3 text-left cursor-pointer"
                   >
                     <span className="flex items-center gap-5">
                       <img
@@ -207,7 +222,7 @@ export default function SongsTableList({
                       />
                       <span className={`font-sans font-bold ${softShade}`}>{song.title}</span>
                     </span>
-                    <span className={`font-sans  ${softShade}`}>{song.artist ?? "—"}</span>
+                    <span className={`font-sans self-start truncate max-w-[60vw] md:whitespace-nowrap md:max-w-none ${softShade}`}>{song.artist ?? "—"}</span>
                     <span className={["hidden md:block font-sans ", softShade].join(" ")}>
                       {song.album ?? "—"}
                     </span>

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import type { SongFilterOptions, FilterOption } from "@/types/SongFilters";
+import MainButton from "@/components/MainButton";
+import { ChevronUp, ChevronDown, RefreshCw } from "lucide-react";
 
 /**
  * Props for SearchFiltersPanel component
@@ -49,57 +51,73 @@ function FilterSection({
   onToggle: (value: string) => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState("");
 
   if (!options || options.length === 0) return null;
-
   const sectionId = `filter-${title.toLowerCase()}`;
 
-  // Render a collapsible filter section
+  // Sort by count descending
+  const sortedOptions = [...options].sort((a, b) => b.count - a.count);
+
+  // Filter by search (case-insensitive)
+  const filteredOptions = search
+    ? sortedOptions.filter((option) => option.value.toLowerCase().includes(search.toLowerCase()))
+    : sortedOptions;
+
+  // Limit to top 5
+  const limitedOptions = filteredOptions.slice(0, 5);
+
   return (
     <section aria-label={`${title} filters`}>
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        className="group flex w-full items-center justify-between cursor-pointer text-left text-[#FC517C] text-sm uppercase tracking-wide mb-2 transition-colors hover:text-[#FF7C2B]"
-        aria-expanded={isOpen}
-        aria-controls={sectionId}
-        aria-label={`Toggle ${title} filter section`}
-        title={`Filter by ${title}`}
-      >
-        <span>{title}</span>
-        <span
-          className={`inline-block h-0 w-0 border-y-4 border-l-4 border-y-transparent transition-transform transform group-hover:border-l-[#FF7C2B] ${
-            isOpen ? "rotate-90 border-l-[#FF7C2B]" : "border-l-[#FC517C]"
-          }`}
-        />
-      </button>
+      <header className="flex items-center justify-between mb-2">
+        <span className="font-bold text-[#FFF6DF] text-lg sm:text-xl">{title}</span>
+          <span className="relative">
+            <MainButton
+              icon={() => isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              onClick={() => setIsOpen((prev) => !prev)}
+              aria-label={`Toggle ${title} filter section`}
+              className="w-7 h-7 sm:w-8 sm:h-8 p-0 bg-transparent border-0 rounded-full flex items-center justify-center transition"
+            />
+            <span className="pointer-events-none absolute inset-0 rounded-full border border-[#FC517C]/30 bg-[#181b1c]/60 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition"></span>
+          </span>
+      </header>
       {isOpen && (
-        <ul id={sectionId} className="space-y-1">
-          {options.map((option) => {
-            const id = `${title}-${option.value}`;
-            const isChecked = selected.includes(option.value);
-            return (
-              <li key={option.value}>
-                <label
-                  htmlFor={id}
-                  className="flex items-center gap-3 rounded-md px-3 py-2 text-sm bg-white/5 hover:bg-white/10 transition cursor-pointer"
-                >
-                  <span className="inline-flex items-center gap-3">
+        <>
+          {title === "artists" && (
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search artists..."
+              className="mb-2 w-full rounded-md px-2 py-1 text-sm bg-[#222] text-[#FFF6DF] border border-[#FC517C]/30"
+              aria-label="Search artists"
+            />
+          )}
+          <ul id={sectionId} className="space-y-1">
+            {limitedOptions.map((option) => {
+              const id = `${title}-${option.value}`;
+              const isChecked = selected.includes(option.value);
+              return (
+                <li key={option.value}>
+                  <label
+                    htmlFor={id}
+                    className="flex items-center gap-3 rounded-md px-3 py-2 text-sm bg-white/5 hover:bg-white/10 transition cursor-pointer"
+                  >
                     <input
                       id={id}
                       type="checkbox"
                       checked={isChecked}
                       onChange={() => onToggle(option.value)}
-                      className="h-4 w-4 accent-[#FC517C]"
+                      className="h-4 w-4 accent-[#FC517C] mr-2"
                     />
                     <span className="text-[#FFF6DF]">{option.value}</span>
-                  </span>
-                  <span className="text-[#FFF6DF]/60 text-xs">{option.count}</span>
-                </label>
-              </li>
-            );
-          })}
-        </ul>
+                    <span className="text-[#FFF6DF]/60 text-xs ml-auto">{option.count}</span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
     </section>
   );
@@ -123,13 +141,12 @@ export default function SearchFiltersPanel({
       <header className="flex items-center justify-between mb-4">
         <h2 className="text-[#FFF6DF] text-lg font-semibold">FILTER BY</h2>
         {hasActiveFilters && (
-          <button
-            type="button"
+          <MainButton
+            icon={() => <RefreshCw size={14} />}
             onClick={onClear}
-            className="text-xs text-[#FC517C] hover:text-[#FF7C2B]"
-          >
-            Clear
-          </button>
+            aria-label="Fjern filter"
+            className="w-7 h-7 sm:w-8 sm:h-8 p-0.5 sm:p-1 rounded-full flex items-center justify-center"
+          />
         )}
       </header>
 

@@ -105,8 +105,6 @@ async function fetchTracks(
     if (!data.tracks?.next) break;
     offset += items.length;
   }
-  console.log(`Fetched ${results.length} tracks from Spotify`);
-
   return results.slice(0, limit);
 }
 
@@ -178,11 +176,9 @@ async function main() {
 
   const result = await songs.bulkWrite(operations, { ordered: false });
   // Fetch and print the total number of songs in the collection
-  const totalSongs = await songs.countDocuments();
   console.log(
     `Upserted ${result.upsertedCount} new songs, updated ${result.modifiedCount} existing songs.`,
   );
-  console.log(`Total songs in collection: ${totalSongs}`);
   await client.close();
 }
 

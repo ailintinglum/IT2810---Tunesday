@@ -8,7 +8,7 @@ interface TopSongCardProps {
  * by showing the songs cover image, title and artist.
  *
  * Features:
- * - alternative text for cover images for accessibility, for exampe alt={song.title}.
+ * - Alternative text for cover images for accessibility, for exampe alt={song.title}.
  *
  * @param song - The top song statistics to display
  * @returns A card layout showing the song's cover image, title, and artist

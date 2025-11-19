@@ -112,6 +112,7 @@ export const typeDefs = /* GraphQL */ `
     ARTIST
     ALBUM
     GENRE
+    YEAR
   }
 
   # Ascending or descending sort direction.

@@ -78,7 +78,7 @@ describe("SearchFiltersPanel", () => {
     expect(onToggleArtist).toHaveBeenNthCalledWith(2, "Lorde");
 
     fireEvent.click(screen.getByRole("button", { name: /genres/i })); // open genre section
-    fireEvent.click(screen.getByRole("checkbox", { name: /pop/i }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Pop/i }));
 
     expect(onToggleGenre).toHaveBeenCalledWith("Pop");
   });

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SongSortMode, SongSortField } from "@/types/SongFilters";
+import { ArrowUpDown } from "lucide-react"
 
 export type SongTableColumn = "TITLE" | "ARTIST" | "ALBUM" | "GENRE";
-export type SortOption = "BEST_MATCH" | "A_Z";
+export type SortOption = "RELEASE_YEAR" | "A_Z";
 
 /**
  * The SongTableHeader component renders a header row of a sortable song table.
@@ -14,7 +15,7 @@ export type SortOption = "BEST_MATCH" | "A_Z";
  * - Buttons have "aria" attributes for screen readers and accessibility.
  * - The component is keyboard accessible, meaning the menus can be closed with the Escape key.
  * - Focus-visible outlines are applied for clear keyboard navigation
- * - Uses ùseCallBack` for stable function references to prevent unnecessary <re-renders className=""></re-renders>
+ * - Uses `useCallback` for stable function references to prevent unnecessary <re-renders className=""></re-renders>
  * - Uses `useRef` to detect clicks outside a menu and close it efficiently
  */
 
@@ -130,7 +131,7 @@ export default function SongTableHeader({
     [activeSortMode, activeSortField],
   );
 
-  const isBestMatchActive = useCallback(
+  const isReleaseYearActive = useCallback(
     (column: SongTableColumn) => {
       if (column === "TITLE") {
         return activeSortMode !== "TITLE_ASC";
@@ -155,8 +156,7 @@ export default function SongTableHeader({
           .filter(Boolean)
           .join(" ");
         const menuIsOpen = openColumn === column;
-        const isColumnSorted =
-          column === "TITLE" ? activeSortMode === "TITLE_ASC" : activeSortField === column;
+        const isSortedColumn = activeSortField === column;
 
         return (
           <li
@@ -172,47 +172,40 @@ export default function SongTableHeader({
               aria-expanded={menuIsOpen}
               aria-label={`Change ${config.label.toLowerCase()} sort order`}
               onClick={() => toggleMenu(column)}
-              className={`relative ${config.buttonOffset ?? ""} flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#121415] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7C2B]`}
+              className={`relative ${config.buttonOffset ?? ""} flex h-8 w-8 cursor-pointer items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7C2B] ml-2 bg-transparent`}
+              style={{ boxShadow: "none", border: "none" }}
             >
-              <span
-                className={`block transition-transform duration-150 ease-out ${
-                  isColumnSorted ? "rotate-90" : "rotate-0"
+              <ArrowUpDown
+                className={`transition-transform duration-150 ease-out ${
+                  isSortedColumn ? "rotate-90 text-[#FF7C2B]" : "rotate-0"
                 }`}
-                style={{
-                  display: "block",
-                  width: 0,
-                  height: 0,
-                  borderTop: "6px solid transparent",
-                  borderBottom: "6px solid transparent",
-                  borderLeft: "8px solid #FF7C2B",
-                }}
-                title={`Sort ${config.label.toLowerCase()} options`}
+                size={22}
+                strokeWidth={2.2}
               />
             </button>
-
             {menuIsOpen && (
               <section
                 role="menu"
-                className="absolute top-full mt-3 w-40 overflow-hidden rounded-lg border border-[#3A252D] bg-[#1A1618] text-sm font-semibold text-[#FFF6DF] shadow-[0_8px_16px_rgba(0,0,0,0.45)]"
+                className="absolute z-10 left-0 top-full mt-2 min-w-[130px] rounded-xl border-2 border-[#FC517C] bg-[#1A1A1A] shadow-lg p-0"
               >
                 <button
                   type="button"
                   role="menuitemradio"
-                  aria-checked={isBestMatchActive(column)}
-                  onClick={() => handleOptionClick(column, "BEST_MATCH")}
-                  className={`flex w-full items-center justify-between px-4 py-2 uppercase tracking-wide transition cursor-pointer ${
-                    isBestMatchActive(column) ? "bg-[#2C1F26] text-[#FFF6DF]" : "hover:bg-white/5"
+                  aria-checked={isReleaseYearActive(column)}
+                  onClick={() => handleOptionClick(column, "RELEASE_YEAR")}
+                  className={`flex w-full items-center justify-between px-4 py-2 text-[1.08rem] font-bold uppercase tracking-wide transition cursor-pointer rounded-lg ${
+                    isReleaseYearActive(column) ? "bg-[#2C1F26] text-[#FFF6DF]" : "hover:bg-white/5 text-[#FFF6DF]"
                   }`}
                 >
-                  <span>Best match</span>
+                  <span>Release year</span>
                 </button>
                 <button
                   type="button"
                   role="menuitemradio"
                   aria-checked={isAZActive(column)}
                   onClick={() => handleOptionClick(column, "A_Z")}
-                  className={`flex w-full items-center justify-between px-4 py-2 uppercase tracking-wide transition cursor-pointer ${
-                    isAZActive(column) ? "bg-[#2C1F26] text-[#FFF6DF]" : "hover:bg-white/5"
+                  className={`flex w-full items-center justify-between px-4 py-2 text-[1.08rem] font-bold uppercase tracking-wide transition cursor-pointer rounded-lg ${
+                    isAZActive(column) ? "bg-[#2C1F26] text-[#FFF6DF]" : "hover:bg-white/5 text-[#FFF6DF]"
                   }`}
                 >
                   <span>A-Z</span>
