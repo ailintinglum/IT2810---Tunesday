@@ -37,19 +37,16 @@ const COLUMN_CONFIGS: Record<SongTableColumn, ColumnConfig> = {
   ARTIST: {
     label: "Artist",
     wrapperClass: "flex justify-end md:justify-start",
-    spanClass: "-ml-0.6",
     buttonOffset: "ml-[-0.35rem]",
   },
   ALBUM: {
     label: "Album",
     wrapperClass: "hidden md:flex",
-    spanClass: "-ml-0.6",
     buttonOffset: "ml-[-0.35rem]",
   },
   GENRE: {
     label: "Genre",
     wrapperClass: "hidden md:flex",
-    spanClass: "-ml-0.6",
     buttonOffset: "ml-[-0.35rem]",
   },
 };

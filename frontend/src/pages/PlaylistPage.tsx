@@ -95,7 +95,12 @@ export default function PlaylistPage() {
   // Handler for removing a song from the playlist
   const handleRemoveSong = async (song: Song) => {
     if (!isCustom || !playlistData?.playlistByName?.id) {
-      console.log("Cannot remove song: isCustom =", isCustom, "playlistId =", playlistData?.playlistByName?.id);
+      console.log(
+        "Cannot remove song: isCustom =",
+        isCustom,
+        "playlistId =",
+        playlistData?.playlistByName?.id,
+      );
       return;
     }
     
@@ -109,7 +114,7 @@ export default function PlaylistPage() {
       });
       console.log("Remove song result:", result);
     } catch (error: unknown) {
-      console.error("Full error removing song from playlist:", error);
+      console.error("Error removing song from playlist:", error);
   
     }
   };
@@ -122,10 +127,7 @@ export default function PlaylistPage() {
     // The PlaylistPage component uses the ResponsiveLayout component to maintain consistent layout and styling across the application.
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] pb-20 md:pb-0">
       {/*Desktop home button*/}
-      <aside
-        className="fixed top-4 right-4 z-50 hidden lg:block"
-        aria-label="Navigate home"
-      >
+      <aside className="fixed top-4 right-4 z-50 hidden lg:block" aria-label="Navigate home">
         <MainButton
           onClick={goHome}
           aria-label="Go back to homepage"
@@ -237,7 +239,7 @@ export default function PlaylistPage() {
               error={error as { message?: string } | null}
               onSelect={onSelect}
               activeSongId={currentSong?.id ?? null}
-              className="mt-2"
+              className="mt-2 [&_span:nth-child(2)]:pl-4 [&_span:nth-child(3)]:pl-7 [&_span:nth-child(4)]:pl-10"
               emptyStateMessage={playlistEmptyStateMessage}
 
               showRemoveButton={isCustom}

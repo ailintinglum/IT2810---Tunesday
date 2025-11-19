@@ -207,17 +207,13 @@ export default function SongsTableList({
                       />
                       <span className={`font-sans font-bold ${softShade}`}>{song.title}</span>
                     </span>
-                    <span className={`font-sans ${softShade} text-left pl-5`}>
+                    <span className={`font-sans ${softShade} text-left`}>
                       {song.artist ?? "—"}
                     </span>
-                    <span
-                      className={["hidden md:block font-sans text-left pl-8", softShade].join(" ")}
-                    >
+                    <span className={["hidden md:block font-sans text-left", softShade].join(" ")}>
                       {song.album ?? "—"}
                     </span>
-                    <span
-                      className={["hidden md:block font-sans text-left pl-10", softShade].join(" ")}
-                    >
+                    <span className={["hidden md:block font-sans text-left", softShade].join(" ")}>
                       {song.genre ?? "—"}
                     </span>
                   </button>
