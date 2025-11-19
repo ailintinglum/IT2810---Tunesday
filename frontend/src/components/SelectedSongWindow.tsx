@@ -344,7 +344,7 @@ export default function SelectedSongWindow({
                                 disabled={adding || !selected.id}
                                 onClick={() => handleAdd(pl.id)}
                                 title={`Add song to ${pl.name}`}
-                                className="w-full text-left px-3 py-1 text-[#FFF6DF] hover:bg-white/5 disabled:opacity-60 cursor-pointer"
+                                className="w-full text-left px-3 py-1 font-sans text-[#FFF6DF] hover:bg-white/5 disabled:opacity-60 cursor-pointer"
                               >
                                 {pl.name}
                               </button>

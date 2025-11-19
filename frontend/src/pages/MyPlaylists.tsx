@@ -147,7 +147,7 @@ export default function MyPlaylists() {
             <MainButton
               onClick={() => setCreating(true)}
               aria-label="Create playlist"
-              className="shrink-0 -mt-1 h-8 w-8 md:h-10 md:w-10"
+              className="shrink-0 -mt-1 h-8 w-8 md:h-10 md:w-10 font-thin"
               size="xs"
               tone="orange"
               variant="outlineFill"
