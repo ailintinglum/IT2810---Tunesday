@@ -204,7 +204,7 @@ export default function SongsTableList({
                 className="border-b border-[#FC517C] last:border-b-0 transition-colors"
               >
                 <div
-                  className={["group flex items-start w-full transition-colors",
+                  className={["group flex items-center w-full transition-colors",
                     isActive ? "bg-[#FC517C]/10 hover:bg-[#FC517C]/10" : "hover:bg-white/5",
                   ].join(" ")}
                 >

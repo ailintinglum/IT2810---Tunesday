@@ -37,7 +37,7 @@ const COLUMN_CONFIGS: Record<SongTableColumn, ColumnConfig> = {
   TITLE: { label: "Title", wrapperClass: "flex", buttonOffset: "ml-[-0.35rem]" },
   ARTIST: {
     label: "Artist",
-    wrapperClass: "flex justify-end md:justify-start",
+    wrapperClass: "hidden md:flex md:justify-start",
     spanClass: "-ml-0.6",
     buttonOffset: "ml-[-0.35rem]",
   },
@@ -176,8 +176,8 @@ export default function SongTableHeader({
               style={{ boxShadow: "none", border: "none" }}
             >
               <ArrowUpDown
-                className={`transition-transform duration-150 ease-out ${
-                  isSortedColumn ? "rotate-90 text-[#FF7C2B]" : "rotate-0"
+                className={`transition-all duration-150 ease-out hover:text-[#FC517C] ${
+                  isSortedColumn ? "rotate-90 text-[#FF7C2B]" : "rotate-0 text-[#FF7C2B]"
                 }`}
                 size={22}
                 strokeWidth={2.2}
@@ -193,7 +193,7 @@ export default function SongTableHeader({
                   role="menuitemradio"
                   aria-checked={isReleaseYearActive(column)}
                   onClick={() => handleOptionClick(column, "RELEASE_YEAR")}
-                  className={`flex w-full items-center justify-between px-4 py-2 text-[1.08rem] font-bold uppercase tracking-wide transition cursor-pointer rounded-lg ${
+                  className={`flex w-full items-center justify-between px-4 py-2 tracking-tight font-sans text-[0.90rem] font-bold uppercase tracking-wide transition cursor-pointer rounded-lg ${
                     isReleaseYearActive(column) ? "bg-[#2C1F26] text-[#FFF6DF]" : "hover:bg-white/5 text-[#FFF6DF]"
                   }`}
                 >
@@ -204,7 +204,7 @@ export default function SongTableHeader({
                   role="menuitemradio"
                   aria-checked={isAZActive(column)}
                   onClick={() => handleOptionClick(column, "A_Z")}
-                  className={`flex w-full items-center justify-between px-4 py-2 text-[1.08rem] font-bold uppercase tracking-wide transition cursor-pointer rounded-lg ${
+                  className={`flex w-full items-center justify-between font-sans px-4 py-2 text-[0.90rem] font-bold uppercase tracking-wide transition cursor-pointer rounded-lg ${
                     isAZActive(column) ? "bg-[#2C1F26] text-[#FFF6DF]" : "hover:bg-white/5 text-[#FFF6DF]"
                   }`}
                 >

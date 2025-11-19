@@ -111,7 +111,7 @@ function FilterSection({
     <section aria-label={`${title} filters`}>
       <header className="flex items-center justify-between mb-2 gap-3">
         <div className="flex items-center gap-3">
-          <span className="font-bold text-[#FFF6DF] text-lg sm:text-xl capitalize">
+          <span className="font-bold text-[#FC517C] text-lg sm:text-xl capitalize">
             {title}
           </span>
 
@@ -143,7 +143,7 @@ function FilterSection({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search artists..."
-              className="mb-2 w-full rounded-md px-2 py-1 text-sm bg-[#222] text-[#FFF6DF] border border-[#FC517C]/30"
+              className="mb-2 w-full rounded-md px-2 py-1 text-sm font-sans bg-[#222] text-[#FFF6DF] border border-[#FC517C]/30"
               aria-label="Search artists"
             />
           )}
@@ -232,7 +232,7 @@ export default function SearchFiltersPanel({
       aria-label="Song filters"
     >
       <header className="flex items-center justify-between mb-4">
-        <h2 className="text-[#FFF6DF] text-lg font-semibold">FILTER BY</h2>
+        <h2 className="text-[#FFF6DF] text-lg tacking-wide">FILTER BY</h2>
         {hasActiveFilters && (
           <MainButton
             icon={() => <RefreshCw size={14} />}
@@ -243,9 +243,9 @@ export default function SearchFiltersPanel({
         )}
       </header>
 
-      <section className="space-y-6" aria-label="Available filter categories">
+      <section className="space-y-6 font-sans " aria-label="Available filter categories">
         <FilterSection
-          title="artists"
+          title="ARTISTS"
           options={filters.artists}
           selected={selectedArtists}
           onToggle={onToggleArtist}
@@ -253,7 +253,7 @@ export default function SearchFiltersPanel({
           enableViewAll
         />
         <FilterSection
-          title="genres"
+          title="GENRES"
           options={filters.genres}
           selected={selectedGenres}
           onToggle={onToggleGenre}
