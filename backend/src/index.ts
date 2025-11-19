@@ -11,7 +11,7 @@ dotenv.config();
 
 async function start() {
   const uri = process.env.MONGODB_URI!;
-  const dbName = process.env.DB_NAME || "project2";
+  const dbName = process.env.MONGO_DB_NAME || "project2";
   const REQUIRED_PORT = 3001;
   const requestedPort = Number(process.env.PORT);
   const port =
