@@ -1,5 +1,5 @@
 // GraphQL resolvers
-import { Collection, ObjectId, Db, Filter } from "mongodb";
+import { Collection, ObjectId, Db, Filter, type Document } from "mongodb";
 
 export interface DbSong {
   _id: ObjectId;
@@ -109,9 +109,9 @@ function escapeRegex(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-// Build an $or clause that tests the search term against each human-facing song field.
+// Build an $or filter that checks the search term on every song text field.
 function createSearchConditions(term: string): Filter<DbSong>[] {
-  const regex = new RegExp(escapeRegex(term), "i");
+  const regex = new RegExp(`\\b${escapeRegex(term)}\\b`, "i");
   return SEARCHABLE_FIELDS.map((field) => ({ [field]: regex })) as Filter<DbSong>[];
 }
 
@@ -147,6 +147,67 @@ function buildSongQueries(filter?: SongFilterInput) {
   }
 
   return { songMatch, facetMatch };
+}
+
+// Build a relevance-first aggregation pipeline so prefix matches float to the top when searching.
+function buildRelevancePipeline({
+  songMatch,
+  first,
+  offset,
+  searchTerm,
+}: {
+  songMatch: Filter<DbSong>;
+  first?: number;
+  offset?: number;
+  searchTerm: string;
+}): Document[] {
+  const escaped = escapeRegex(searchTerm);
+  const containsRegex = new RegExp(`\\b${escaped}\\b`, "i");
+  // Require the search term to be the first word (whole-word match) for stronger prefix relevance.
+  const startsWithRegex = new RegExp(`^\\s*${escaped}\\b`, "i");
+
+  const pipeline: Document[] = [
+    { $match: songMatch },
+    {
+      $addFields: {
+        titlePrefixScore: {
+          $cond: [{ $regexMatch: { input: "$title", regex: startsWithRegex } }, 1, 0],
+        },
+        artistPrefixScore: {
+          $cond: [{ $regexMatch: { input: "$artist", regex: startsWithRegex } }, 1, 0],
+        },
+        titleContainsScore: {
+          $cond: [{ $regexMatch: { input: "$title", regex: containsRegex } }, 1, 0],
+        },
+        artistContainsScore: {
+          $cond: [{ $regexMatch: { input: "$artist", regex: containsRegex } }, 1, 0],
+        },
+        albumContainsScore: {
+          $cond: [{ $regexMatch: { input: "$album", regex: containsRegex } }, 1, 0],
+        },
+        genreContainsScore: {
+          $cond: [{ $regexMatch: { input: "$genre", regex: containsRegex } }, 1, 0],
+        },
+        titleLower: { $toLower: "$title" },
+      },
+    },
+    {
+      $sort: {
+        titlePrefixScore: -1,
+        artistPrefixScore: -1,
+        titleContainsScore: -1,
+        artistContainsScore: -1,
+        albumContainsScore: -1,
+        genreContainsScore: -1,
+        titleLower: 1,
+      },
+    },
+  ];
+
+  if (offset && offset > 0) pipeline.push({ $skip: offset });
+  if (first && first > 0) pipeline.push({ $limit: first });
+
+  return pipeline;
 }
 
 // Compute genre/artist facet counts to feed the filter UI with dynamic filtering
@@ -268,6 +329,7 @@ export const resolvers = {
       const { first = 7, offset = 0, filter, sort, sortMode } = args;
       const { songMatch, facetMatch } = buildSongQueries(filter);
 
+      const trimmedSearch = filter?.search?.trim() ?? "";
       // Translate GraphQL sort inputs into MongoDB sort instructions and respect defaults.
       const sortObj: Record<string, 1 | -1> = {};
       const fieldMap: Record<string, string> = {
@@ -289,6 +351,9 @@ export const resolvers = {
         }
       }
 
+      const useRelevanceSort =
+        trimmedSearch.length > 0 && effectiveSortMode === "BEST_MATCH" && !sort;
+
       // Compose a MongoDB cursor so pagination and sorting happen server-side
       let cursor = songsCollection.find(songMatch);
       if (Object.keys(sortObj).length > 0) cursor = cursor.sort(sortObj);
@@ -297,7 +362,11 @@ export const resolvers = {
 
       // Fetch rows, total counts, and facet metadata concurrently to reduce latency
       const [docs, totalCount, filters] = await Promise.all([
-        cursor.toArray(),
+        useRelevanceSort
+          ? songsCollection
+              .aggregate<DbSong>(buildRelevancePipeline({ songMatch, first, offset, searchTerm: trimmedSearch }))
+              .toArray()
+          : cursor.toArray(),
         songsCollection.countDocuments(songMatch),
         loadSongFacets(songsCollection, filter),
       ]);

@@ -120,9 +120,9 @@ export default function SongsTableList({
 
   const handleOptionSelect = useCallback(
     (column: SongTableColumn, option: SortOption) => {
-      if (option === "RELEASE_YEAR") {
+      if (option === "DEFAULT") {
         setSortModeValue("BEST_MATCH");
-        setSortFieldValue("YEAR");
+        setSortFieldValue(null);
         return;
       }
 
