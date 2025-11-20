@@ -10,7 +10,6 @@ export const typeDefs = /* GraphQL */ `
     genre: String!
     cover: String!
     audioUrl: String
-    year: Int
     favourite: Boolean
   }
 
@@ -123,8 +122,8 @@ export const typeDefs = /* GraphQL */ `
 
   # Higher-level sort presets the client can request.
   enum SongSortMode {
-    BEST_MATCH
-    TITLE_ASC
+    DEFAULT
+    ALPHABETICAL
   }
 
   # Wraps field + direction when clients need fine-grained sorting.
@@ -147,7 +146,7 @@ export const typeDefs = /* GraphQL */ `
       offset: Int = 0
       filter: FilterInput
       sort: SortInput
-      sortMode: SongSortMode = BEST_MATCH
+      sortMode: SongSortMode = DEFAULT
     ): SongsConnection!
 
     # Facet query for filter panel
@@ -176,7 +175,7 @@ export const typeDefs = /* GraphQL */ `
     topSongThisMonth: TopSongStats
     topArtistsThisMonth: [ArtistStat!]!
     # Hourly breakdown of today's listening activity.
-    listeningTimelineThisMonth: [TimelinePoint!]!
+    listeningTimelineToday: [TimelinePoint!]!
     # Combined overview including top songs, artists, and activity timeline.
     monthlyStats: MonthlyStats!
   }

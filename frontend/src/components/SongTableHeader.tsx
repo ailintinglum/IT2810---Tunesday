@@ -124,7 +124,7 @@ export default function SongTableHeader({
   const isAZActive = useCallback(
     (column: SongTableColumn) => {
       if (column === "TITLE") {
-        return activeSortMode === "TITLE_ASC";
+        return activeSortMode === "ALPHABETICAL";
       }
       return activeSortField === column;
     },
@@ -134,7 +134,7 @@ export default function SongTableHeader({
   const isDefaultActive = useCallback(
     (column: SongTableColumn) => {
       if (column === "TITLE") {
-        return activeSortMode !== "TITLE_ASC";
+        return activeSortMode !== "ALPHABETICAL";
       }
       return activeSortField !== column;
     },

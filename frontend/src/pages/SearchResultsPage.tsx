@@ -62,7 +62,7 @@ export default function SearchResultsPage() {
   } = useSearchFilters(query);
 
   // State for sorting mode and field
-  const [sortMode, setSortMode] = useState<SongSortMode>("BEST_MATCH");
+  const [sortMode, setSortMode] = useState<SongSortMode>("DEFAULT");
   const [sortField, setSortField] = useState<SongSortField | null>(null);
 
   // State for true lazy loading
@@ -100,7 +100,7 @@ export default function SearchResultsPage() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   useEffect(() => {
     setIsSearchOpen(false);
-    setSortMode("BEST_MATCH");
+    setSortMode("DEFAULT");
     setSortField(null);
   }, [query]);
 
