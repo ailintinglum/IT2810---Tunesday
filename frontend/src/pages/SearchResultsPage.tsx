@@ -136,8 +136,7 @@ export default function SearchResultsPage() {
         <SearchField onOpenChange={setIsSearchOpen} />
       </section>
 
-      {/* Desktop home button
-      When on a desk top, ensure the button is visible in the top right corner*/}
+      {/* Desktop home button */}
       <aside className="fixed top-4 right-4 z-50 hidden lg:block" aria-label="Navigate home">
         <MainButton
           onClick={goHome}
@@ -166,7 +165,7 @@ export default function SearchResultsPage() {
         aria-labelledby="search-results-heading"
       >
         {/* Title + result count */}
-        <header className="flex items-end justify-between gap-4 flex-wrap md:flex-nowrap mt-10">
+        <header className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-2 lg:gap-4 flex-wrap mt-10">
           <h1
             id="search-results-heading"
             className="font-bold md:font-extrabold tracking-wide md:tracking-wide text-xl sm:text-2xl md:text-[88px] md:whitespace-nowrap overflow-wrap-break-word md:leading-none"
@@ -174,13 +173,13 @@ export default function SearchResultsPage() {
           >
             {query ? `RESULTS FOR "${query}"` : "SEARCH"}
           </h1>
-          <p className="text-[#FFF6DF]/70 text-xl self-end pb-2 whitespace-nowrap">
+          <p className="text-[#FFF6DF]/70 text-base sm:text-lg md:text-xl self-start lg:self-end pb-1 lg:pb-2 whitespace-nowrap lg:ml-auto">
             {loading ? "" : `${totalCount} result${totalCount === 1 ? "" : "s"}`}
           </p>
         </header>
 
-        {/* Mobile-only: filters under the title */}
-        <section className="mt-4 block md:hidden" key="mobile-filters" aria-label="Mobile filters">
+        {/* Smaller screens: filters under the title */}
+        <section className="mt-7 block lg:hidden" key="mobile-filters" aria-label="Mobile filters">
           <SearchFiltersPanel
             query={query}
             filters={filters}
@@ -235,7 +234,7 @@ export default function SearchResultsPage() {
 
           {/* Desktop-only side filter panel */}
           <aside
-            className="order-1 md:order-2 md:w-56 lg:w-60 shrink-0 hidden md:block md:sticky md:top-4"
+            className="order-1 lg:order-2 md:w-56 lg:w-60 shrink-0 hidden lg:block lg:sticky lg:top-4"
             key="desktop-filters"
             aria-label="Desktop filters"
           >

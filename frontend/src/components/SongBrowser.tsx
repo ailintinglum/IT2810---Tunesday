@@ -13,7 +13,7 @@ interface SongBrowserProps {
 }
 
 // Define the genres we want to display on the homepage - matches actual database genres
-const HOMEPAGE_GENRES = ["Pop", "Rock", "EDM", "Alternative", "Indie", "Pop Rock", "Hip-Hop"];
+const HOMEPAGE_GENRES = ["Pop", "Rock", "EDM", "Alternative", "Indie", "Pop Rock", "Hip-Hop", "Electronic", "Reggaeton", "J-Pop", "K-Pop"];
 
 // Memoized SongList to prevent unnecessary re-renders
 const MemoizedSongList = React.memo(SongList);

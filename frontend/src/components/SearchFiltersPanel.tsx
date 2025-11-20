@@ -1,5 +1,7 @@
 import { useState } from "react";
 import type { SongFilterOptions, FilterOption } from "@/types/SongFilters";
+import MainButton from "@/components/MainButton";
+import { ChevronUp, ChevronDown, RefreshCw } from "lucide-react";
 
 /**
  * Props for SearchFiltersPanel component
@@ -42,64 +44,173 @@ function FilterSection({
   options,
   selected,
   onToggle,
+  limit = 5,
+  enableViewAll = false,
 }: {
   title: string;
   options: FilterOption[];
   selected: string[];
   onToggle: (value: string) => void;
+  limit?: number;
+  enableViewAll?: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [showAll, setShowAll] = useState(false);
 
   if (!options || options.length === 0) return null;
-
   const sectionId = `filter-${title.toLowerCase()}`;
 
-  // Render a collapsible filter section
+  // Filter by search (case-insensitive)
+  const filteredOptions = options
+    ? options.filter((option) => option.value.toLowerCase().includes(search.toLowerCase()))
+    : [];
+
+  // Sort alphabetically for "view all"
+  const alphabeticalOptions = [...filteredOptions].sort((a, b) =>
+    a.value.localeCompare(b.value, undefined, { sensitivity: "base" })
+  );
+
+  // Sort by "best match" (count desc) for limited view
+  const bestMatchOptions = [...filteredOptions].sort((a, b) => {
+    if (b.count === a.count) {
+      return a.value.localeCompare(b.value, undefined, { sensitivity: "base" });
+    }
+    return b.count - a.count;
+  });
+
+  const displayedOptions =
+    enableViewAll && showAll ? alphabeticalOptions : bestMatchOptions.slice(0, limit);
+
+  const showTopLabel = enableViewAll && !showAll;
+
+  const groupedOptions = alphabeticalOptions.reduce<{ letter: string; items: FilterOption[] }[]>(
+    (groups, option) => {
+      const trimmed = option.value.trim();
+      const firstChar = trimmed.charAt(0).toUpperCase();
+      const letter = firstChar.match(/[A-ZÅÄÖÆØ]/i) ? firstChar : "#";
+      const existing = groups.find((group) => group.letter === letter);
+      if (existing) {
+        existing.items.push(option);
+      } else {
+        groups.push({ letter, items: [option] });
+      }
+      return groups;
+    },
+    []
+  );
+
+  const shouldShowViewAll = enableViewAll && filteredOptions.length > limit;
+
+  const handleViewAllToggle = () => {
+    setIsOpen(true);
+    setShowAll((prev) => !prev);
+  };
+
   return (
     <section aria-label={`${title} filters`}>
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        className="group flex w-full items-center justify-between cursor-pointer text-left tracking-wide text-[#FC517C] text-sm uppercase tracking-wide mb-2 transition-colors hover:text-[#FF7C2B]"
-        aria-expanded={isOpen}
-        aria-controls={sectionId}
-        aria-label={`Toggle ${title} filter section`}
-        title={`FILTER BY ${title}`}
-      >
-        <span>{title}</span>
-        <span
-          className={`inline-block h-0 w-0 border-y-4 border-l-4 border-y-transparent transition-transform transform group-hover:border-l-[#FF7C2B] ${
-            isOpen ? "rotate-90 border-l-[#FF7C2B]" : "border-l-[#FC517C]"
-          }`}
-        />
-      </button>
+      <header className="flex items-center justify-between mb-2 gap-3">
+        <div className="flex items-center gap-3">
+          <span className="font-bold text-[#FC517C] text-lg sm:text-xl capitalize">
+            {title}
+          </span>
+
+          {shouldShowViewAll && isOpen && (
+            <button
+              type="button"
+              onClick={handleViewAllToggle}
+              className="text-xs font-semibold uppercase tracking-wide mt-2 text-[#FC517C] hover:text-[#FF7C2B] hover:underline cursor-pointer transition"
+            >
+              {showAll ? "View less" : "View all"}
+            </button>
+          )}
+        </div>
+        <span className="relative">
+          <MainButton
+            icon={() => (isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
+            onClick={() => setIsOpen((prev) => !prev)}
+            aria-label={`Toggle ${title} filter section`}
+            className="w-7 h-7 sm:w-8 sm:h-8 p-0 bg-transparent border-0 rounded-full flex items-center justify-center transition"
+          />
+          <span className="pointer-events-none absolute inset-0 rounded-full border border-[#FC517C]/30 bg-[#181b1c]/60 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition"></span>
+        </span>
+      </header>
       {isOpen && (
-        <ul id={sectionId} className="space-y-1">
-          {options.map((option) => {
-            const id = `${title}-${option.value}`;
-            const isChecked = selected.includes(option.value);
-            return (
-              <li key={option.value}>
-                <label
-                  htmlFor={id}
-                  className="flex items-center gap-3 rounded-md px-3 py-2 text-sm bg-white/5 hover:bg-white/10 transition cursor-pointer"
-                >
-                  <span className="inline-flex items-center gap-3">
-                    <input
-                      id={id}
-                      type="checkbox"
-                      checked={isChecked}
-                      onChange={() => onToggle(option.value)}
-                      className="h-4 w-4 accent-[#FC517C]"
-                    />
-                    <span className="text-[#FFF6DF]">{option.value}</span>
-                  </span>
-                  <span className="text-[#FFF6DF]/60 text-xs">{option.count}</span>
-                </label>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          {title === "artists" && (
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search artists..."
+              className="mb-2 w-full rounded-md px-2 py-1 text-sm font-sans bg-[#222] text-[#FFF6DF] border border-[#FC517C]/30"
+              aria-label="Search artists"
+            />
+          )}
+
+          {showTopLabel && (
+            <p className="text-xs uppercase tracking-wide text-[#FFF6DF]/60 mb-2">
+              Top 5 best matches
+            </p>
+          )}
+          {enableViewAll && showAll ? (
+            <div id={sectionId} className="space-y-3 max-h-64 overflow-y-auto pr-1">
+              {groupedOptions.map((group) => (
+                <div key={group.letter} className="space-y-1">
+                  <p className="text-[#FFF6DF]/60 text-xs font-semibold uppercase tracking-widest pl-1">
+                    {group.letter}
+                  </p>
+                  {group.items.map((option) => {
+                    const id = `${title}-${option.value}`;
+                    const isChecked = selected.includes(option.value);
+                    return (
+                      <label
+                        key={option.value}
+                        htmlFor={id}
+                        className="flex items-center gap-3 rounded-md px-3 py-2 text-sm bg-white/5 hover:bg-white/10 transition cursor-pointer"
+                      >
+                        <input
+                          id={id}
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => onToggle(option.value)}
+                          className="h-4 w-4 accent-[#FC517C] mr-2"
+                        />
+                        <span className="text-[#FFF6DF]">{option.value}</span>
+                        <span className="text-[#FFF6DF]/60 text-xs ml-auto">{option.count}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <ul id={sectionId} className="space-y-1">
+              {displayedOptions.map((option) => {
+                const id = `${title}-${option.value}`;
+                const isChecked = selected.includes(option.value);
+                return (
+                  <li key={option.value}>
+                    <label
+                      htmlFor={id}
+                      className="flex items-center gap-3 rounded-md px-3 py-2 text-sm bg-white/5 hover:bg-white/10 transition cursor-pointer"
+                    >
+                      <input
+                        id={id}
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => onToggle(option.value)}
+                        className="h-4 w-4 accent-[#FC517C] mr-2"
+                      />
+                      <span className="text-[#FFF6DF]">{option.value}</span>
+                      <span className="text-[#FFF6DF]/60 text-xs ml-auto">{option.count}</span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
       )}
     </section>
   );
@@ -121,31 +232,33 @@ export default function SearchFiltersPanel({
       aria-label="Song filters"
     >
       <header className="flex items-center justify-between mb-4">
-        <h2 className="text-[#FFF6DF] text-lg ">FILTER BY</h2>
+        <h2 className="text-[#FFF6DF] text-lg tacking-wide">FILTER BY</h2>
         {hasActiveFilters && (
-          <button
-            type="button"
+          <MainButton
+            icon={() => <RefreshCw size={14} />}
             onClick={onClear}
-            className="text-xs font-sans font-bold text-[#FC517C] hover:text-[#FF7C2B]"
-          >
-            CLEAR
-          </button>
+            aria-label="Fjern filter"
+            className="w-7 h-7 sm:w-8 sm:h-8 p-0.5 sm:p-1 rounded-full flex items-center justify-center"
+          />
         )}
       </header>
 
-      <section className="space-y-6 font-sans font-extrabold" aria-label="Available filter categories">
+      <section className="space-y-6 font-sans " aria-label="Available filter categories">
         <FilterSection
-          title="artists"
+          title="ARTISTS"
           options={filters.artists}
           selected={selectedArtists}
           onToggle={onToggleArtist}
-          
+          limit={5}
+          enableViewAll
         />
         <FilterSection
-          title="genres"
+          title="GENRES"
           options={filters.genres}
           selected={selectedGenres}
           onToggle={onToggleGenre}
+          limit={5}
+          enableViewAll
         />
       </section>
     </aside>

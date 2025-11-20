@@ -84,7 +84,7 @@ export default function FavouritesPage() {
       >
         <h1
           id="favourites-heading"
-          className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl"
+          className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl md:pb-8"
         >
           FAVOURITES
         </h1>

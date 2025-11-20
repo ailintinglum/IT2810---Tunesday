@@ -320,7 +320,7 @@ describe("resolvers", () => {
       expect(stats.listeningTimeline).toHaveLength(0);
     });
 
-    // Sample stats populate top song/audio timeline with non-negative counts
+    // Sample stats Populate top song/audio timeline with non-negative counts
     it("aggregates top song and artists when stats exist", async () => {
       const playsCol = db.collection("stats");
       await playsCol.insertMany([

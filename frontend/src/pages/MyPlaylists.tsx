@@ -139,7 +139,7 @@ export default function MyPlaylists() {
           <h1
             id="my-playlists-heading"
             className="flex-1 min-w-0 whitespace-nowrap text-3xl leading-tight tracking-wide font-extrabold tracking-wide text-[#FFF6DF]"
-            style={{ fontSize: "clamp(2rem, 10vw, 4rem)" }}
+            style={{ fontSize: "clamp(2.5rem, 10vw, 5rem)" }}
           >
             MY PLAYLISTS
           </h1>
