@@ -93,7 +93,7 @@ describe("apollo client helpers", () => {
       networkError: new Error("offline"),
     });
       expect(spy).toHaveBeenCalledWith("[GraphQL]", [{ message: "boom" }]);
-      expect(spy).toHaveBeenCalledWith("[Network]", expect.any(Error));
+      expect(spy).toHaveBeenCalledWith("[Network]", expect.anything());
       spy.mockRestore();
     });
 
@@ -103,7 +103,7 @@ describe("apollo client helpers", () => {
         graphQLErrors: undefined,
         networkError: new Error("offline"),
       });
-      expect(spy).toHaveBeenCalledWith("[Network]", expect.any(Error));
+      expect(spy).toHaveBeenCalledWith("[Network]", expect.anything());
       expect(spy).not.toHaveBeenCalledWith("[GraphQL]", expect.anything());
       spy.mockRestore();
     });

@@ -55,7 +55,7 @@ describe("useSongs", () => {
     });
 
     const { result } = renderHook(() =>
-      useSongs({ first: 20, offset: 5, filter: { genre: "Pop" }, sortMode: "TITLE_ASC" }),
+      useSongs({ first: 20, offset: 5, filter: { genre: "Pop" }, sortMode: "ALPHABETICAL" }),
     );
 
     expect(mockUseQuery).toHaveBeenCalledWith(expect.anything(), {

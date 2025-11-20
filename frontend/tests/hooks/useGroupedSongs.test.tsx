@@ -115,7 +115,7 @@ describe("useGroupedSongs", () => {
           first: 10,
           offset: 5,
           filter: { genre: "Indie" },
-          sortMode: "TITLE_ASC",
+          sortMode: "ALPHABETICAL",
         }),
       );
 
@@ -124,7 +124,7 @@ describe("useGroupedSongs", () => {
           first: 10,
           offset: 5,
           filter: { genre: "Indie" },
-          sortMode: "TITLE_ASC",
+          sortMode: "ALPHABETICAL",
         }),
       });
     });

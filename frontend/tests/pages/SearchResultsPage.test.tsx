@@ -95,7 +95,7 @@ vi.mock("@/components/SelectedSongWindow", () => ({
 
 vi.mock("@/components/SongsTableList", () => ({
   __esModule: true,
-  default: (props: any) => {
+  default: (props: Record<string, unknown>) => {
     songsTableSpy(props);
     return <div data-testid="songs-table" />;
   },
@@ -156,7 +156,7 @@ describe("SearchResultsPage", () => {
     expect(songsTableSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         songs: sampleSongs,
-        sortMode: "BEST_MATCH",
+        sortMode: "DEFAULT",
         sortField: null,
       }),
     );
@@ -166,10 +166,10 @@ describe("SearchResultsPage", () => {
     render(<SearchResultsPage />);
 
     const firstCall = songsTableSpy.mock.calls[0][0];
-    act(() => firstCall.onSortChange?.("TITLE_ASC"));
+    act(() => firstCall.onSortChange?.("ALPHABETICAL"));
 
     const latestCall = songsTableSpy.mock.calls.at(-1)?.[0];
-    expect(latestCall.sortMode).toBe("TITLE_ASC");
+    expect(latestCall.sortMode).toBe("ALPHABETICAL");
   });
 
   it("wires filter data into SearchFiltersPanel", () => {
@@ -238,10 +238,7 @@ describe("SearchResultsPage", () => {
     await waitFor(() => expect(fetchMore).toHaveBeenCalled());
     const [firstCall] = fetchMore.mock.calls;
     const { updateQuery } = (firstCall?.[0] || {}) as {
-      updateQuery: (
-        previousResult: unknown,
-        context: { fetchMoreResult?: unknown },
-      ) => unknown;
+      updateQuery: (previousResult: unknown, context: { fetchMoreResult?: unknown }) => unknown;
     };
     expect(updateQuery).toBeTypeOf("function");
     const previousResult = {
@@ -311,7 +308,7 @@ describe("SearchResultsPage", () => {
     const view = render(<SearchResultsPage />);
     const firstProps = songsTableSpy.mock.calls.at(-1)?.[0];
     act(() => {
-      firstProps.onSortChange?.("TITLE_ASC");
+      firstProps.onSortChange?.("ALPHABETICAL");
       firstProps.onSortFieldChange?.("title");
     });
 
@@ -319,7 +316,7 @@ describe("SearchResultsPage", () => {
     view.rerender(<SearchResultsPage />);
 
     const latestProps = songsTableSpy.mock.calls.at(-1)?.[0];
-    expect(latestProps.sortMode).toBe("BEST_MATCH");
+    expect(latestProps.sortMode).toBe("DEFAULT");
     expect(latestProps.sortField).toBeNull();
   });
 

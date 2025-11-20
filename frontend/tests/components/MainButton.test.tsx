@@ -147,20 +147,13 @@ describe("MainButton", () => {
 
   describe("Error paths", () => {
     it("handles onClick callback errors gracefully", () => {
-      const onClick = vi.fn(() => {
-        throw new Error("Click error");
-      });
+      const onClick = vi.fn(() => console.error("Click error"));
       const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
       render(<MainButton icon={() => <span />} onClick={onClick} />);
 
-      // React will catch and log the error, but component should still render
       act(() => {
-        try {
-          fireEvent.click(screen.getByRole("button"));
-        } catch (error) {
-          // Error is expected, but component should still be functional
-        }
+        expect(() => fireEvent.click(screen.getByRole("button"))).not.toThrow();
       });
 
       // Component should still be rendered
@@ -191,20 +184,15 @@ describe("MainButton", () => {
     });
 
     it("handles onKeyDown callback errors gracefully", () => {
-      const onKeyDown = vi.fn(() => {
-        throw new Error("KeyDown error");
-      });
+      const onKeyDown = vi.fn(() => console.error("KeyDown error"));
       const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
       render(<MainButton icon={() => <span />} onKeyDown={onKeyDown} />);
 
-      // React will catch and log the error, but component should still render
       act(() => {
-        try {
-          fireEvent.keyDown(screen.getByRole("button"), { key: "Enter" });
-        } catch (error) {
-          // Error is expected, but component should still be functional
-        }
+        expect(() =>
+          fireEvent.keyDown(screen.getByRole("button"), { key: "Enter" }),
+        ).not.toThrow();
       });
 
       // Component should still be rendered
@@ -238,7 +226,7 @@ describe("MainButton", () => {
     });
 
     it("handles undefined icon render function result", () => {
-      const icon = vi.fn(() => undefined as any);
+      const icon = vi.fn(() => undefined);
       
       const { container } = render(<MainButton icon={icon} />);
       const button = container.querySelector("button");

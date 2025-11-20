@@ -291,4 +291,61 @@ describe("PlaylistPage", () => {
     );
     expect(screen.getByText("Focus Flow")).toBeInTheDocument();
   });
+
+  it("reorders songs based on playback queue when shuffle is enabled", () => {
+    const songs = [
+      { ...sampleSongs[0], id: "a", title: "Alpha" },
+      { ...sampleSongs[0], id: "b", title: "Beta" },
+    ];
+    mockUseSongs.mockReturnValue({ songs, loading: false, error: null });
+    mockUseAudioPlayer.mockImplementation((_songs, shuffle) => ({
+      playing: false,
+      currentSong: null,
+      togglePlayPause: vi.fn(),
+      next: vi.fn(),
+      previous: vi.fn(),
+      playSongById: vi.fn(),
+      hasSongs: true,
+      errorMessage: null,
+      clearError: vi.fn(),
+      playbackQueue: shuffle ? [songs[1], songs[0]] : null,
+    }));
+
+    render(<PlaylistPage />);
+    fireEvent.click(screen.getByRole("button", { name: /shuffle/i }));
+
+    const props = songsTableSpy.mock.calls.at(-1)?.[0] as { songs: Song[] };
+    expect(props.songs.map((s) => s.id)).toEqual(["b", "a"]);
+  });
+
+  it("ignores remove requests when playlist context is missing", async () => {
+    const removeSongMock = vi.fn();
+    mockUseMutation.mockReturnValue([removeSongMock]);
+
+    render(<PlaylistPage />);
+    const props = songsTableSpy.mock.calls.at(-1)?.[0] as { onRemoveSong?: (song: Song) => void };
+    await props.onRemoveSong?.(sampleSongs[0]);
+
+    expect(removeSongMock).not.toHaveBeenCalled();
+  });
+
+  it("removes songs from a custom playlist using the mutation", async () => {
+    const customSongs: Song[] = [{ ...sampleSongs[0], id: "c1", title: "Custom" }];
+    mockUseParams.mockReturnValue({ name: "Custom" });
+    mockUseQuery.mockReturnValue({
+      data: { playlistByName: { id: "pid", songs: customSongs } },
+      loading: false,
+      error: undefined,
+    });
+    const removeSongMock = vi.fn().mockResolvedValue({});
+    mockUseMutation.mockReturnValue([removeSongMock]);
+
+    render(<PlaylistPage />);
+    const props = songsTableSpy.mock.calls.at(-1)?.[0] as { onRemoveSong?: (song: Song) => void };
+    await props.onRemoveSong?.(customSongs[0]);
+
+    expect(removeSongMock).toHaveBeenCalledWith({
+      variables: { playlistId: "pid", songId: "c1" },
+    });
+  });
 });

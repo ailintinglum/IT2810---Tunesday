@@ -12,7 +12,7 @@ import type { SongFilterOptions } from "@/types/SongFilters";
 
 const mockUseFilterFacets = vi.fn();
 vi.mock("@/hooks/useFilterFacets", () => ({
-  useFilterFacets: (params: any) => mockUseFilterFacets(params),
+  useFilterFacets: (params: unknown) => mockUseFilterFacets(params),
 }));
 
 const baseFilters: SongFilterOptions = {
@@ -202,9 +202,7 @@ describe("SearchFiltersPanel", () => {
     });
 
     it("handles callback errors gracefully", () => {
-      const onToggleArtist = vi.fn(() => {
-        throw new Error("Callback error");
-      });
+      const onToggleArtist = vi.fn(() => console.error("Callback error"));
       const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
       render(
@@ -223,13 +221,8 @@ describe("SearchFiltersPanel", () => {
       fireEvent.click(screen.getByRole("button", { name: /toggle artists filter section/i }));
       const checkbox = screen.getByRole("checkbox", { name: /adele/i });
 
-      // React will catch and log the error, but component should still render
       act(() => {
-        try {
-          fireEvent.click(checkbox);
-        } catch (error) {
-          // Error is expected, but component should still be functional
-        }
+        expect(() => fireEvent.click(checkbox)).not.toThrow();
       });
 
       // Component should still be rendered

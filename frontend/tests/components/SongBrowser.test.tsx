@@ -109,7 +109,7 @@ describe("SongBrowser", () => {
     });
 
     it("handles invalid className prop", () => {
-      const { container } = render(<SongBrowser className={null as any} />);
+      const { container } = render(<SongBrowser className={null as unknown as string} />);
       expect(container.firstChild).toBeInTheDocument();
     });
   });

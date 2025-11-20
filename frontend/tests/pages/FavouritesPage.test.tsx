@@ -140,4 +140,32 @@ describe("FavouritesPage", () => {
     const { container } = render(<FavouritesPage />);
     expect(container.firstChild).toMatchSnapshot();
   });
+
+  it("unfavorites a song when the remove handler is triggered", async () => {
+    const toggleFavourite = vi.fn().mockResolvedValue({});
+    mockUseMutation.mockReturnValue([toggleFavourite]);
+    mockUseQuery.mockReturnValue({ data: { favouriteSongs }, loading: false, error: undefined });
+
+    render(<FavouritesPage />);
+    const props = songsTableSpy.mock.calls.at(-1)?.[0];
+    await props.onRemoveSong?.(favouriteSongs[0]);
+
+    expect(toggleFavourite).toHaveBeenCalledWith({ variables: { id: "1" } });
+  });
+
+  it("shows an alert when unfavouriting fails", async () => {
+    const toggleFavourite = vi.fn().mockRejectedValue(new Error("oops"));
+    mockUseMutation.mockReturnValue([toggleFavourite]);
+    mockUseQuery.mockReturnValue({ data: { favouriteSongs }, loading: false, error: undefined });
+    const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    render(<FavouritesPage />);
+    const props = songsTableSpy.mock.calls.at(-1)?.[0];
+    await props.onRemoveSong?.(favouriteSongs[0]);
+
+    expect(alertSpy).toHaveBeenCalledWith("Failed to unfavorite song");
+    consoleSpy.mockRestore();
+    alertSpy.mockRestore();
+  });
 });

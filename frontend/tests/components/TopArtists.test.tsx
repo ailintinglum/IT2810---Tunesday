@@ -124,7 +124,7 @@ describe("TopArtistsList", () => {
       render(
         <TopArtistsList
           artists={[
-            { artist: null as any, cover: "cover.jpg" },
+            { artist: null as unknown as string, cover: "cover.jpg" },
           ]}
         />,
       );
@@ -137,7 +137,7 @@ describe("TopArtistsList", () => {
       render(
         <TopArtistsList
           artists={[
-            { artist: undefined as any, cover: "cover.jpg" },
+            { artist: undefined as unknown as string, cover: "cover.jpg" },
           ]}
         />,
       );
@@ -328,8 +328,8 @@ describe("TopArtistsList", () => {
         <TopArtistsList
           artists={[
             { artist: "Valid Artist", cover: "cover.jpg" },
-            null as any,
-            undefined as any,
+            null as unknown as { artist: string | null; cover: string | null },
+            undefined as unknown as { artist: string | null; cover: string | null },
           ]}
         />,
       );

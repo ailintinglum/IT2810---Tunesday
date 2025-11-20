@@ -108,7 +108,7 @@ describe("StatsPage", () => {
     expect(topArtistsSpy).toHaveBeenCalled();
     expect(listeningChartSpy).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.any(Array),
+        data: expect.arrayContaining([]),
       }),
     );
   });

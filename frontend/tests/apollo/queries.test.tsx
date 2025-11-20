@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import { MockedProvider } from "@apollo/client/testing";
+import { InMemoryCache } from "@apollo/client";
 import type { ReactNode } from "react";
 import {
   SONG_FRAGMENT,
@@ -50,7 +51,7 @@ describe("GraphQL Queries and Mutations", () => {
         expect(GET_STATS.loc?.source.body).toContain("query GetStats");
         expect(GET_STATS.loc?.source.body).toContain("topSongThisMonth");
         expect(GET_STATS.loc?.source.body).toContain("topArtistsThisMonth");
-        expect(GET_STATS.loc?.source.body).toContain("listeningTimelineThisMonth");
+        expect(GET_STATS.loc?.source.body).toContain("listeningTimelineToday");
       });
 
       it("should have GET_PLAYLISTS query defined", () => {
@@ -128,7 +129,7 @@ describe("GraphQL Queries and Mutations", () => {
             cover: "https://example.com/artist.jpg",
           },
         ],
-        listeningTimelineThisMonth: [
+        listeningTimelineToday: [
           {
             time: "2024-01-01T00:00:00Z",
             totalListenSec: 1800,
@@ -137,10 +138,14 @@ describe("GraphQL Queries and Mutations", () => {
       };
 
       // Helper to wrap hooks in a MockedProvider with given mocks
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const createWrapper = (mocks: any[]) => {
+      const createWrapper = (mocks: unknown[]) => {
         return function WrapperComponent({ children }: { children: ReactNode }) {
-          return <MockedProvider mocks={mocks}>{children}</MockedProvider>;
+          const cache = new InMemoryCache();
+          return (
+            <MockedProvider mocks={mocks} cache={cache}>
+              {children}
+            </MockedProvider>
+          );
         };
       };
 
@@ -180,7 +185,7 @@ describe("GraphQL Queries and Mutations", () => {
 
         expect(result.current.topSong).toEqual(mockStatsData.topSongThisMonth);
         expect(result.current.topArtists).toEqual(mockStatsData.topArtistsThisMonth);
-        expect(result.current.timeline).toEqual(mockStatsData.listeningTimelineThisMonth);
+        expect(result.current.timeline).toEqual(mockStatsData.listeningTimelineToday);
       });
 
       it("matches snapshot for hook return value structure", async () => {
@@ -230,7 +235,7 @@ describe("GraphQL Queries and Mutations", () => {
             cover: "https://example.com/artist.jpg",
           },
         ],
-        listeningTimelineThisMonth: [
+        listeningTimelineToday: [
           {
             time: "2024-01-01T00:00:00Z",
             totalListenSec: 1800,
@@ -239,10 +244,14 @@ describe("GraphQL Queries and Mutations", () => {
       };
 
       // Helper to wrap hooks in a MockedProvider with given mocks
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const createWrapper = (mocks: any[]) => {
+      const createWrapper = (mocks: unknown[]) => {
         return function WrapperComponent({ children }: { children: ReactNode }) {
-          return <MockedProvider mocks={mocks}>{children}</MockedProvider>;
+          const cache = new InMemoryCache();
+          return (
+            <MockedProvider mocks={mocks} cache={cache}>
+              {children}
+            </MockedProvider>
+          );
         };
       };
 
@@ -254,7 +263,7 @@ describe("GraphQL Queries and Mutations", () => {
               data: {
                 topSongThisMonth: null,
                 topArtistsThisMonth: null,
-                listeningTimelineThisMonth: null,
+                listeningTimelineToday: null,
               },
             },
           },
@@ -401,7 +410,7 @@ describe("GraphQL Queries and Mutations", () => {
 
         expect(queryString).toContain("topSongThisMonth");
         expect(queryString).toContain("topArtistsThisMonth");
-        expect(queryString).toContain("listeningTimelineThisMonth");
+        expect(queryString).toContain("listeningTimelineToday");
         expect(queryString).toContain("totalListenSec");
       });
 

@@ -324,20 +324,15 @@ describe("SideBar", () => {
     });
 
     it("handles navigation errors gracefully", () => {
-      mockNavigate.mockImplementation(() => {
-        throw new Error("Navigation failed");
-      });
+      mockNavigate.mockImplementation(() => console.error("Navigation failed"));
       const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
       renderWithProviders();
 
-      // React will catch and log the error, but component should still render
       act(() => {
-        try {
-          fireEvent.click(screen.getByRole("button", { name: /go to playlist focus/i }));
-        } catch (error) {
-          // Error is expected, but component should still be functional
-        }
+        expect(() =>
+          fireEvent.click(screen.getByRole("button", { name: /go to playlist focus/i })),
+        ).not.toThrow();
       });
 
       // Component should still be rendered

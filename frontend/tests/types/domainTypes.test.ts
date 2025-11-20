@@ -256,16 +256,16 @@ describe("Domain Types", () => {
     });
 
     it("Sort enums only allow approved values", () => {
-      expectTypeOf<SongSortMode>().toEqualTypeOf<"BEST_MATCH" | "TITLE_ASC">();
+      expectTypeOf<SongSortMode>().toEqualTypeOf<"DEFAULT" | "ALPHABETICAL">();
       expectTypeOf<SongSortField>().toEqualTypeOf<"TITLE" | "ARTIST" | "ALBUM" | "GENRE" | "YEAR">();
     });
 
     it("validates SongSortMode values", () => {
-      const mode1: SongSortMode = "BEST_MATCH";
-      const mode2: SongSortMode = "TITLE_ASC";
+      const mode1: SongSortMode = "DEFAULT";
+      const mode2: SongSortMode = "ALPHABETICAL";
 
-      expect(mode1).toBe("BEST_MATCH");
-      expect(mode2).toBe("TITLE_ASC");
+      expect(mode1).toBe("DEFAULT");
+      expect(mode2).toBe("ALPHABETICAL");
     });
 
     it("validates SongSortField values", () => {
