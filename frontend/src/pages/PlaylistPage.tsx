@@ -12,7 +12,7 @@ import type { Song } from "@/types/Song";
 import SongsTableList from "@/components/SongsTableList";
 
 /**
- * PlaylistPage is the page that shows a single playlist.
+ * PlaylistPage is the page that shows a single playlist, and its containing songs.
  * It uses the query GET_PLAYLIST_BY_NAME to get the data from the backend.
  *
  * Features
@@ -21,7 +21,6 @@ import SongsTableList from "@/components/SongsTableList";
  *
  * Accessibility
  * - Aria-labels and titles for buttons
- *
  * @returns A React component that displays the playlist.
  */
 export default function PlaylistPage() {
@@ -30,8 +29,6 @@ export default function PlaylistPage() {
   
   const isCustom = !!routeName;
   const playlistName = routeName ? decodeURIComponent(routeName) : "Random songs";
-  
-  const goHome = () => navigate("/");
 
   // State for shuffle mode
   const [shuffleOn, setShuffleOn] = useState(false);
@@ -53,8 +50,7 @@ export default function PlaylistPage() {
   const songs = isCustom ? (playlistData?.playlistByName?.songs ?? []) : randomSongs;
   const loading = isCustom ? loadingPl : loadingAll;
   const error = isCustom ? errorPl : errorAll;
-  const playlistEmptyStateMessage = "This playlist doesn't have any songs yet.";
-
+  
   // Audio player hook for managing playback
   const {
     playing,
@@ -69,19 +65,17 @@ export default function PlaylistPage() {
   } = useAudioPlayer(songs, shuffleOn);
 
   const displaySongs = useMemo(() => {
-    if (!shuffleOn || !playbackQueue || playbackQueue.length === 0) return songs;
-    const queue: Song[] = playbackQueue.filter((song: Song | undefined): song is Song =>
-      Boolean(song),
-    );
-    const orderedIds = queue.map((song) => song.id);
-    const orderedIdSet = new Set(orderedIds);
-
-    const orderedSongs: Song[] = orderedIds
-      .map((id) => songs.find((song: { id: string; }) => song.id === id))
-      .filter((song): song is Song => Boolean(song));
-
-    const remainingSongs = songs.filter((song: { id: string; }) => !orderedIdSet.has(song.id));
-
+    if (!shuffleOn || !playbackQueue?.length) return songs;
+    
+    const validQueue = playbackQueue.filter(Boolean) as Song[];
+    const queueIds = new Set(validQueue.map((song) => song.id));
+    
+    const orderedSongs = validQueue
+      .map((queueSong) => songs.find((song: Song) => song.id === queueSong.id))
+      .filter(Boolean) as Song[];
+    
+    const remainingSongs = songs.filter((song: Song) => !queueIds.has(song.id));
+    
     return [...orderedSongs, ...remainingSongs];
   }, [songs, shuffleOn, playbackQueue]);
 
@@ -94,42 +88,24 @@ export default function PlaylistPage() {
 
   // Handler for removing a song from the playlist
   const handleRemoveSong = async (song: Song) => {
-    if (!isCustom || !playlistData?.playlistByName?.id) {
-      console.log(
-        "Cannot remove song: isCustom =",
-        isCustom,
-        "playlistId =",
-        playlistData?.playlistByName?.id,
-      );
-      return;
-    }
-    
+    if (!isCustom || !playlistData?.playlistByName?.id) return;
     
     try {
-      const result = await removeSongFromPlaylist({
-        variables: {
-          playlistId: playlistData.playlistByName.id,
-          songId: song.id,
-        },
+      await removeSongFromPlaylist({
+        variables: { playlistId: playlistData.playlistByName.id, songId: song.id },
       });
-      console.log("Remove song result:", result);
-    } catch (error: unknown) {
+    } catch (error) {
       console.error("Error removing song from playlist:", error);
-  
     }
   };
-
-  const playAriaLabel = playing ? "Pause" : "Play";
-  const shuffleTone = shuffleOn ? "orange" : "pink";
-
-
+  
   return (
     // The PlaylistPage component uses the ResponsiveLayout component to maintain consistent layout and styling across the application.
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] pb-20 md:pb-0">
       {/*Desktop home button*/}
       <aside className="fixed top-4 right-4 z-50 hidden lg:block" aria-label="Navigate home">
         <MainButton
-          onClick={goHome}
+          onClick={() => navigate("/")}
           aria-label="Go back to homepage"
           title="Back to homepage"
           size="lg"
@@ -176,6 +152,7 @@ export default function PlaylistPage() {
         </header>
 
         <section className="mt-6 flex items-center gap-5" aria-label="Playback controls">
+          {/*Previous button*/}
           <MainButton
             onClick={previous}
             aria-label="Previous song"
@@ -184,9 +161,10 @@ export default function PlaylistPage() {
             variant="outline"
             icon={(iconSize) => <SkipBack size={iconSize} />}
           />
+          {/*Pause/play button*/}
           <MainButton
             onClick={togglePlayPause}
-            aria-label={playAriaLabel}
+            aria-label={playing ? "Pause" : "Play"}
             size="lg"
             variant="outline"
             icon={(iconSize) =>
@@ -197,6 +175,7 @@ export default function PlaylistPage() {
               )
             }
           />
+          {/*Next button*/}
           <MainButton
             onClick={next}
             aria-label="Next song"
@@ -205,23 +184,22 @@ export default function PlaylistPage() {
             variant="outline"
             icon={(iconSize) => <SkipForward size={iconSize} />}
           />
+          {/*Shuffle button*/}
           <MainButton
             aria-label="Shuffle"
             aria-pressed={shuffleOn}
             onClick={() => setShuffleOn(!shuffleOn)}
             size="lg"
             variant="plain"
-            tone={shuffleTone}
+            tone={shuffleOn ? "orange" : "pink"}
             icon={(iconSize) => <Shuffle size={iconSize} />}
           />
         </section>
 
         {/* Error Message */}
         {errorMessage && (
-          <div className="mt-4 p-3 font-sans font-bold bg-red-900/30 border border-red-500/50 rounded-md text-[#e7dfcc] text-m">
-            <div className="flex items-center justify-between">
-              <span>{errorMessage}</span>
-            </div>
+          <div className="mt-4 bg-red-900/20 border border-red-500/30 rounded text-red-400 text-sm font-sans text-center px-3 py-2">
+            {errorMessage}
           </div>
         )}
 
@@ -240,8 +218,7 @@ export default function PlaylistPage() {
               onSelect={onSelect}
               activeSongId={currentSong?.id ?? null}
               className="mt-2 [&_span:nth-child(2)]:pl-0 [&_span:nth-child(3)]:pl-5 [&_span:nth-child(4)]:pl-8 [&_span:nth-child(5)]:pl-10"
-              emptyStateMessage={playlistEmptyStateMessage}
-
+              emptyStateMessage="This playlist doesn't have any songs yet."
               showRemoveButton={isCustom}
               onRemoveSong={handleRemoveSong}
             />

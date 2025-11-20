@@ -1,18 +1,16 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Home } from "lucide-react";
+import { Plus, Home, X } from "lucide-react";
 import PlaylistCreateSection from "@/components/PlaylistCreateSection";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
+import MainButton from "@/components/MainButton";
 import type { Playlist } from "@/types/Playlist";
 import { GET_PLAYLISTS, CREATE_PLAYLIST, DELETE_PLAYLIST } from "@/apollo/queries";
 import { useMutation, useQuery, ApolloError } from "@apollo/client";
-import MainButton from "@/components/MainButton";
-import { X } from "lucide-react";
 
 /**
  * MyPlaylists is the page that shows all the user's playlists instead of the sidebar when using
- * mobile screens.
- * It uses the query GET_PLAYLISTS to get the data from the backend.
+ * mobile screens. It uses the query GET_PLAYLISTS to get the data from the backend.
  *
  * Features
  * - Displays a list of the user's playlists
@@ -30,9 +28,6 @@ export default function MyPlaylists() {
   // navigate function for routing to playlist pages
   const navigate = useNavigate();
 
-  // Function to navigate to home page
-  const goHome = () => navigate("/");
-
   // Class names for the home button styling, used in the className tag for the MainButton component. Hidden on mobile screens, otherwise displayed in the top right corner
   const homeButtonClassName = [
     "items-center justify-center bg-[#1a1b1e] hover:bg-[#2a2b2e]",
@@ -44,19 +39,12 @@ export default function MyPlaylists() {
   // Fetch playlists from the server
   const { data, loading, error } = useQuery(GET_PLAYLISTS);
 
-  // Mutation to create a new playlist
-  const [createPlaylist] = useMutation(CREATE_PLAYLIST, {
-    refetchQueries: [{ query: GET_PLAYLISTS }],
-  });
-  
-  // Mutation to delete a playlist
-  const [deletePlaylist] = useMutation(DELETE_PLAYLIST, {
-    refetchQueries: [{ query: GET_PLAYLISTS }],
-  });
+  const refetchQueries = [{ query: GET_PLAYLISTS }];
+  const [createPlaylist] = useMutation(CREATE_PLAYLIST, { refetchQueries });
+  const [deletePlaylist] = useMutation(DELETE_PLAYLIST, { refetchQueries });
 
   /**
    * handleAddPlaylist - handles adding a new playlist
-   *
    * @param name - the name of the new playlist
    */
   async function handleAddPlaylist(name: string) {
@@ -77,13 +65,11 @@ export default function MyPlaylists() {
       
       // Handle Apollo GraphQL errors
       if (error instanceof ApolloError) {
-        if (error.graphQLErrors && error.graphQLErrors.length > 0) {
-          message = error.graphQLErrors[0].message;
-        } else if (error.networkError) {
-          message = "Network error occurred";
-        } else if (error.message) {
-          message = error.message;
-        }
+        message =
+          error.graphQLErrors?.[0]?.message ||
+          error.networkError?.message ||
+          error.message ||
+          message;
       } else if (error && typeof error === "object" && "message" in error) {
         message = String(error.message);
       }
@@ -93,7 +79,7 @@ export default function MyPlaylists() {
   }
 
   /**
-   * handleDeletePlaylist - handles deleting a playlist
+   * handleDeletePlaylist handles deleting a playlist
    * @param playlistId - the ID of the playlist to delete
    * @param playlistName - the name of the playlist (for confirmation)
    */
@@ -102,26 +88,25 @@ export default function MyPlaylists() {
     playlistName: string,
     e: React.MouseEvent,
   ) {
-    e.stopPropagation(); // Prevent navigation when clicking delete
+    e.stopPropagation(); // Prevent navigation to playlist when clicking delete
     
     if (confirm(`Are you sure you want to delete the playlist "${playlistName}"?`)) {
       try {
         await deletePlaylist({ variables: { id: playlistId } });
       } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : "Unknown error";
+        const message = error instanceof Error ? error.message : "Network error";
         alert(`Failed to delete playlist: ${message}`);
       }
     }
   }
 
-  // Map playlists to the component's state
-  const playlists: Playlist[] = data?.playlists ?? [];
-
+  //Renders content
   return (
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] font-bold pb-20">
       <aside className="fixed top-4 right-4 z-50 hidden lg:block" aria-label="Navigate home">
+        {/*Homebutton*/}
         <MainButton
-          onClick={goHome}
+          onClick={() => navigate("/")}
           aria-label="Go back to homepage"
           title="Back to homepage"
           size="lg"
@@ -143,6 +128,7 @@ export default function MyPlaylists() {
           >
             MY PLAYLISTS
           </h1>
+          {/*Create playlist button*/}
           {!creating && (
             <MainButton
               onClick={() => setCreating(true)}
@@ -167,10 +153,14 @@ export default function MyPlaylists() {
         />
 
         {loading && <p className="text-[#FFF6DF]/70 font-sans">Loading playlists...</p>}
-        {error && <p className="text-red-400 font-sans">Failed to load playlists</p>}
+        {error && (
+          <div className="bg-red-900/20 border border-red-500/30 rounded text-red-400 text-sm font-sans text-center px-3 py-2">
+            Failed to load playlists from database
+          </div>
+        )}
 
         <ul className="space-y-2 mt-6 w-full">
-          {playlists.map((playlist) => (
+          {(data?.playlists ?? []).map((playlist: Playlist) => (
             <li key={playlist.id}>
               <div className="group flex items-center font-sans gap-3 p-3 rounded  bg-[#232628] hover:bg-[#2E3335] cursor-pointer transition w-full relative">
                 <button

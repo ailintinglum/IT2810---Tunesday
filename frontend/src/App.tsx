@@ -8,12 +8,12 @@ import SearchField from "@/components/SearchField";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
 import MainButton from "@/components/MainButton";
 
+//The App file is the main entry point for the application UI
 function App() {
-  //For filterbutton
 
   const navigate = useNavigate();
   const goToFavourites = () => navigate("/favourites");
-  const goToStats = () => navigate("/stats");
+  const goToStats = () => navigate("/statistics");
 
   return (
     <section className="bg-[#121415] min-h-screen relative" aria-label="Tunesday home">

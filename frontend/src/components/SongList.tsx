@@ -6,7 +6,7 @@ import MainButton from "./MainButton";
 import { HiChevronRight } from "react-icons/hi2";
 
 /**
- * The SongList component da horizontally scrollable list of songs under a category header.
+ * The SongList component renders a horizontally scrollable list of songs under a category header.
  *
  * The component renders a categorized row of songs (for example "Pop", "Rock" etc.),
  * with the songs displayed as a card showing the cover image, title and artist. The
@@ -63,7 +63,7 @@ export default function SongList({
   const initialCount = 7;
 
   // True lazy loading with Apollo's "fetchMore" for this genre
-  const { data, loading, fetchMore } = useQuery(GET_SONGS, {
+  const { data, loading, error, fetchMore } = useQuery(GET_SONGS, {
     variables: {
       first: initialCount,
       offset: 0,
@@ -118,6 +118,7 @@ export default function SongList({
   const listClassNames =
     "flex gap-1 md:gap-2 px-1 md:px-2 justify-start items-start w-full overflow-x-auto overflow-y-hidden scrollbar-hide";
 
+    //For keyboard users
   const focusSongButton = (targetRow: number, songIndex: number) => {
     if (songIndex < 0) return false;
     if (typeof document === "undefined") return false;
@@ -134,6 +135,7 @@ export default function SongList({
     return true;
   };
 
+  //For keyboard-users
   const handleSongKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, songIndex: number) => {
     switch (event.key) {
       case "ArrowRight":
@@ -176,21 +178,21 @@ export default function SongList({
   };
 
   const renderContent = () => {
-    // Loading state
+    // Error message for if it could not load any songlists from the database
+    if (error) {
+      return (
+        <div className="p-2 bg-red-900/20 border border-red-500/30 rounded text-red-400 text-sm font-sans text-center">
+          Failed to load {genre.toLowerCase()} songs from database
+        </div>
+      );
+    }
+
+    // Loading state that keeps a visual skeleton and layout in place
     if (loading && songs.length === 0) {
       return (
-        <ul
-          className={listClassNames}
-          aria-label={`Loading ${genre} songs`}
-          onWheel={handleHorizontalScroll}
-          data-song-row={rowIndex}
-        >
+        <ul className={listClassNames}>
           {Array.from({ length: initialCount }, (_, index) => (
-            <li
-              key={index}
-              className="w-28 h-60 md:w-36 bg-gray-800 animate-pulse rounded-lg"
-              aria-hidden="true"
-            />
+            <li key={index} className="w-28 h-60 md:w-36 bg-gray-800 animate-pulse rounded-lg" />
           ))}
         </ul>
       );
