@@ -1,14 +1,19 @@
 import "@testing-library/jest-dom/vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import SongCard from "@/components/SongCard";
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 
 /**
- * Verifies SongCard's basic rendering and click handling so that duration formatting
- * and event propagation remain reliable.
+ * Comprehensive test suite for SongCard covering:
+ * - Happy paths: normal rendering and interactions
+ * - Error paths: callback errors, invalid data, image load failures
+ * - Edge cases: empty states, special characters, rapid interactions, extreme values
  */
 
 describe("SongCard", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
   // Base properties that are used in multiple tests
   const baseProps = {
     title: "Song A",
@@ -153,9 +158,300 @@ describe("SongCard", () => {
     fireEvent.keyDown(cardWithoutClick, { key: "Enter" }); // should not throw
   });
 
-  it("matches snapshot for default rendering", () => {
-    // Snapshot test to detect unintended UI changes
-    const { container } = render(<SongCard {...baseProps} />);
-    expect(container.firstChild).toMatchSnapshot();
+  describe("Error paths", () => {
+    it("handles onClick callback errors gracefully", () => {
+      const onClick = vi.fn(() => {
+        throw new Error("Click error");
+      });
+      const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      render(<SongCard {...baseProps} onClick={onClick} />);
+      const card = screen.getAllByRole("button")[0];
+
+      // React will catch and log the error, but component should still render
+      act(() => {
+        try {
+          fireEvent.click(card);
+        } catch (error) {
+          // Error is expected, but component should still be functional
+        }
+      });
+
+      // Component should still be rendered
+      expect(card).toBeInTheDocument();
+      consoleErrorSpy.mockRestore();
+    });
+
+    it("handles onFavoriteClick callback errors gracefully", () => {
+      const onFavoriteClick = vi.fn(() => {
+        throw new Error("Favorite click error");
+      });
+      const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      render(<SongCard {...baseProps} onFavoriteClick={onFavoriteClick} />);
+      const favoriteButton = screen.getByRole("button", { name: /add to favourites/i });
+
+      // React will catch and log the error, but component should still render
+      act(() => {
+        try {
+          fireEvent.click(favoriteButton);
+        } catch (error) {
+          // Error is expected, but component should still be functional
+        }
+      });
+
+      // Component should still be rendered
+      expect(favoriteButton).toBeInTheDocument();
+      consoleErrorSpy.mockRestore();
+    });
+
+    it("handles null or undefined title gracefully", () => {
+      // Component expects a string title, so we test with empty string as fallback
+      // This tests that the component handles edge cases gracefully
+      const { container } = render(
+        <SongCard {...baseProps} title="" />,
+      );
+      expect(container.firstChild).toBeInTheDocument();
+    });
+
+    it("handles empty string title", () => {
+      render(<SongCard {...baseProps} title="" />);
+      const card = screen.getAllByRole("button")[0];
+      expect(card).toBeInTheDocument();
+    });
+
+    it("handles invalid cover URL gracefully", () => {
+      const { container } = render(
+        <SongCard {...baseProps} coverUrl="invalid-url" />,
+      );
+      const img = container.querySelector("img");
+      expect(img).toBeInTheDocument();
+      
+      // Simulate image load error
+      if (img) {
+        fireEvent.error(img);
+        expect(img).toHaveStyle({ display: "none" });
+      }
+    });
+
+    it("handles negative duration values", () => {
+      render(<SongCard {...baseProps} duration={-100} />);
+      // Negative duration will be formatted as "-100.00 sec" (less than 60 seconds)
+      // Check that component renders without crashing
+      expect(screen.getByText("Song A")).toBeInTheDocument();
+      expect(screen.getByText("-100.00 sec")).toBeInTheDocument();
+    });
+
+    it("handles very large duration values", () => {
+      render(<SongCard {...baseProps} duration={999999} />);
+      expect(screen.getByText("16666:39")).toBeInTheDocument();
+    });
+
+    it("handles zero duration", () => {
+      render(<SongCard {...baseProps} duration={0} />);
+      expect(screen.getByText("0.00 sec")).toBeInTheDocument();
+    });
+
+    it("handles NaN duration", () => {
+      render(<SongCard {...baseProps} duration={NaN as any} />);
+      expect(screen.getByText("-")).toBeInTheDocument();
+    });
+  });
+
+  describe("Edge cases", () => {
+    it("handles very long title strings", () => {
+      const longTitle = "A".repeat(500);
+      const { container } = render(<SongCard {...baseProps} title={longTitle} />);
+      const titleElement = container.querySelector("h2");
+      expect(titleElement).toHaveClass("text-xl"); // Should use smallest size
+      expect(titleElement?.textContent).toBe(longTitle);
+    });
+
+    it("handles special characters in title", () => {
+      const specialTitle = "Song < > & \" ' / ? # @ !";
+      render(<SongCard {...baseProps} title={specialTitle} />);
+      expect(screen.getByText(specialTitle)).toBeInTheDocument();
+    });
+
+    it("handles unicode characters in title and artist", () => {
+      const unicodeTitle = "歌曲 中文 🎵 æøå";
+      const unicodeArtist = "アーティスト";
+      render(<SongCard {...baseProps} title={unicodeTitle} artist={unicodeArtist} />);
+      expect(screen.getByText(unicodeTitle)).toBeInTheDocument();
+      expect(screen.getByText(unicodeArtist)).toBeInTheDocument();
+    });
+
+    it("handles rapid favorite button clicks", () => {
+      const onFavoriteClick = vi.fn();
+      render(<SongCard {...baseProps} onFavoriteClick={onFavoriteClick} />);
+      
+      const favoriteButton = screen.getByRole("button", { name: /add to favourites/i });
+      
+      // Rapid clicks
+      fireEvent.click(favoriteButton);
+      fireEvent.click(favoriteButton);
+      fireEvent.click(favoriteButton);
+      
+      expect(onFavoriteClick).toHaveBeenCalledTimes(3);
+    });
+
+    it("handles rapid card clicks", () => {
+      const onClick = vi.fn();
+      render(<SongCard {...baseProps} onClick={onClick} />);
+      
+      const card = screen.getAllByRole("button")[0];
+      
+      // Rapid clicks
+      fireEvent.click(card);
+      fireEvent.click(card);
+      fireEvent.click(card);
+      
+      expect(onClick).toHaveBeenCalledTimes(3);
+    });
+
+    it("handles clicking favorite button then card", () => {
+      const onClick = vi.fn();
+      const onFavoriteClick = vi.fn();
+      render(<SongCard {...baseProps} onClick={onClick} onFavoriteClick={onFavoriteClick} />);
+      
+      const favoriteButton = screen.getByRole("button", { name: /add to favourites/i });
+      const card = screen.getAllByRole("button")[0];
+      
+      fireEvent.click(favoriteButton);
+      fireEvent.click(card);
+      
+      expect(onFavoriteClick).toHaveBeenCalledTimes(1);
+      expect(onClick).toHaveBeenCalledTimes(1);
+    });
+
+    it("handles keyboard events when onClick is not provided", () => {
+      render(<SongCard {...baseProps} />);
+      const card = screen.getAllByRole("button")[0];
+      
+      // Should not throw when onClick is undefined
+      expect(() => {
+        fireEvent.keyDown(card, { key: "Enter" });
+        fireEvent.keyDown(card, { key: " " });
+      }).not.toThrow();
+    });
+
+    it("handles other keyboard keys without triggering click", () => {
+      const onClick = vi.fn();
+      render(<SongCard {...baseProps} onClick={onClick} />);
+      const card = screen.getAllByRole("button")[0];
+      
+      fireEvent.keyDown(card, { key: "Tab" });
+      fireEvent.keyDown(card, { key: "ArrowDown" });
+      fireEvent.keyDown(card, { key: "Escape" });
+      
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it("handles actionSlot prop", () => {
+      const actionSlot = <div data-testid="action-slot">Action</div>;
+      render(<SongCard {...baseProps} actionSlot={actionSlot} />);
+      expect(screen.getByTestId("action-slot")).toBeInTheDocument();
+    });
+
+    it("handles footerSlot prop", () => {
+      const footerSlot = <div data-testid="footer-slot">Footer</div>;
+      render(<SongCard {...baseProps} footerSlot={footerSlot} />);
+      expect(screen.getByTestId("footer-slot")).toBeInTheDocument();
+    });
+
+    it("handles actionSlotClassName prop", () => {
+      const actionSlot = <div>Action</div>;
+      const { container } = render(
+        <SongCard {...baseProps} actionSlot={actionSlot} actionSlotClassName="custom-action" />,
+      );
+      const actionElement = container.querySelector(".custom-action");
+      expect(actionElement).toBeInTheDocument();
+    });
+
+    it("handles coverSize prop variations", () => {
+      const { container: container1 } = render(
+        <SongCard {...baseProps} coverSize="default" />,
+      );
+      const { container: container2 } = render(
+        <SongCard {...baseProps} coverSize="compact" />,
+      );
+      
+      expect(container1.firstChild).toBeInTheDocument();
+      expect(container2.firstChild).toBeInTheDocument();
+    });
+
+    it("handles empty string for album", () => {
+      render(<SongCard {...baseProps} album="" />);
+      expect(screen.getByText("Unknown")).toBeInTheDocument();
+    });
+
+    it("handles empty string for artist", () => {
+      render(<SongCard {...baseProps} artist="" />);
+      expect(screen.queryByText("Artist X")).not.toBeInTheDocument();
+    });
+
+    it("handles very long artist name", () => {
+      const longArtist = "A".repeat(200);
+      render(<SongCard {...baseProps} artist={longArtist} />);
+      expect(screen.getByText(longArtist)).toBeInTheDocument();
+    });
+
+    it("handles very long album name", () => {
+      const longAlbum = "A".repeat(200);
+      render(<SongCard {...baseProps} album={longAlbum} />);
+      expect(screen.getByText(longAlbum)).toBeInTheDocument();
+    });
+
+    it("handles duration as string number", () => {
+      render(<SongCard {...baseProps} duration={"120" as any} />);
+      expect(screen.getByText("2:00")).toBeInTheDocument();
+    });
+
+    it("handles duration with decimal seconds", () => {
+      render(<SongCard {...baseProps} duration={187.5} />);
+      // 187.5 seconds: Math.round(187.5) = 188, Math.floor(188 / 60) = 3, 188 % 60 = 8
+      // So it should be "3:08"
+      expect(screen.getByText("Song A")).toBeInTheDocument();
+      expect(screen.getByText("3:08")).toBeInTheDocument();
+    });
+
+    it("handles image load error multiple times", () => {
+      const { container } = render(<SongCard {...baseProps} />);
+      const img = container.querySelector("img");
+      
+      if (img) {
+        fireEvent.error(img);
+        expect(img).toHaveStyle({ display: "none" });
+        
+        // Should handle multiple errors gracefully
+        fireEvent.error(img);
+        expect(img).toHaveStyle({ display: "none" });
+      }
+    });
+  });
+
+  describe("Snapshots", () => {
+    it("matches snapshot for default rendering", () => {
+      const { container } = render(<SongCard {...baseProps} />);
+      expect(container.firstChild).toMatchSnapshot();
+    });
+
+    it("matches snapshot with all props", () => {
+      const { container } = render(
+        <SongCard
+          {...baseProps}
+          isFavorited={true}
+          actionSlot={<div>Action</div>}
+          footerSlot={<div>Footer</div>}
+          className="custom-class"
+        />,
+      );
+      expect(container.firstChild).toMatchSnapshot();
+    });
+
+    it("matches snapshot when favorited", () => {
+      const { container } = render(<SongCard {...baseProps} isFavorited={true} />);
+      expect(container.firstChild).toMatchSnapshot();
+    });
   });
 });

@@ -297,7 +297,8 @@ describe("SearchResultsPage", () => {
 
   it("hides the main content when the mobile search field opens", () => {
     render(<SearchResultsPage />);
-    fireEvent.click(screen.getByRole("button", { name: /open search/i }));
+    const buttons = screen.getAllByRole("button", { name: /open search/i });
+    fireEvent.click(buttons[0]); // Click the first one (mobile)
 
     const main = document.querySelector("main");
     expect(main).toHaveClass("opacity-0");

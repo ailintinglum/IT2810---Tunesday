@@ -12,6 +12,7 @@ const mockUseAudioPlayer = vi.fn();
 const mockUseParams = vi.fn();
 const mockUseNavigate = vi.fn();
 const mockUseQuery = vi.fn();
+const mockUseMutation = vi.fn();
 const songsTableSpy = vi.fn();
 
 vi.mock("@/hooks/useSongs", () => ({
@@ -27,6 +28,7 @@ vi.mock("@apollo/client", async (importOriginal) => {
   return {
     ...actual,
     useQuery: (...args: Parameters<typeof actual.useQuery>) => mockUseQuery(...args),
+    useMutation: (...args: Parameters<typeof actual.useMutation>) => mockUseMutation(...args),
   };
 });
 
@@ -108,7 +110,9 @@ describe("PlaylistPage", () => {
     mockUseParams.mockReturnValue({});
     mockUseNavigate.mockReset();
     mockUseQuery.mockReset();
+    mockUseMutation.mockReset();
     songsTableSpy.mockReset();
+    mockUseMutation.mockReturnValue([vi.fn()]);
 
     mockUseSongs.mockReturnValue({
       songs: sampleSongs,

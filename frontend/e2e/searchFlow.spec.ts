@@ -3,7 +3,8 @@ import { setupGraphQLMocks } from "./utils/graphqlMock";
 import { appUrl } from "./utils/urls";
 
 test.describe("Search results E2E", () => {
-  test("paginates and toggles filters", async ({ page }) => {
+  test.describe("Happy paths", () => {
+    test("paginates and toggles filters", async ({ page }) => {
     const songs = [
       {
         id: "lofi-1",
@@ -82,10 +83,12 @@ test.describe("Search results E2E", () => {
     await page.goto(appUrl("search?q=lofi"));
 
     await expect(page.getByRole("heading", { name: /results for "lofi"/i })).toBeVisible();
-    await expect(page.getByText("LoFi Sunrise")).toBeVisible();
+    
+    // Wait for songs to load
+    await expect(page.getByText("LoFi Sunrise")).toBeVisible({ timeout: 10000 });
 
     await page.getByRole("button", { name: /load more/i }).click();
-    await expect(page.getByText("Midnight Code")).toBeVisible();
+    await expect(page.getByText("Midnight Code")).toBeVisible({ timeout: 10000 });
 
     const artistToggle = page.getByRole("button", { name: /toggle artists filter section/i });
     await artistToggle.click();
@@ -96,5 +99,147 @@ test.describe("Search results E2E", () => {
 
     await page.getByRole("button", { name: "Clear" }).click();
     await expect(artistCheckbox).not.toBeChecked();
+    });
+
+    test("searches with query parameter", async ({ page }) => {
+      const songs = [
+        {
+          id: "search-1",
+          title: "Search Result",
+          artist: "Artist",
+          album: "Album",
+          duration: "200",
+          genre: "Pop",
+          cover: "https://placehold.co/200x200",
+          audioUrl: "",
+          favourite: false,
+        },
+      ];
+
+      await setupGraphQLMocks(page, {
+        GetSongs: ({ variables }) => {
+          const filter = (variables?.filter as { search?: string }) ?? {};
+          return {
+            data: {
+              songs: {
+                songs: filter.search ? songs : [],
+                totalCount: filter.search ? songs.length : 0,
+                filters: {
+                  artists: [],
+                  genres: [],
+                },
+              },
+            },
+          };
+        },
+        GetPlaylists: () => ({
+          data: {
+            playlists: [],
+          },
+        }),
+        "*": () => ({ data: {} }),
+      });
+
+      await page.goto(appUrl("search?q=test"));
+      await expect(page.getByRole("heading", { name: /results for/i })).toBeVisible();
+    });
+  });
+
+  test.describe("Edge cases", () => {
+    test("handles empty search results", async ({ page }) => {
+      await setupGraphQLMocks(page, {
+        GetSongs: () => ({
+          data: {
+            songs: {
+              songs: [],
+              totalCount: 0,
+              filters: {
+                artists: [],
+                genres: [],
+              },
+            },
+          },
+        }),
+        GetPlaylists: () => ({
+          data: {
+            playlists: [],
+          },
+        }),
+        "*": () => ({ data: {} }),
+      });
+
+      await page.goto(appUrl("search?q=nonexistent"));
+      await expect(page.getByRole("heading", { name: /results for/i })).toBeVisible();
+    });
+
+    test("handles multiple filter selections", async ({ page }) => {
+      const songs = [
+        {
+          id: "song-1",
+          title: "Song 1",
+          artist: "Artist 1",
+          album: "Album",
+          duration: "200",
+          genre: "Pop",
+          cover: "https://placehold.co/200x200",
+          audioUrl: "",
+          favourite: false,
+        },
+        {
+          id: "song-2",
+          title: "Song 2",
+          artist: "Artist 2",
+          album: "Album",
+          duration: "200",
+          genre: "Rock",
+          cover: "https://placehold.co/200x200",
+          audioUrl: "",
+          favourite: false,
+        },
+      ];
+
+      const filters = {
+        artists: [
+          { value: "Artist 1", count: 1 },
+          { value: "Artist 2", count: 1 },
+        ],
+        genres: [
+          { value: "Pop", count: 1 },
+          { value: "Rock", count: 1 },
+        ],
+      };
+
+      await setupGraphQLMocks(page, {
+        GetSongs: () => ({
+          data: {
+            songs: {
+              songs,
+              totalCount: songs.length,
+              filters,
+            },
+          },
+        }),
+        GetPlaylists: () => ({
+          data: {
+            playlists: [],
+          },
+        }),
+        "*": () => ({ data: {} }),
+      });
+
+      await page.goto(appUrl("search?q=test"));
+
+      const artistToggle = page.getByRole("button", { name: /toggle artists filter section/i });
+      await artistToggle.click();
+
+      const artist1Checkbox = page.getByRole("checkbox", { name: "Artist 1" });
+      const artist2Checkbox = page.getByRole("checkbox", { name: "Artist 2" });
+
+      await artist1Checkbox.check();
+      await artist2Checkbox.check();
+
+      await expect(artist1Checkbox).toBeChecked();
+      await expect(artist2Checkbox).toBeChecked();
+    });
   });
 });

@@ -7,6 +7,7 @@ import type { Song } from "@/types/Song";
  */
 
 const mockUseQuery = vi.fn();
+const mockUseMutation = vi.fn();
 const mockNavigate = vi.fn();
 const songsTableSpy = vi.fn();
 
@@ -15,6 +16,7 @@ vi.mock("@apollo/client", async (importOriginal) => {
   return {
     ...actual,
     useQuery: (...args: Parameters<typeof actual.useQuery>) => mockUseQuery(...args),
+    useMutation: (...args: Parameters<typeof actual.useMutation>) => mockUseMutation(...args),
   };
 });
 
@@ -81,8 +83,10 @@ describe("FavouritesPage", () => {
 
   beforeEach(() => {
     mockUseQuery.mockReset();
+    mockUseMutation.mockReset();
     mockNavigate.mockReset();
     songsTableSpy.mockReset();
+    mockUseMutation.mockReturnValue([vi.fn()]);
   });
 
   it("renders the songs table with fetched favourites", () => {
@@ -108,7 +112,12 @@ describe("FavouritesPage", () => {
 
     render(<FavouritesPage />);
 
-    expect(screen.getByText(/haven't added any favourite songs/i)).toBeInTheDocument();
+    expect(songsTableSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        songs: [],
+        emptyStateMessage: "You haven't added any favourite songs yet.",
+      }),
+    );
   });
 
   it("displays API errors and allows navigating home", () => {

@@ -43,7 +43,7 @@ describe("SongsTableList", () => {
     expect(screen.getByText(/error: boom/i)).toBeInTheDocument();
 
     rerender(<SongsTableList songs={[]} />); // fall through to empty-state copy
-    expect(screen.getByText(/no songs found/i)).toBeInTheDocument();
+    expect(screen.getByText(/no songs available yet/i)).toBeInTheDocument();
   });
 
   it("sorts songs locally when selecting A-Z on the title column", () => {

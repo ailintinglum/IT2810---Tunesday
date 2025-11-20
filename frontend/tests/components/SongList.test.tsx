@@ -4,9 +4,10 @@ import SongList from "@/components/SongList";
 import type { Song } from "@/types/Song";
 
 /**
- * Tests for the SongList component. Verifies that it renders songs by genre,
- * integrates with Apollo's useQuery hook, supports keyboard navigation and
- * scrolling behaviour, and correctly handles pagination, loading states, and error reporting.
+ * Comprehensive test suite for SongList covering:
+ * - Happy paths: normal rendering, pagination, keyboard navigation
+ * - Error paths: API failures, invalid data, callback errors
+ * - Edge cases: empty states, large datasets, rapid interactions, special characters
  */
  
 const mockUseQuery = vi.fn();
@@ -263,5 +264,382 @@ describe("SongList", () => {
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("Error loading more Indie songs:"), error);
 
     errorSpy.mockRestore();
+  });
+
+  describe("Error paths", () => {
+    it("handles onSelect callback errors gracefully", () => {
+      const onSelect = vi.fn(() => {
+        throw new Error("Select error");
+      });
+      const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      render(<SongList genre="Indie" onSelect={onSelect} />);
+
+      // React will catch and log the error, but component should still render
+      act(() => {
+        try {
+          fireEvent.click(screen.getByRole("button", { name: /select cardigan by taylor swift/i }));
+        } catch (error) {
+          // Error is expected, but component should still be functional
+        }
+      });
+
+      // Component should still be rendered
+      expect(screen.getByText("INDIE")).toBeInTheDocument();
+      consoleErrorSpy.mockRestore();
+    });
+
+    it("handles missing onSelect callback", () => {
+      render(<SongList genre="Indie" />);
+
+      // Should not crash when onSelect is undefined
+      expect(() => {
+        fireEvent.click(screen.getByRole("button", { name: /select cardigan by taylor swift/i }));
+      }).not.toThrow();
+    });
+
+    it("handles API query errors gracefully", () => {
+      mockUseQuery.mockReturnValue({
+        data: undefined,
+        loading: false,
+        error: new Error("Query failed"),
+        fetchMore: vi.fn(),
+        refetch: vi.fn(),
+      });
+
+      const { container } = render(<SongList genre="Indie" />);
+      // Should render without crashing
+      expect(container.firstChild).toBeInTheDocument();
+    });
+
+    it("handles null or undefined songs in data", () => {
+      mockUseQuery.mockReturnValue({
+        data: { songs: { songs: null, totalCount: 0 } },
+        loading: false,
+        fetchMore: vi.fn(),
+        refetch: vi.fn(),
+      });
+
+      const { container } = render(<SongList genre="Indie" />);
+      expect(container.firstChild).toBeInTheDocument();
+    });
+
+    it("handles songs with missing required fields", () => {
+      const invalidSongs = [
+        { id: "1", title: "Song", artist: "Artist" } as any,
+        { id: "2", title: null, artist: null } as any,
+        { id: "", title: "Song", artist: "Artist" } as any,
+      ];
+
+      mockUseQuery.mockReturnValue({
+        data: { songs: { songs: invalidSongs, totalCount: invalidSongs.length } },
+        loading: false,
+        fetchMore: vi.fn(),
+        refetch: vi.fn(),
+      });
+
+      const { container } = render(<SongList genre="Indie" />);
+      expect(container.firstChild).toBeInTheDocument();
+    });
+
+    it("handles duplicate song IDs gracefully", () => {
+      const duplicateSongs = [
+        { ...songs[0], id: "1" },
+        { ...songs[0], id: "1" }, // Duplicate ID
+      ];
+
+      mockUseQuery.mockReturnValue({
+        data: { songs: { songs: duplicateSongs, totalCount: duplicateSongs.length } },
+        loading: false,
+        fetchMore: vi.fn(),
+        refetch: vi.fn(),
+      });
+
+      render(<SongList genre="Indie" />);
+      // Should only render unique songs
+      const buttons = screen.getAllByRole("button", { name: /select .* by/i });
+      expect(buttons.length).toBe(1);
+    });
+
+    it("handles fetchMore promise rejection", async () => {
+      const fetchMore = vi.fn().mockRejectedValue(new Error("Network error"));
+      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      mockUseQuery.mockReturnValue({
+        data: { songs: { songs, totalCount: songs.length + 1 } },
+        loading: false,
+        fetchMore,
+        refetch: vi.fn(),
+      });
+
+      render(<SongList genre="Indie" />);
+      fireEvent.click(screen.getByRole("button", { name: /load more indie songs/i }));
+
+      await waitFor(() => expect(fetchMore).toHaveBeenCalled());
+      expect(errorSpy).toHaveBeenCalled();
+
+      errorSpy.mockRestore();
+    });
+  });
+
+  describe("Edge cases", () => {
+    it("handles empty songs array", () => {
+      mockUseQuery.mockReturnValue({
+        data: { songs: { songs: [], totalCount: 0 } },
+        loading: false,
+        fetchMore: vi.fn(),
+        refetch: vi.fn(),
+      });
+
+      render(<SongList genre="Indie" />);
+      expect(screen.getByText("INDIE")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /select .* by/i })).not.toBeInTheDocument();
+    });
+
+    it("handles very large song lists", () => {
+      const manySongs = Array.from({ length: 100 }, (_, i) => ({
+        ...songs[0],
+        id: `song-${i}`,
+        title: `Song ${i}`,
+      }));
+
+      mockUseQuery.mockReturnValue({
+        data: { songs: { songs: manySongs, totalCount: manySongs.length } },
+        loading: false,
+        fetchMore: vi.fn(),
+        refetch: vi.fn(),
+      });
+
+      render(<SongList genre="Indie" />);
+      const buttons = screen.getAllByRole("button", { name: /select .* by/i });
+      expect(buttons.length).toBeGreaterThan(0);
+    });
+
+    it("handles special characters in genre name", () => {
+      const specialGenre = "Rock & Roll";
+      render(<SongList genre={specialGenre} />);
+      expect(screen.getByText("ROCK & ROLL")).toBeInTheDocument();
+    });
+
+    it("handles unicode characters in genre name", () => {
+      const unicodeGenre = "J-Pop 日本語";
+      render(<SongList genre={unicodeGenre} />);
+      expect(screen.getByText(unicodeGenre.toUpperCase())).toBeInTheDocument();
+    });
+
+    it("handles special characters in song titles and artists", () => {
+      const specialSongs = [
+        {
+          ...songs[0],
+          title: "Song < > & \" ' / ?",
+          artist: "Artist & The Band",
+        },
+      ];
+
+      mockUseQuery.mockReturnValue({
+        data: { songs: { songs: specialSongs, totalCount: specialSongs.length } },
+        loading: false,
+        fetchMore: vi.fn(),
+        refetch: vi.fn(),
+      });
+
+      render(<SongList genre="Indie" />);
+      expect(screen.getByText("Song < > & \" ' / ?")).toBeInTheDocument();
+      expect(screen.getByText("Artist & The Band")).toBeInTheDocument();
+    });
+
+    it("handles very long song titles", () => {
+      const longTitleSong = {
+        ...songs[0],
+        title: "A".repeat(200),
+      };
+
+      mockUseQuery.mockReturnValue({
+        data: { songs: { songs: [longTitleSong], totalCount: 1 } },
+        loading: false,
+        fetchMore: vi.fn(),
+        refetch: vi.fn(),
+      });
+
+      render(<SongList genre="Indie" />);
+      expect(screen.getByText(longTitleSong.title)).toBeInTheDocument();
+    });
+
+    it("handles rapid load more button clicks", async () => {
+      const fetchMore = vi.fn().mockResolvedValue(undefined);
+
+      mockUseQuery.mockReturnValue({
+        data: { songs: { songs, totalCount: 20 } },
+        loading: false,
+        fetchMore,
+        refetch: vi.fn(),
+      });
+
+      render(<SongList genre="Indie" />);
+      const button = screen.getByRole("button", { name: /load more indie songs/i });
+
+      // Rapid clicks - should only trigger once due to loading state
+      fireEvent.click(button);
+      fireEvent.click(button);
+      fireEvent.click(button);
+
+      await waitFor(() => expect(fetchMore).toHaveBeenCalled());
+    });
+
+    it("handles keyboard navigation at boundaries", () => {
+      mockUseQuery.mockReturnValue({
+        data: { songs: { songs: moreSongs, totalCount: moreSongs.length } },
+        loading: false,
+        fetchMore: vi.fn(),
+        refetch: vi.fn(),
+      });
+
+      render(<SongList genre="Indie" rowIndex={0} totalRows={1} />);
+      const buttons = screen.getAllByRole("button", { name: /select .* by/i });
+
+      // Navigate to first song
+      buttons[0].focus();
+      fireEvent.keyDown(buttons[0], { key: "ArrowLeft" });
+      expect(document.activeElement).toBe(buttons[0]); // Should stay at first
+
+      // Navigate to last song
+      buttons[buttons.length - 1].focus();
+      fireEvent.keyDown(buttons[buttons.length - 1], { key: "ArrowRight" });
+      expect(document.activeElement).toBe(buttons[buttons.length - 1]); // Should stay at last
+    });
+
+    it("handles vertical navigation at row boundaries", () => {
+      mockUseQuery.mockReturnValue({
+        data: { songs: { songs, totalCount: songs.length } },
+        loading: false,
+        fetchMore: vi.fn(),
+        refetch: vi.fn(),
+      });
+
+      render(<SongList genre="Indie" rowIndex={0} totalRows={1} />);
+      const button = screen.getByRole("button", { name: /select .* by/i });
+
+      button.focus();
+      fireEvent.keyDown(button, { key: "ArrowUp" });
+      expect(document.activeElement).toBe(button); // Should stay at top row
+
+      fireEvent.keyDown(button, { key: "ArrowDown" });
+      expect(document.activeElement).toBe(button); // Should stay at bottom row
+    });
+
+    it("handles wheel events with zero delta", () => {
+      const originalScroll = window.scrollBy;
+      const scrollSpy = vi.fn();
+      window.scrollBy = scrollSpy;
+
+      try {
+        mockUseQuery.mockReturnValue({
+          data: { songs: { songs, totalCount: songs.length } },
+          loading: false,
+          fetchMore: vi.fn(),
+          refetch: vi.fn(),
+        });
+
+        render(<SongList genre="Indie" />);
+        const list = screen.getByRole("list");
+        fireEvent.wheel(list, { deltaX: 0, deltaY: 0 });
+
+        // Should not crash
+        expect(list).toBeInTheDocument();
+      } finally {
+        window.scrollBy = originalScroll;
+      }
+    });
+
+    it("handles horizontal scroll wheel events", () => {
+      const originalScroll = window.scrollBy;
+      const scrollSpy = vi.fn();
+      window.scrollBy = scrollSpy;
+
+      try {
+        mockUseQuery.mockReturnValue({
+          data: { songs: { songs, totalCount: songs.length } },
+          loading: false,
+          fetchMore: vi.fn(),
+          refetch: vi.fn(),
+        });
+
+        render(<SongList genre="Indie" />);
+        const list = screen.getByRole("list");
+        fireEvent.wheel(list, { deltaX: 20, deltaY: 0 });
+
+        // Horizontal scroll should not trigger window scroll
+        expect(scrollSpy).not.toHaveBeenCalled();
+      } finally {
+        window.scrollBy = originalScroll;
+      }
+    });
+
+    it("handles loadMoreBatchSize prop", () => {
+      const fetchMore = vi.fn().mockResolvedValue(undefined);
+
+      mockUseQuery.mockReturnValue({
+        data: { songs: { songs, totalCount: 20 } },
+        loading: false,
+        fetchMore,
+        refetch: vi.fn(),
+      });
+
+      render(<SongList genre="Indie" loadMoreBatchSize={10} />);
+      fireEvent.click(screen.getByRole("button", { name: /load more indie songs/i }));
+
+      expect(fetchMore).toHaveBeenCalledWith(
+        expect.objectContaining({
+          variables: expect.objectContaining({ first: 10 }),
+        }),
+      );
+    });
+
+    it("stops loading more after max operations", async () => {
+      const fetchMore = vi.fn().mockResolvedValue({
+        data: { songs: { songs: moreSongs, totalCount: 50 } },
+      });
+
+      mockUseQuery.mockImplementation(() => ({
+        data: { songs: { songs, totalCount: 50 } },
+        loading: false,
+        fetchMore,
+        refetch: vi.fn(),
+      }));
+
+      const { rerender } = render(<SongList genre="Indie" />);
+
+      // Click load more 5 times (max is 4)
+      for (let i = 0; i < 5; i++) {
+        const button = screen.queryByRole("button", { name: /load more indie songs/i });
+        if (button) {
+          fireEvent.click(button);
+          await waitFor(() => expect(fetchMore).toHaveBeenCalledTimes(Math.min(i + 1, 4)));
+        }
+        rerender(<SongList genre="Indie" />);
+      }
+
+      // Should only call fetchMore 4 times max
+      expect(fetchMore).toHaveBeenCalledTimes(4);
+    });
+
+    it("handles missing cover images gracefully", () => {
+      const songsWithoutCover = [
+        { ...songs[0], cover: "" },
+        { ...songs[0], cover: null as any },
+        { ...songs[0], cover: undefined as any },
+      ];
+
+      mockUseQuery.mockReturnValue({
+        data: { songs: { songs: songsWithoutCover, totalCount: songsWithoutCover.length } },
+        loading: false,
+        fetchMore: vi.fn(),
+        refetch: vi.fn(),
+      });
+
+      render(<SongList genre="Indie" />);
+      const images = screen.getAllByRole("img");
+      expect(images.length).toBeGreaterThan(0);
+    });
   });
 });

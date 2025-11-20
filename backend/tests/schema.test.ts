@@ -10,8 +10,8 @@ describe("GraphQL Schema", () => {
     it("matches snapshot for type definitions structure", () => {
       // Extract all type definitions
       const typePattern = /type\s+(\w+)\s*{/g;
-      const types = [];
-      let match;
+      const types: string[] = [];
+      let match: RegExpExecArray | null;
       
       while ((match = typePattern.exec(typeDefs)) !== null) {
         types.push(match[1]);
@@ -23,8 +23,8 @@ describe("GraphQL Schema", () => {
     it("matches snapshot for input definitions structure", () => {
       // Extract all input definitions
       const inputPattern = /input\s+(\w+)\s*{/g;
-      const inputs = [];
-      let match;
+      const inputs: string[] = [];
+      let match: RegExpExecArray | null;
       
       while ((match = inputPattern.exec(typeDefs)) !== null) {
         inputs.push(match[1]);
@@ -36,8 +36,8 @@ describe("GraphQL Schema", () => {
     it("matches snapshot for enum definitions structure", () => {
       // Extract all enum definitions
       const enumPattern = /enum\s+(\w+)\s*{/g;
-      const enums = [];
-      let match;
+      const enums: string[] = [];
+      let match: RegExpExecArray | null;
       
       while ((match = enumPattern.exec(typeDefs)) !== null) {
         enums.push(match[1]);
@@ -91,8 +91,8 @@ describe("GraphQL Schema", () => {
     it("defines all required types", () => {
       const requiredTypes = ["Song", "Playlist", "SongsConnection", "FilterOption", "SongFilterOptions"];
       const typePattern = /type\s+(\w+)\s*{/g;
-      const definedTypes = [];
-      let match;
+      const definedTypes: string[] = [];
+      let match: RegExpExecArray | null;
       
       while ((match = typePattern.exec(typeDefs)) !== null) {
         definedTypes.push(match[1]);
@@ -106,8 +106,8 @@ describe("GraphQL Schema", () => {
     it("defines all required input types", () => {
       const requiredInputs = ["FilterInput", "SortInput", "CreatePlaylistInput"];
       const inputPattern = /input\s+(\w+)\s*{/g;
-      const definedInputs = [];
-      let match;
+      const definedInputs: string[] = [];
+      let match: RegExpExecArray | null;
       
       while ((match = inputPattern.exec(typeDefs)) !== null) {
         definedInputs.push(match[1]);
@@ -121,8 +121,8 @@ describe("GraphQL Schema", () => {
     it("defines all required enums", () => {
       const requiredEnums = ["SortField", "SortOrder", "SongSortMode"];
       const enumPattern = /enum\s+(\w+)\s*{/g;
-      const definedEnums = [];
-      let match;
+      const definedEnums: string[] = [];
+      let match: RegExpExecArray | null;
       
       while ((match = enumPattern.exec(typeDefs)) !== null) {
         definedEnums.push(match[1]);

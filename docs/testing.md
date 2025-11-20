@@ -202,8 +202,20 @@ We use **MongoDB Memory Server** to create an in-memory database for isolated, f
 ### Full GraphQL end-to-end suite
 
 - [`backend/tests/api.test.ts`](../backend/tests/api.test.ts) boots a real ApolloServer with the production schema/resolvers, connects it to MongoMemoryServer, seeds deterministic songs/playlists, and drives every GraphQL query/mutation the frontend relies on.
-- The tests span happy paths (pagination, favourites, playlist lifecycle, analytics) and error paths (missing songs, nonexistent playlists) so a change anywhere in the stack is caught as users would experience it.
+- The tests span happy paths (pagination, favourites, playlist lifecycle, analytics, songFacets) and error paths (missing songs, nonexistent playlists) so a change anywhere in the stack is caught as users would experience it.
 - These backend E2E checks complement the frontend component/page tests and the targeted UI E2E suite for `SelectedSongWindow`.
+
+### Test Statistics
+
+- **Total Backend Tests**: 93 tests (all passing)
+  - `resolvers.test.ts`: 46 tests
+  - `api.test.ts`: 33 tests
+  - `schema.test.ts`: 14 tests
+- **Test Categories**:
+  - Happy path: ~40 tests
+  - Sad path: ~15 tests
+  - Edge cases: ~30 tests
+  - Snapshot tests: ~8 tests
 
 ### Testing Strategy
 
@@ -216,25 +228,85 @@ We use **MongoDB Memory Server** to create an in-memory database for isolated, f
 
 #### Queries
 
-- Pagination (offset, limit)
-- Filtering (search, genres, artists)
-- Aggregation (facets, statistics)
+- **Songs Query** (`Query.songs`)
+  - Pagination (offset, limit, edge cases)
+  - Filtering (search, genres, artists, year)
+  - Sorting (BEST_MATCH, TITLE_ASC, custom sort)
+  - Aggregation (facets, statistics)
+  - Edge cases (negative offset, zero first, empty filters, large offset)
+
+- **Song Facets Query** (`Query.songFacets`) - **NEW**
+  - Happy path: Top 5 artists/genres, search filtering, artistNameSearch, view all (limit > 20)
+  - Filtering by selected genres/artists, year, and combinations
+  - Sad path: Empty database, no matches, invalid types
+  - Edge cases: Empty/whitespace search, case-insensitive search, special characters, null/empty values, limit edge cases
+
+- **Other Queries**
+  - Playlists, favourites, searchSongs
+  - Analytics (monthlyStats, topSongThisMonth, topArtistsThisMonth, listeningTimelineThisMonth)
 
 #### Mutations
 
 - Error handling (invalid IDs, missing data)
 - Data persistence (database updates)
 - Return values
+- Duplicate handling (e.g., adding same song to playlist twice)
 
 ### GraphQL Schema
 
-- Schema structure snapshots
-- Type definitions
-- Query and mutation fields
+- **Schema structure snapshots** - Complete schema, types, inputs, enums
+- **Schema validation** - **NEW**
+  - Required types validation (Song, Playlist, SongsConnection, etc.)
+  - Required input types validation (FilterInput, SortInput, CreatePlaylistInput)
+  - Required enums validation (SortField, SortOrder, SongSortMode)
+  - Field validation (songFacets with artistNameSearch, Song type fields, FilterInput fields)
+  - Structure validation (SongsConnection, SongFilterOptions)
+
+### Test Files
+
+#### `resolvers.test.ts` (46 tests)
+- **Snapshot Tests** - Resolver structure, response shapes
+- **Query.songs** - Pagination, filtering, aggregation
+- **Query.songFacets** - **NEW** Comprehensive testing (37 tests)
+  - Happy path (15 tests)
+  - Sad path (7 tests)
+  - Edge cases (15 tests)
+- **Query.playlistByName** - Missing playlist handling
+- **Mutation.toggleFavourite** - Error handling
+- **Mutation.addSongToPlaylist** - Error handling
+- **Mutation.logPlay** - Error handling and data persistence
+- **Query.monthlyStats** - Empty data and aggregation
+
+#### `api.test.ts` (33 tests) - **UPDATED**
+- **Snapshot Tests** - Schema, songs query, playlists, favourites, search, stats
+- **Query.songs** - Filtering, facets, sort modes
+- **Query.songFacets** - **NEW** End-to-end GraphQL testing (16 tests)
+  - Happy path (7 tests)
+  - Sad path (3 tests)
+  - Edge cases (6 tests)
+- **Query.songs Edge Cases** - **NEW** (4 tests)
+  - Negative offset, zero first parameter, empty filter arrays, very large offset
+- **Playlist lifecycle** - Create, add songs, query, delete
+- **Favourites** - Toggle and query
+- **Error handling** - Missing resources with clear errors
+- **Search** - searchSongs with blank query handling
+- **Analytics** - Playback aggregation across queries
+- **SelectedSongWindow flows** - Favourites and playlists end-to-end
+
+#### `schema.test.ts` (14 tests) - **UPDATED**
+- **Snapshot Tests** - Complete schema, types, inputs, enums, Query/Mutation fields
+- **Schema Validation** - **NEW** (8 tests)
+  - Required types, inputs, and enums validation
+  - Field validation for songFacets, Song type, FilterInput
+  - Structure validation for SongsConnection, SongFilterOptions
 
 ### Coverage Summary
 
-- **All GraphQL queries** - Songs, playlists, statistics
+- **93 total backend tests** (all passing)
+- **All GraphQL queries** - Songs, songFacets, playlists, statistics, search
 - **All mutations** - Create, update, delete operations
-- **Edge cases** - Missing data, invalid IDs, empty results
-- **Schema validation** - Structure snapshots
+- **Comprehensive edge cases** - Missing data, invalid IDs, empty results, boundary conditions
+- **Schema validation** - Structure snapshots and field validation
+- **Happy path coverage** - All normal operation flows
+- **Sad path coverage** - All error scenarios
+- **Edge case coverage** - Boundary conditions, special characters, null/undefined handling

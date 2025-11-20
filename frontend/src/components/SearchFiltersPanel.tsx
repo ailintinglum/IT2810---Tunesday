@@ -32,11 +32,9 @@ function FilterSection({
   title,
   selected,
   onToggle,
-  limit = 5,
   enableViewAll = false,
   selectedArtists = [],
   selectedGenres = [],
-  year,
   refreshKey,
   mainQuery,
   initialOptions,
@@ -48,7 +46,6 @@ function FilterSection({
   enableViewAll?: boolean;
   selectedArtists?: string[];
   selectedGenres?: string[];
-  year?: number;
   refreshKey: number;
   mainQuery?: string;
   initialOptions: FilterOption[];
@@ -77,7 +74,6 @@ function FilterSection({
     artistNameSearch: undefined, // Always undefined - we filter locally
     selectedArtists,
     selectedGenres,
-    year,
     limit: needsAllOptions ? 200 : 5, // Fetch 200 when we need all, otherwise just 5 (won't be used anyway)
   }) ?? [];
   
@@ -92,7 +88,7 @@ function FilterSection({
   // Reset cache when filters change (mainQuery, selectedArtists, selectedGenres, year, refreshKey)
   useEffect(() => {
     setAllOptionsCached([]);
-  }, [mainQuery, JSON.stringify(selectedArtists), JSON.stringify(selectedGenres), year, refreshKey]);
+  }, [mainQuery, JSON.stringify(selectedArtists), JSON.stringify(selectedGenres), refreshKey]);
   
   // Determine which options to display:
   let options: FilterOption[];
@@ -130,8 +126,6 @@ function FilterSection({
     console.log(`${title} - NORMAL mode: showing ${options.length} of ${initialOptions.length} initial options`);
   }
   
-  // Track if we're waiting for "view all" data
-  const isLoadingAll = showAll && options.length === 0;
   
   const currentMode = showAll ? 'VIEW_ALL' : (debouncedSearch && facetType === "artists" ? 'SEARCH' : 'NORMAL');
   console.log(`FilterSection ${title}:`, {
@@ -371,7 +365,6 @@ export default function SearchFiltersPanel(props: Props) {
           enableViewAll={true}
           selectedArtists={selectedArtists}
           selectedGenres={selectedGenres}
-          year={filters.year}
           refreshKey={refreshKey}
           mainQuery={query}
           initialOptions={filters.artists}
@@ -384,7 +377,6 @@ export default function SearchFiltersPanel(props: Props) {
           enableViewAll={true}
           selectedArtists={selectedArtists}
           selectedGenres={selectedGenres}
-          year={filters.year}
           refreshKey={refreshKey}
           mainQuery={query}
           initialOptions={filters.genres}
