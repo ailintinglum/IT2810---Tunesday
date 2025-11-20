@@ -20,7 +20,7 @@ export type SongSortInput = {
 };
 
 // Definition of sorting modes for songs
-export type SongSortMode = "BEST_MATCH" | "TITLE_ASC";
+export type SongSortMode = "DEFAULT" | "ALPHABETICAL";
 
 // Definition of a filter option with its value and count
 export type FilterOption = {
