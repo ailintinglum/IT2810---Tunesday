@@ -2,6 +2,17 @@ import { expect, test } from "@playwright/test";
 import { setupGraphQLMocks } from "./utils/graphqlMock";
 import { appUrl } from "./utils/urls";
 
+/**
+ * StatsPage E2E test suite ensures expected behaviour remains stable.
+ *
+ * Features
+ * - Displays monthly statistics
+ * - Navigates back to home
+ * - Handles empty statistics
+ *
+ * Accessibility
+ * - Aria-labels and titles for buttons
+ */
 test.describe("StatsPage E2E", () => {
   test.describe("Happy paths", () => {
     test("displays monthly statistics", async ({ page }) => {

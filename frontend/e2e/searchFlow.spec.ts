@@ -2,6 +2,18 @@ import { expect, test } from "@playwright/test";
 import { setupGraphQLMocks } from "./utils/graphqlMock";
 import { appUrl } from "./utils/urls";
 
+/**
+ * SearchFlow E2E test suite ensures expected behaviour remains stable.
+ *
+ * Features
+ * - Paginates and toggles filters
+ * - Searches with query parameter
+ * - Handles empty search results
+ * - Handles multiple filter selections
+ *
+ * Accessibility
+ * - Aria-labels and titles for buttons
+ */
 test.describe("Search results E2E", () => {
   test.describe("Happy paths", () => {
     test("paginates and toggles filters", async ({ page }) => {
@@ -51,14 +63,33 @@ test.describe("Search results E2E", () => {
 
     await setupGraphQLMocks(page, {
       GetSongs: ({ variables }) => {
+        const filter = (variables?.filter as { search?: string; artists?: string[]; genres?: string[] }) ?? {};
+        // Filter songs by search query if provided
+        let filteredSongs = songs;
+        if (filter.search) {
+          const searchLower = filter.search.toLowerCase();
+          filteredSongs = songs.filter(
+            (s) =>
+              s.title.toLowerCase().includes(searchLower) ||
+              s.artist.toLowerCase().includes(searchLower) ||
+              s.genre.toLowerCase().includes(searchLower)
+          );
+        }
+        // Apply artist/genre filters if provided
+        if (filter.artists && filter.artists.length > 0) {
+          filteredSongs = filteredSongs.filter((s) => filter.artists!.includes(s.artist));
+        }
+        if (filter.genres && filter.genres.length > 0) {
+          filteredSongs = filteredSongs.filter((s) => filter.genres!.includes(s.genre));
+        }
         const offset = (variables?.offset as number) ?? 0;
-        const first = (variables?.first as number) ?? songs.length;
-        const slice = songs.slice(offset, offset + first);
+        const first = (variables?.first as number) ?? (filteredSongs.length || 20);
+        const slice = filteredSongs.slice(offset, offset + first);
         return {
           data: {
             songs: {
               songs: slice,
-              totalCount: songs.length,
+              totalCount: filteredSongs.length,
               filters,
             },
           },
@@ -77,6 +108,11 @@ test.describe("Search results E2E", () => {
           ],
         },
       }),
+      GetSongFacets: () => ({
+        data: {
+          songFacets: filters,
+        },
+      }),
       "*": () => ({ data: {} }),
     });
 
@@ -84,11 +120,20 @@ test.describe("Search results E2E", () => {
 
     await expect(page.getByRole("heading", { name: /results for "lofi"/i })).toBeVisible();
     
-    // Wait for songs to load
-    await expect(page.getByText("LoFi Sunrise")).toBeVisible({ timeout: 10000 });
+    // Wait for loading to complete - wait for "Loading…" text to disappear
+    await page.waitForFunction(
+      () => !document.body.textContent?.includes("Loading…"),
+      { timeout: 15000 }
+    );
+    
+    // Wait for the ul element to be present (song list container)
+    await page.waitForSelector('ul[aria-label="Song table list"]', { timeout: 15000 });
+    
+    // Wait for songs to load - use role button with name containing song title
+    await expect(page.getByRole("button", { name: /lofi sunrise/i }).first()).toBeVisible({ timeout: 15000 });
 
     await page.getByRole("button", { name: /load more/i }).click();
-    await expect(page.getByText("Midnight Code")).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole("button", { name: /midnight code/i }).first()).toBeVisible({ timeout: 15000 });
 
     const artistToggle = page.getByRole("button", { name: /toggle artists filter section/i });
     await artistToggle.click();

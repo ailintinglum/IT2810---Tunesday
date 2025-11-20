@@ -2,6 +2,18 @@ import { expect, test } from "@playwright/test";
 import { setupGraphQLMocks } from "./utils/graphqlMock";
 import { appUrl } from "./utils/urls";
 
+/**
+ * HomePage E2E test suite ensures expected behaviour remains stable.
+ *
+ * Features
+ * - Displays genre sections
+ * - Navigates to favourites page
+ * - Navigates to stats page
+ * - Opens search field and navigates to search
+ *
+ * Accessibility
+ * - Aria-labels and titles for buttons
+ */
 test.describe("HomePage E2E", () => {
   test.describe("Happy paths", () => {
     test("displays genre sections and navigates", async ({ page }) => {

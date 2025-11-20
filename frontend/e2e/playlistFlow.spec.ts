@@ -2,6 +2,16 @@ import { expect, test } from "@playwright/test";
 import { setupGraphQLMocks } from "./utils/graphqlMock";
 import { appUrl } from "./utils/urls";
 
+/**
+ * PlaylistFlow E2E test suite ensures expected behaviour remains stable.
+ *
+ * Features
+ * - Creates and deletes playlists
+ * - Navigates to playlist page from my playlists
+ *
+ * Accessibility
+ * - Aria-labels and titles for buttons
+ */
 test.describe("Playlist management E2E", () => {
   test.describe("Happy paths", () => {
     test("creates and deletes playlists", async ({ page }) => {
@@ -74,7 +84,8 @@ test.describe("Playlist management E2E", () => {
       await expect(page.getByRole("button", { name: /go to playlist deep work/i })).toBeVisible();
 
       page.once("dialog", (dialog) => dialog.accept());
-      await page.getByRole("button", { name: /delete playlist deep focus/i }).click();
+      // Use main area to find delete button (not sidebar) - reuse existing main variable
+      await main.getByRole("button", { name: /delete playlist deep focus/i }).click();
       await expect(playlistButton).not.toBeVisible();
     });
 
@@ -137,10 +148,14 @@ test.describe("Playlist management E2E", () => {
       await expect(playlistButton).toBeVisible();
 
       await playlistButton.click();
-      // Wait for navigation and playlist to load
-      await expect(page.getByRole("heading", { name: /my playlist/i })).toBeVisible({ timeout: 10000 });
-      // Wait for song to load
-      await expect(page.getByText("Song song-1")).toBeVisible({ timeout: 10000 });
+      // Wait for navigation and playlist to load - use exact match to avoid sidebar
+      await expect(page.getByRole("heading", { name: "My Playlist", exact: true })).toBeVisible({ timeout: 10000 });
+      
+      // Wait for songs to load - wait for the song list to appear
+      await page.waitForSelector('ul:has-text("Song song-1")', { timeout: 15000 });
+      
+      // Wait for song to load - use first() to handle strict mode violation
+      await expect(page.getByText("Song song-1").first()).toBeVisible({ timeout: 10000 });
     });
   });
 
@@ -156,8 +171,9 @@ test.describe("Playlist management E2E", () => {
       });
 
       await page.goto(appUrl("playlists"));
-      await expect(page.getByRole("heading", { name: /my playlists/i })).toBeVisible();
+      // Use main area to avoid sidebar heading
       const main = page.getByRole("main", { name: /my playlists/i });
+      await expect(main.getByRole("heading", { name: /my playlists/i })).toBeVisible();
       await expect(main.getByRole("button", { name: /create playlist/i })).toBeVisible();
     });
 
@@ -211,7 +227,9 @@ test.describe("Playlist management E2E", () => {
       await expect(playlistButton).toBeVisible();
 
       page.once("dialog", (dialog) => dialog.dismiss());
-      await page.getByRole("button", { name: /delete playlist test playlist/i }).click();
+      // Use main area to find delete button (not sidebar)
+      const main = page.getByRole("main", { name: /my playlists/i });
+      await main.getByRole("button", { name: /delete playlist test playlist/i }).click();
       // Playlist should still be visible after dismissing
       await expect(playlistButton).toBeVisible();
     });

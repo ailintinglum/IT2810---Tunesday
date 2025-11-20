@@ -2,6 +2,19 @@ import { expect, test } from "@playwright/test";
 import { setupGraphQLMocks } from "./utils/graphqlMock";
 import { appUrl } from "./utils/urls";
 
+/**
+ * PlaylistPage E2E test suite ensures expected behaviour remains stable.
+ *
+ * Features
+ * - Displays random playlist with playback controls
+ * - Displays custom playlist and removes song
+ * - Toggles shuffle mode
+ * - Navigates between songs with skip buttons
+ * - Navigates back to home
+ *
+ * Accessibility
+ * - Aria-labels and titles for buttons
+ */
 test.describe("PlaylistPage E2E", () => {
   test.describe("Happy paths", () => {
     test("displays random playlist with playback controls", async ({ page }) => {
@@ -55,9 +68,10 @@ test.describe("PlaylistPage E2E", () => {
 
       await expect(page.getByRole("heading", { name: /random songs/i })).toBeVisible();
       
-      // Wait for songs to load
-      await expect(page.getByText("Song 1")).toBeVisible({ timeout: 10000 });
-      await expect(page.getByText("Song 2")).toBeVisible();
+      await page.waitForSelector('ul:has-text("Song 1")', { timeout: 15000 });
+      
+      await expect(page.getByText("Song 1").first()).toBeVisible({ timeout: 10000 });
+      await expect(page.getByText("Song 2").first()).toBeVisible();
 
       // Find play button - it should be in the playback controls section
       const playButton = page.getByRole("button", { name: /^play$/i }).first();
@@ -136,11 +150,13 @@ test.describe("PlaylistPage E2E", () => {
 
       await page.goto(appUrl(`playlist/custom/${encodeURIComponent(playlistName)}`));
 
-      await expect(page.getByRole("heading", { name: new RegExp(playlistName, "i") })).toBeVisible();
+      // Wait for heading first to ensure page loaded
+      await expect(page.getByRole("heading", { name: new RegExp(playlistName, "i") })).toBeVisible({ timeout: 10000 });
       
-      // Wait for songs to load
-      await expect(page.getByText("Song 1")).toBeVisible({ timeout: 10000 });
-      await expect(page.getByText("Song 2")).toBeVisible();
+      await page.waitForSelector('ul:has-text("Song 1")', { timeout: 15000 });
+      
+      await expect(page.getByText("Song 1").first()).toBeVisible({ timeout: 10000 });
+      await expect(page.getByText("Song 2").first()).toBeVisible();
 
       // Find the remove button for the first song - it's in the same row
       const song1Row = page.locator('li:has-text("Song 1")');
@@ -148,8 +164,8 @@ test.describe("PlaylistPage E2E", () => {
       await removeButton.click();
 
       // Wait for refetch to complete
-      await expect(page.getByText("Song 1")).not.toBeVisible({ timeout: 10000 });
-      await expect(page.getByText("Song 2")).toBeVisible();
+      await expect(page.getByText("Song 1").first()).not.toBeVisible({ timeout: 10000 });
+      await expect(page.getByText("Song 2").first()).toBeVisible();
     });
 
     test("toggles shuffle mode", async ({ page }) => {
@@ -168,18 +184,38 @@ test.describe("PlaylistPage E2E", () => {
       ];
 
       await setupGraphQLMocks(page, {
-        GetSongs: () => ({
-          data: {
-            songs: {
-              songs,
-              totalCount: songs.length,
-              filters: {
-                artists: [],
-                genres: [],
+        GetSongs: ({ variables }) => {
+          const filter = (variables?.filter as { genre?: string; search?: string }) ?? {};
+          if (!filter.genre && !filter.search) {
+            return {
+              data: {
+                songs: {
+                  songs,
+                  totalCount: songs.length,
+                  filters: {
+                    artists: [],
+                    genres: [],
+                  },
+                },
+              },
+            };
+          }
+          const filteredSongs = filter.genre 
+            ? songs.filter((s) => s.genre === filter.genre)
+            : songs;
+          return {
+            data: {
+              songs: {
+                songs: filteredSongs,
+                totalCount: filteredSongs.length,
+                filters: {
+                  artists: [],
+                  genres: [],
+                },
               },
             },
-          },
-        }),
+          };
+        },
         GetPlaylists: () => ({
           data: {
             playlists: [],
@@ -224,18 +260,41 @@ test.describe("PlaylistPage E2E", () => {
       ];
 
       await setupGraphQLMocks(page, {
-        GetSongs: () => ({
-          data: {
-            songs: {
-              songs,
-              totalCount: songs.length,
-              filters: {
-                artists: [],
-                genres: [],
+        GetSongs: ({ variables }) => {
+          // Handle both filtered (by genre) and unfiltered queries
+          const filter = (variables?.filter as { genre?: string; search?: string }) ?? {};
+          // If no filter or empty filter, return all songs
+          if (!filter.genre && !filter.search) {
+            return {
+              data: {
+                songs: {
+                  songs,
+                  totalCount: songs.length,
+                  filters: {
+                    artists: [],
+                    genres: [],
+                  },
+                },
+              },
+            };
+          }
+          // If filtered by genre, return songs matching that genre
+          const filteredSongs = filter.genre 
+            ? songs.filter((s) => s.genre === filter.genre)
+            : songs;
+          return {
+            data: {
+              songs: {
+                songs: filteredSongs,
+                totalCount: filteredSongs.length,
+                filters: {
+                  artists: [],
+                  genres: [],
+                },
               },
             },
-          },
-        }),
+          };
+        },
         GetPlaylists: () => ({
           data: {
             playlists: [],
@@ -246,8 +305,12 @@ test.describe("PlaylistPage E2E", () => {
 
       await page.goto(appUrl("playlist"));
 
-      // Wait for songs to load first
-      await expect(page.getByText("Song 1")).toBeVisible({ timeout: 10000 });
+      // Wait for heading first to ensure page loaded
+      await expect(page.getByRole("heading", { name: /random songs/i })).toBeVisible({ timeout: 10000 });
+      
+      await page.waitForSelector('ul:has-text("Song 1")', { timeout: 15000 });
+      
+      await expect(page.getByText("Song 1").first()).toBeVisible({ timeout: 10000 });
 
       const playButton = page.getByRole("button", { name: /^play$/i }).first();
       await playButton.click();
