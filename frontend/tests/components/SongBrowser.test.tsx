@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import SongBrowser from "../../src/components/SongBrowser";
+import SongBrowser from "@/components/SongBrowser";
 
 /**
  * Tests for the SongBrowser component. Verifies that it correctly renders a
@@ -16,7 +16,7 @@ type SongListMockProps = {
   [key: string]: unknown;
 };
 
-vi.mock("../../src/components/SongList", () => ({
+vi.mock("@/components/SongList", () => ({
   __esModule: true,
   default: (props: SongListMockProps) => {
     mockSongList(props);

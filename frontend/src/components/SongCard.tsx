@@ -9,6 +9,7 @@ export type SongCardProps = {
   album?: string;
   duration?: number;
   coverUrl?: string;
+  coverSize?: "default" | "compact";
   onClick?: () => void;
   className?: string;
   isFavorited?: boolean;
@@ -90,6 +91,7 @@ export default function SongCard({
   album,
   duration,
   coverUrl,
+  coverSize = "default",
   onClick,
   className = "",
   isFavorited = false,
@@ -166,7 +168,12 @@ export default function SongCard({
       />
 
       {/* Cover area: preserve aspect ratio and hide broken images gracefully */}
-      <figure className="relative rounded-xl overflow-hidden bg-neutral-800/70 aspect-square mb-6 cursor-default">
+      <figure
+        className={[
+          "relative rounded-xl overflow-hidden bg-neutral-800/70 aspect-square mb-6 cursor-default",
+          coverSize === "compact" ? "max-w-68 mx-auto w-full" : "",
+        ].join(" ")}
+      >
         {coverUrl ? (
           <img
             src={coverUrl}

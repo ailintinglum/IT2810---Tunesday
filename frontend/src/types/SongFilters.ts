@@ -30,6 +30,7 @@ export type FilterOption = {
 
 // Definition of available filter options for songs
 export type SongFilterOptions = {
+  year: number | undefined;
   artists: FilterOption[];
   genres: FilterOption[];
 };

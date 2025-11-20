@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { __testables } from "../../src/apollo/client";
+import { __testables } from "@/apollo/client";
 
 /**
  *

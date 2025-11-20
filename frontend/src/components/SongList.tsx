@@ -1,23 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@apollo/client";
-import { GET_SONGS } from "../apollo/queries";
-import type { Song } from "../types/Song";
+import { GET_SONGS } from "@/apollo/queries";
+import type { Song } from "@/types/Song";
 import MainButton from "./MainButton";
 import { HiChevronRight } from "react-icons/hi2";
-import { useSidebar } from "../contexts/SidebarContext";
-
-type Props = {
-  genre: string;
-  onSelect?: (song: Song) => void;
-  loadMoreCount?: number;
-  rowIndex?: number;
-  totalRows?: number;
-};
 
 /**
  * The SongList component da horizontally scrollable list of songs under a category header.
  *
- * The component renders a categorized row of songs (for example "pop", "rock" etc.),
+ * The component renders a categorized row of songs (for example "Pop", "Rock" etc.),
  * with the songs displayed as a card showing the cover image, title and artist. The
  * list scrolls horizontally, making it ideal for browsing large music collections organized by genre.
  *
@@ -32,23 +23,47 @@ type Props = {
  * For example, each song button has an aria-label that describes the song title and artist.
  * - For horizontal scrolling container, a role="group" and aria-label is added to describe the group of songs.
  */
+
+type Props = {
+  genre: string;
+  onSelect?: (song: Song) => void;
+  loadMoreBatchSize?: number;
+  rowIndex?: number;
+  totalRows?: number;
+};
+
+// State for not showing duplicates when loading
+const uniqueSongsById = (songs: Song[]) => {
+  const seen = new Set<string>();
+  const unique: Song[] = [];
+
+  for (const song of songs) {
+    if (!song || !song.id || seen.has(song.id)) continue;
+    seen.add(song.id);
+    unique.push(song);
+  }
+
+  return unique;
+};
+
 export default function SongList({
   genre,
   onSelect,
-  loadMoreCount = 5,
+  loadMoreBatchSize = 7,
   rowIndex = 0,
   totalRows = 0,
 }: Props) {
-  const { isOpen } = useSidebar();
 
   // State for lazy loading
   const [loadingMore, setLoadingMore] = useState(false);
+  const [loadOperationsCount, setLoadOperationsCount] = useState(0);
+  const maxLoadOperations = 4;
 
-  // Use sidebar state to determine initial count: 7 when closed, 5 when open
-  const initialCount = isOpen ? 5 : 7;
+  // Always show 7 songs from the start
+  const initialCount = 7;
 
-  // True lazy loading with Apollo's fetchMore for this genre
-  const { data, loading, fetchMore, refetch } = useQuery(GET_SONGS, {
+  // True lazy loading with Apollo's "fetchMore" for this genre
+  const { data, loading, fetchMore } = useQuery(GET_SONGS, {
     variables: {
       first: initialCount,
       offset: 0,
@@ -57,43 +72,42 @@ export default function SongList({
     notifyOnNetworkStatusChange: true,
   });
 
-  // Update when sidebar state changes
-  useEffect(() => {
-    refetch({
-      first: initialCount,
-      offset: 0,
-      filter: { genre },
-    });
-  }, [isOpen, initialCount, genre, refetch]);
-
-  const songs = (data?.songs?.songs as Song[]) || [];
+  const rawSongs = useMemo(() => (data?.songs?.songs as Song[]) || [], [data?.songs?.songs]);
+  const songs = useMemo(() => uniqueSongsById(rawSongs), [rawSongs]);
   const totalCount = data?.songs?.totalCount ?? 0;
-  const hasMore = songs.length < totalCount;
+  const hasMore = songs.length < totalCount && loadOperationsCount < maxLoadOperations;
 
-  // True lazy loading function
+  // True lazy loading function that only loads more songs 4 times max
   const handleLoadMore = async () => {
-    if (loadingMore || !hasMore) return;
+    if (loadingMore || !hasMore || loadOperationsCount >= maxLoadOperations) return;
 
     setLoadingMore(true);
     try {
       await fetchMore({
         variables: {
-          first: loadMoreCount,
+          first: loadMoreBatchSize,
           offset: songs.length,
           filter: { genre },
         },
         updateQuery: (previousResult, { fetchMoreResult }) => {
           if (!fetchMoreResult) return previousResult;
 
+          const previousSongs = (previousResult?.songs?.songs as Song[]) || [];
+          const newSongs = (fetchMoreResult?.songs?.songs as Song[]) || [];
+
           return {
             ...previousResult,
             songs: {
               ...previousResult.songs,
-              songs: [...previousResult.songs.songs, ...fetchMoreResult.songs.songs],
+              ...fetchMoreResult.songs,
+              songs: uniqueSongsById([...previousSongs, ...newSongs]),
             },
           };
         },
       });
+      
+      // Increase the load more counter
+      setLoadOperationsCount((prev) => prev + 1);
     } catch (err) {
       console.error(`Error loading more ${genre} songs:`, err);
     } finally {
@@ -102,7 +116,7 @@ export default function SongList({
   };
 
   const listClassNames =
-    "flex gap-1 md:gap-2 px-1 md:px-2 justify-start items-start w-full overflow-x-auto scrollbar-hide";
+    "flex gap-1 md:gap-2 px-1 md:px-2 justify-start items-start w-full overflow-x-auto overflow-y-hidden scrollbar-hide";
 
   const focusSongButton = (targetRow: number, songIndex: number) => {
     if (songIndex < 0) return false;
@@ -217,14 +231,18 @@ export default function SongList({
           </li>
         ))}
         {hasMore && (
-          <li className="flex flex-col h-60 items-center justify-center group">
+          <li className="flex flex-col h-60 items-center justify-center">
             <MainButton
+              sizeClassName="h-15 w-15" // size of sideways scroll button
               icon={() => (
                 <HiChevronRight
                   size={42}
-                  className={`transition-transform duration-300 mr-0 ${
-                    loadingMore ? "animate-pulse" : ""
-                  }`}
+                  className={[
+                    "transition-transform duration-300 mr-0 origin-center",
+                    loadingMore
+                      ? "animate-button-pulse-scale"
+                      : "group-hover:animate-button-pulse-scale group-hover:scale-125",
+                  ].join(" ")}
                   color="#FF7C2B"
                 />
               )}
@@ -233,7 +251,7 @@ export default function SongList({
               size="md"
               variant="plain"
               tone="pink"
-              className="group-hover:scale-110 transition-transform duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="group transition-transform duration-300 disabled:opacity-50 disabled:cursor-not-allowed hover:scale-110"
               aria-label={`Load more ${genre} songs`}
             />
             {loadingMore && <span className="text-xs text-gray-400 mt-1">Loading...</span>}
@@ -244,12 +262,15 @@ export default function SongList({
   };
 
   return (
-    <section className="mt-1.5 md:mt-5 w-full" aria-label={`${genre} song list`}>
+    <section
+      className={`${rowIndex === 0 ? "mt-10" : "-mt-8"} md:mt-5 w-full`}
+      aria-label={`${genre} song list`}
+    >
       <header className="flex flex-col gap-1 mb-2">
         <h3 className="text-[#FFF6DF] text-2xl">{genre.toUpperCase()}</h3>
         <hr className="border-t border-[#FC517C] w-75 md:w-150" />
       </header>
-      <section className="mt-1 md:mt-4 w-full">{renderContent()}</section>
+      <section className="mt-4 md:mt-6 w-full">{renderContent()}</section>
     </section>
   );
 }

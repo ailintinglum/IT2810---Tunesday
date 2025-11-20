@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { useSearchFilters } from "../../src/hooks/useSearchFilters";
+import { useSearchFilters } from "@/hooks/useSearchFilters";
 
 /**
  * Covers the local search-filter state machine so toggles, clearing, and query resets stay reliable.

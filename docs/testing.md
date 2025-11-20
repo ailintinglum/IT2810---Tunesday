@@ -46,7 +46,7 @@ All UI components are tested for:
 
 - **Props rendering** - Correct display based on input props
 - **User interactions** - Click handlers, input changes, form submissions
-- **Conditional rendering** - Different states (loading, error, empty, populated)
+- **Conditional rendering** - Different states (loading, error, empty, Populated)
 - **Accessibility** - Proper ARIA roles and labels
 - **Snapshot tests** - Detect unintended structural changes
 

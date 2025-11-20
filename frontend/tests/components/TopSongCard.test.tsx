@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { TopSongCard } from "../../src/components/TopSongCard";
+import { TopSongCard } from "@/components/TopSongCard";
 
 /**
  * Tests TopSongCard rendering with props and verifies snapshot consistency.

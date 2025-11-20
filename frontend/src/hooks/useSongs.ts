@@ -1,5 +1,5 @@
 import { useQuery } from "@apollo/client";
-import { GET_SONGS } from "../apollo/queries";
+import { GET_SONGS } from "@/apollo/queries";
 import type { Song } from "@/types/Song";
 import type {
   SongFilterInput,

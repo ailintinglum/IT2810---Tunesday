@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import FavouritesPage from "../../src/pages/FavouritesPage";
-import type { Song } from "../../src/types/Song";
+import FavouritesPage from "@/pages/FavouritesPage";
+import type { Song } from "@/types/Song";
 /**
  * FavouritesPage page test suite ensures expected behaviour remains stable.
  */
@@ -26,14 +26,14 @@ vi.mock("react-router-dom", async (importOriginal) => {
   };
 });
 
-vi.mock("../../src/components/ResponsiveLayout", () => ({
+vi.mock("@/components/ResponsiveLayout", () => ({
   __esModule: true,
   default: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="layout">{children}</div>
   ),
 }));
 
-vi.mock("../../src/components/MainButton", () => ({
+vi.mock("@/components/MainButton", () => ({
   __esModule: true,
   default: ({
     onClick,
@@ -48,14 +48,14 @@ vi.mock("../../src/components/MainButton", () => ({
   ),
 }));
 
-vi.mock("../../src/components/SelectedSongWindow", () => ({
+vi.mock("@/components/SelectedSongWindow", () => ({
   __esModule: true,
   default: ({ children }: { children: (select: (song: Song) => void) => React.ReactNode }) => (
     <div data-testid="selected-window">{children(vi.fn())}</div>
   ),
 }));
 
-vi.mock("../../src/components/SongsTableList", () => ({
+vi.mock("@/components/SongsTableList", () => ({
   __esModule: true,
   default: (props: unknown) => {
     songsTableSpy(props);

@@ -42,7 +42,7 @@ export default function StatsPage() {
   return (
     // The StatsPage component uses the ResponsiveLayout component to maintain consistent layout and styling across the application.
     <ResponsiveLayout className="min-h-screen bg-[#0f1617] text-[#FFF6DF] px-6 py-8 md:px-12">
-      <aside className="fixed top-4 right-4 z-50 hidden md:block" aria-label="Navigate home">
+      <aside className="fixed top-4 right-4 z-50 hidden lg:block" aria-label="Navigate home">
         <MainButton
           onClick={goHome}
           aria-label="Go back to homepage"

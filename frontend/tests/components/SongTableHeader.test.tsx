@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import SongTableHeader from "../../src/components/SongTableHeader";
+import SongTableHeader from "@/components/SongTableHeader";
 
 /**
  * Keeps the sortable header UX stable by checking menu toggles,

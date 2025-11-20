@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeftFromLine, ArrowRightFromLine, Plus, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { useSidebar } from "@/contexts/SidebarContext";
 import { useMutation, useQuery, ApolloError } from "@apollo/client";
 import { CREATE_PLAYLIST, GET_PLAYLISTS, DELETE_PLAYLIST } from "@/apollo/queries";
@@ -44,8 +44,7 @@ export default function SideBar() {
   async function handleAddPlaylist(name: string) {
     try {
       setCreateError(null);
-      const result = await createPlaylist({ variables: { input: { name } } });
-      
+      const result = await createPlaylist({ variables: { input: { name } } })
       // Check for GraphQL errors even if mutation didn't throw
       if (result.errors && result.errors.length > 0) {
         const message = result.errors[0].message;
@@ -56,7 +55,7 @@ export default function SideBar() {
       setCreating(false);
     } catch (error: unknown) {
       let message = "Failed to create playlist";
-      
+
       // Handle Apollo GraphQL errors
       if (error instanceof ApolloError) {
         if (error.graphQLErrors && error.graphQLErrors.length > 0) {
@@ -69,7 +68,7 @@ export default function SideBar() {
       } else if (error && typeof error === "object" && "message" in error) {
         message = String(error.message);
       }
-      
+
       setCreateError(message);
     }
   }
@@ -85,7 +84,7 @@ export default function SideBar() {
     e: React.MouseEvent,
   ) {
     e.stopPropagation(); // Prevent navigation when clicking delete
-    
+
     if (confirm(`Are you sure you want to delete the playlist "${playlistName}"?`)) {
       try {
         await deletePlaylist({ variables: { id: playlistId } });
@@ -104,7 +103,7 @@ export default function SideBar() {
     <aside
       id="SideBar"
       aria-label="Sidebar with personal playlists"
-      className={`hidden xl:flex fixed top-0 left-0 h-screen z-20 bg-[#151819] flex-col shadow-lg border-r-2 border-[#FC517C] duration-300 ${
+      className={`hidden lg:flex fixed top-0 left-0 h-screen z-20 bg-[#151819] flex-col shadow-lg border-r-2 border-[#FC517C] duration-300 ${
         isOpen ? "w-screen sm:w-60 p-4" : "w-12 p-0"
       }`}
     >
@@ -116,7 +115,7 @@ export default function SideBar() {
           isOpen ? "right-4 sm:right-0 sm:translate-x-1/2" : "right-0 translate-x-1/2"
         }`}
       >
-        {isOpen ? <ArrowLeftFromLine size={36} /> : <ArrowRightFromLine size={36} />}
+        {isOpen ? <ChevronLeft size={36} /> : <ChevronRight size={36} />}
       </button>
 
       {/* Open state */}

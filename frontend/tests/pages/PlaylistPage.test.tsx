@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import PlaylistPage from "../../src/pages/PlaylistPage";
-import type { Song } from "../../src/types/Song";
+import PlaylistPage from "@/pages/PlaylistPage";
+import type { Song } from "@/types/Song";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 /**
  * PlaylistPage page test suite ensures expected behaviour remains stable.
@@ -14,11 +14,11 @@ const mockUseNavigate = vi.fn();
 const mockUseQuery = vi.fn();
 const songsTableSpy = vi.fn();
 
-vi.mock("../../src/hooks/useSongs", () => ({
+vi.mock("@/hooks/useSongs", () => ({
   useSongs: (...args: Parameters<typeof mockUseSongs>) => mockUseSongs(...args),
 }));
 
-vi.mock("../../src/hooks/useAudioPlayer", () => ({
+vi.mock("@/hooks/useAudioPlayer", () => ({
   useAudioPlayer: (...args: Parameters<typeof mockUseAudioPlayer>) => mockUseAudioPlayer(...args),
 }));
 
@@ -39,12 +39,12 @@ vi.mock("react-router-dom", async (importOriginal) => {
   };
 });
 
-vi.mock("../../src/components/ResponsiveLayout", () => ({
+vi.mock("@/components/ResponsiveLayout", () => ({
   __esModule: true,
   default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
-vi.mock("../../src/components/MainButton", () => ({
+vi.mock("@/components/MainButton", () => ({
   __esModule: true,
   default: ({
     onClick,
@@ -71,14 +71,14 @@ vi.mock("../../src/components/MainButton", () => ({
   ),
 }));
 
-vi.mock("../../src/components/SelectedSongWindow", () => ({
+vi.mock("@/components/SelectedSongWindow", () => ({
   __esModule: true,
   default: ({ children }: { children: (select: (song: Song) => void) => React.ReactNode }) => (
     <div data-testid="selected-window">{children(vi.fn())}</div>
   ),
 }));
 
-vi.mock("../../src/components/SongsTableList", () => ({
+vi.mock("@/components/SongsTableList", () => ({
   __esModule: true,
   default: (props: unknown) => {
     songsTableSpy(props);

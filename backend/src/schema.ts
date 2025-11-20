@@ -112,6 +112,7 @@ export const typeDefs = /* GraphQL */ `
     ARTIST
     ALBUM
     GENRE
+    YEAR
   }
 
   # Ascending or descending sort direction.
@@ -148,6 +149,19 @@ export const typeDefs = /* GraphQL */ `
       sort: SortInput
       sortMode: SongSortMode = BEST_MATCH
     ): SongsConnection!
+
+    # Facet query for filter panel
+    songFacets(
+      type: String!
+      search: String
+      artistNameSearch: String
+      genre: String
+      artist: String
+      genres: [String!]
+      artists: [String!]
+      year: Int
+      limit: Int
+    ): SongFilterOptions!
 
     # Load every playlist with resolved song references.
     playlists: [Playlist!]!

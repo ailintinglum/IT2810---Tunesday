@@ -4,7 +4,7 @@ import { Home } from "lucide-react";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
 import SelectedSongWindow from "@/components/SelectedSongWindow";
 import MainButton from "@/components/MainButton";
-import { useQuery } from "@apollo/client";
+import { NetworkStatus, useQuery } from "@apollo/client";
 import { GET_SONGS } from "@/apollo/queries";
 import SongsTableList from "@/components/SongsTableList";
 import type { Song } from "@/types/Song";
@@ -69,7 +69,7 @@ export default function SearchResultsPage() {
   const [loadingMore, setLoadingMore] = useState(false);
 
   // True lazy loading with Apollo's fetchMore
-  const { data, loading, error, fetchMore } = useQuery(GET_SONGS, {
+  const { data, loading, error, fetchMore, networkStatus } = useQuery(GET_SONGS, {
     variables: {
       first: 10, // Only fetch 10 songs initially
       offset: 0,
@@ -80,10 +80,21 @@ export default function SearchResultsPage() {
     notifyOnNetworkStatusChange: true,
   });
 
-  const songs = (data?.songs?.songs as Song[]) || [];
+  const uniqueSongsById = (list: Song[] = []) => {
+    const seen = new Set<string>();
+    return list.filter((song) => {
+      if (!song?.id || seen.has(song.id)) return false;
+      seen.add(song.id);
+      return true;
+    });
+  };
+
+  const songs = uniqueSongsById((data?.songs?.songs as Song[]) || []);
+  const isFetchingMore = networkStatus === NetworkStatus.fetchMore;
   const totalCount = data?.songs?.totalCount ?? 0;
   const filters = data?.songs?.filters || { artists: [], genres: [] };
   const hasMore = songs.length < totalCount;
+  const isInitialLoading = loading && songs.length === 0;
 
   // State to manage mobile search field visibility
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -93,9 +104,23 @@ export default function SearchResultsPage() {
     setSortField(null);
   }, [query]);
 
+  const emptyStateMessage = `We couldn't find any songs for "${query}"`;
+
   // True lazy loading function
   const handleLoadMore = async () => {
     if (loadingMore || !hasMore) return;
+
+    const restoreScroll =
+      typeof window !== "undefined"
+        ? (() => {
+            const currentY = window.scrollY;
+            return () => {
+              requestAnimationFrame(() => {
+                window.scrollTo({ top: currentY, left: 0, behavior: "auto" });
+              });
+            };
+          })()
+        : null;
 
     setLoadingMore(true);
     try {
@@ -110,11 +135,13 @@ export default function SearchResultsPage() {
         updateQuery: (previousResult, { fetchMoreResult }) => {
           if (!fetchMoreResult) return previousResult;
 
+          const previousSongs = (previousResult?.songs?.songs as Song[]) || [];
+          const newSongs = (fetchMoreResult?.songs?.songs as Song[]) || [];
           return {
             ...previousResult,
             songs: {
               ...previousResult.songs,
-              songs: [...previousResult.songs.songs, ...fetchMoreResult.songs.songs],
+              songs: uniqueSongsById([...previousSongs, ...newSongs]),
             },
           };
         },
@@ -122,6 +149,7 @@ export default function SearchResultsPage() {
     } catch (err) {
       console.error("Error loading more songs:", err);
     } finally {
+      restoreScroll?.();
       setLoadingMore(false);
     }
   };
@@ -134,9 +162,8 @@ export default function SearchResultsPage() {
         <SearchField onOpenChange={setIsSearchOpen} />
       </section>
 
-      {/* Desktop home button
-      When on a desk top, ensure the button is visible in the top right corner*/}
-      <aside className="fixed top-4 right-4 z-50 hidden md:block" aria-label="Navigate home">
+      {/* Desktop home button */}
+      <aside className="fixed top-4 right-4 z-50 hidden lg:block" aria-label="Navigate home">
         <MainButton
           onClick={goHome}
           aria-label="Go back to homepage"
@@ -164,20 +191,21 @@ export default function SearchResultsPage() {
         aria-labelledby="search-results-heading"
       >
         {/* Title + result count */}
-        <header className="flex items-end justify-between gap-4 flex-wrap md:flex-nowrap mt-10">
+        <header className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-2 lg:gap-4 flex-wrap mt-10">
           <h1
             id="search-results-heading"
-            className="whitespace-nowrap leading-relaxed md:leading-none font-bold md:font-extrabold tracking-wide md:tracking-wide text-xl sm:text-2xl md:text-[88px] hyphens-auto"
+            className="font-bold md:font-extrabold tracking-wide md:tracking-wide text-xl sm:text-2xl md:text-[88px] md:whitespace-nowrap overflow-wrap-break-word md:leading-none"
+            style={{ lineHeight: "1" }}
           >
             {query ? `RESULTS FOR "${query}"` : "SEARCH"}
           </h1>
-          <p className="text-[#FFF6DF]/70 text-xl self-end pb-2 whitespace-nowrap">
-            {loading ? "" : `${totalCount} result${totalCount === 1 ? "" : "s"}`}
+          <p className="text-[#FFF6DF]/70 text-base sm:text-lg md:text-xl self-start lg:self-end pb-1 lg:pb-2 whitespace-nowrap lg:ml-auto">
+            {data ? `${totalCount} result${totalCount === 1 ? "" : "s"}` : ""}
           </p>
         </header>
 
-        {/* Mobile-only: filters under the title */}
-        <section className="mt-4 block md:hidden" key="mobile-filters" aria-label="Mobile filters">
+        {/* Smaller screens: filters under the title */}
+        <section className="mt-7 block lg:hidden" key="mobile-filters" aria-label="Mobile filters">
           <SearchFiltersPanel
             query={query}
             filters={filters}
@@ -191,25 +219,27 @@ export default function SearchResultsPage() {
           />
         </section>
 
-        {/* Main content: songs (full width on mobile) + desktop side filters */}
-        <section className="mt-6 flex flex-col gap-6 md:flex-row md:items-start">
-          <article className="flex-1 min-w-0 order-2 md:order-1">
+        {/* Main content */}
+        <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-start">
+          <div className="flex-1 md:max-w-[calc(100%-16rem)] order-2 md:order-1">
             <SelectedSongWindow>
               {(onSelect) => (
                 <>
                   <SongsTableList
                     songs={songs}
-                    loading={loading}
+                    loading={isInitialLoading}
                     error={error as { message?: string } | null}
                     onSelect={onSelect}
                     className="mt-2"
+                    emptyStateMessage={emptyStateMessage}
                     sortMode={sortMode}
                     onSortChange={setSortMode}
                     sortField={sortField}
                     onSortFieldChange={setSortField}
+
                   />
-                  {/* Load More Button - True Lazy Loading */}
-                  {hasMore && !loading && (
+                  {/* Load-more button */}
+                  {hasMore && !isInitialLoading && (
                     <div className="flex justify-center mt-8 mb-4 relative">
                       <button
                         onClick={handleLoadMore}
@@ -217,7 +247,7 @@ export default function SearchResultsPage() {
                         className="group relative px-8 py-3 bg-[#2b3133] hover:bg-[#2f3436] text-[#FF7C2B] hover:text-[#FC517C] border border-transparent hover:border-[#FC517C] tracking-wide rounded-lg transition-all duration-300 ease-out hover:scale-105 hover:shadow-lg hover:shadow-[#FC517C]/20 transform-gpu disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 will-change-transform"
                       >
                         <span className="relative z-10 font-medium">
-                          {loadingMore ? "LOADING..." : "LOAD MORE"}
+                          {loadingMore || isFetchingMore ? "LOADING..." : "LOAD MORE"}
                         </span>
                         <span className="absolute inset-0 rounded-lg bg-linear-to-r from-[#FC517C]/0 to-[#FF7C2B]/0 group-hover:from-[#FC517C]/10 group-hover:to-[#FF7C2B]/10 transition-all duration-300 ease-out" />
                       </button>
@@ -226,11 +256,11 @@ export default function SearchResultsPage() {
                 </>
               )}
             </SelectedSongWindow>
-          </article>
+          </div>
 
           {/* Desktop-only side filter panel */}
           <aside
-            className="order-1 md:order-2 md:w-56 lg:w-60 shrink-0 hidden md:block md:sticky md:top-4"
+            className="order-1 lg:order-2 md:w-56 lg:w-60 shrink-0 hidden lg:block lg:sticky lg:top-4"
             key="desktop-filters"
             aria-label="Desktop filters"
           >
@@ -246,7 +276,7 @@ export default function SearchResultsPage() {
               className="w-full"
             />
           </aside>
-        </section>
+        </div>
       </main>
     </ResponsiveLayout>
   );

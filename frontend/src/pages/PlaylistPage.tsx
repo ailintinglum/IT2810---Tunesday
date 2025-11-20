@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Play, Pause, Shuffle, SkipBack, SkipForward, Home } from "lucide-react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useSongs } from "@/hooks/useSongs";
@@ -53,10 +53,39 @@ export default function PlaylistPage() {
   const songs = isCustom ? (playlistData?.playlistByName?.songs ?? []) : randomSongs;
   const loading = isCustom ? loadingPl : loadingAll;
   const error = isCustom ? errorPl : errorAll;
-  const coverSrc = isCustom ? songs.find((s: Song) => s.cover)?.cover : null;
+  const playlistEmptyStateMessage = "This playlist doesn't have any songs yet.";
 
   // Audio player hook for managing playback
-  const { playing, currentSong, togglePlayPause, playSongById, next, previous, hasSongs, errorMessage } = useAudioPlayer(songs, shuffleOn,);
+  const {
+    playing,
+    currentSong,
+    togglePlayPause,
+    playSongById,
+    next,
+    previous,
+    hasSongs,
+    errorMessage,
+    playbackQueue,
+  } = useAudioPlayer(songs, shuffleOn);
+
+  const displaySongs = useMemo(() => {
+    if (!shuffleOn || !playbackQueue || playbackQueue.length === 0) return songs;
+    const queue: Song[] = playbackQueue.filter((song: Song | undefined): song is Song =>
+      Boolean(song),
+    );
+    const orderedIds = queue.map((song) => song.id);
+    const orderedIdSet = new Set(orderedIds);
+
+    const orderedSongs: Song[] = orderedIds
+      .map((id) => songs.find((song: { id: string; }) => song.id === id))
+      .filter((song): song is Song => Boolean(song));
+
+    const remainingSongs = songs.filter((song: { id: string; }) => !orderedIdSet.has(song.id));
+
+    return [...orderedSongs, ...remainingSongs];
+  }, [songs, shuffleOn, playbackQueue]);
+
+  const coverSrc = isCustom ? songs.find((s: Song) => s.cover)?.cover : null;
 
   // removing songs from playlist
   const [removeSongFromPlaylist] = useMutation(REMOVE_SONG_FROM_PLAYLIST, {
@@ -66,7 +95,12 @@ export default function PlaylistPage() {
   // Handler for removing a song from the playlist
   const handleRemoveSong = async (song: Song) => {
     if (!isCustom || !playlistData?.playlistByName?.id) {
-      console.log("Cannot remove song: isCustom =", isCustom, "playlistId =", playlistData?.playlistByName?.id);
+      console.log(
+        "Cannot remove song: isCustom =",
+        isCustom,
+        "playlistId =",
+        playlistData?.playlistByName?.id,
+      );
       return;
     }
     
@@ -80,7 +114,7 @@ export default function PlaylistPage() {
       });
       console.log("Remove song result:", result);
     } catch (error: unknown) {
-      console.error("Full error removing song from playlist:", error);
+      console.error("Error removing song from playlist:", error);
   
     }
   };
@@ -93,10 +127,7 @@ export default function PlaylistPage() {
     // The PlaylistPage component uses the ResponsiveLayout component to maintain consistent layout and styling across the application.
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] pb-20 md:pb-0">
       {/*Desktop home button*/}
-      <aside
-        className="fixed top-4 right-4 z-50 hidden md:block"
-        aria-label="Navigate home"
-      >
+      <aside className="fixed top-4 right-4 z-50 hidden lg:block" aria-label="Navigate home">
         <MainButton
           onClick={goHome}
           aria-label="Go back to homepage"
@@ -203,12 +234,14 @@ export default function PlaylistPage() {
         >
           {(onSelect) => (
             <SongsTableList
-              songs={songs}
+              songs={displaySongs}
               loading={loading}
               error={error as { message?: string } | null}
               onSelect={onSelect}
               activeSongId={currentSong?.id ?? null}
-              className="mt-2"
+              className="mt-2 [&_span:nth-child(2)]:pl-0 [&_span:nth-child(3)]:pl-5 [&_span:nth-child(4)]:pl-8 [&_span:nth-child(5)]:pl-10"
+              emptyStateMessage={playlistEmptyStateMessage}
+
               showRemoveButton={isCustom}
               onRemoveSong={handleRemoveSong}
             />

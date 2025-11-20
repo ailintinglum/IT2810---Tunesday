@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import SongList from "../../src/components/SongList";
-import type { Song } from "../../src/types/Song";
+import SongList from "@/components/SongList";
+import type { Song } from "@/types/Song";
 
 /**
  * Tests for the SongList component. Verifies that it renders songs by genre,
@@ -20,7 +20,7 @@ vi.mock("@apollo/client", async (importOriginal) => {
   };
 });
 
-vi.mock("../../src/contexts/SidebarContext", () => ({
+vi.mock("@/contexts/SidebarContext", () => ({
   useSidebar: () => mockUseSidebar(),
 }));
 

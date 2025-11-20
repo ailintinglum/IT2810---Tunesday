@@ -63,7 +63,7 @@ export default function FavouritesPage() {
     //A styled MainButton is also rendered to give the user a way to navigate back to the home page,
     //just like all other pages except the homepage (App.tsx) have.
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF]">
-      <aside className="fixed top-4 right-4 z-50 hidden md:block" aria-label="Navigate home">
+      <aside className="fixed top-4 right-4 z-50 hidden lg:block" aria-label="Navigate home">
         <MainButton
           onClick={goHome}
           aria-label="Go back to homepage"
@@ -78,10 +78,13 @@ export default function FavouritesPage() {
         />
       </aside>
 
-      <main className="mx-auto w-full max-w-7xl px-3 py-2 md:px-12 md:py-8" aria-labelledby="favourites-heading">
+      <main
+        className="mx-auto w-full max-w-7xl px-3 py-2 md:px-12 md:py-8"
+        aria-labelledby="favourites-heading"
+      >
         <h1
           id="favourites-heading"
-          className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl"
+          className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl md:pb-8"
         >
           FAVOURITES
         </h1>
@@ -93,7 +96,8 @@ export default function FavouritesPage() {
               loading={loading}
               error={error}
               onSelect={onSelect}
-              className="mt-6"
+              className="mt-6 [&_span:nth-child(2)]:pl-0 [&_span:nth-child(3)]:pl-4 [&_span:nth-child(4)]:pl-7 [&_span:nth-child(5)]:pl-10"
+              emptyStateMessage="You haven't added any favourite songs yet."
               showRemoveButton={true}
               onRemoveSong={handleUnfavorite}
               removeButtonIcon="heart"
@@ -102,15 +106,7 @@ export default function FavouritesPage() {
           )}
         </SelectedSongWindow>
 
-        {!loading && favouriteSongs.length === 0 && (
-          <p className="mt-12 text-center text-2xl text-[#FFF6DF]/70">
-            You haven't added any favourite songs yet ❤️
-          </p>
-        )}
-
-        {error && (
-          <p className="text-red-400 text-lg font-mono mt-6">{String(error.message)}</p>
-        )}
+        {error && <p className="text-red-400 text-lg font-mono mt-6">{String(error.message)}</p>}
       </main>
     </ResponsiveLayout>
   );

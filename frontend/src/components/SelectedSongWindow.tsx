@@ -1,11 +1,11 @@
-import type { Song } from "../types/Song";
+import type { Song } from "@/types/Song";
 import { useState, useRef, useEffect, useCallback, type ReactNode } from "react";
 import { Plus, Play, Pause } from "lucide-react";
 import SongCard from "./SongCard";
 import MainButton from "./MainButton";
 import { useMutation, useQuery } from "@apollo/client";
 import type { Reference } from "@apollo/client";
-import { GET_PLAYLISTS, ADD_SONG_TO_PLAYLIST, TOGGLE_FAVOURITE } from "../apollo/queries";
+import { GET_PLAYLISTS, ADD_SONG_TO_PLAYLIST, TOGGLE_FAVOURITE } from "@/apollo/queries";
 
 /**
  * Props for SelectedSongWindow component
@@ -48,6 +48,7 @@ export default function SelectedSongWindow({
   const [menuOpen, setMenuOpen] = useState(false);
   const modalRef = useRef<HTMLElement | null>(null);
   const [showLikedFeedback, setShowLikedFeedback] = useState(false);
+  const [showRemovedFeedback, setShowRemovedFeedback] = useState(false);
   const [showAddedFeedback, setShowAddedFeedback] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -94,7 +95,7 @@ export default function SelectedSongWindow({
 
         if (silentFailure) {
           if (import.meta.env.DEV) {
-            console.debug("SelectedSongWindow: local play failed (silenced)", err);
+            console.debug("local play failed", err);
           }
         } else {
           setLocalError(unavailableMessage);
@@ -124,18 +125,7 @@ export default function SelectedSongWindow({
     };
   }, [selected, stopLocalPlayback]);
 
-  // Debugging: log remote player state and selection to help trace why UI may not update
-  // Remove or guard these logs in production.
-  if (import.meta.env.DEV) {
-    console.debug("SelectedSongWindow debug:", {
-      selectedId: selected?.id,
-      activeSongId,
-      hasRemoteControl,
-      playing,
-      isActiveRemote,
-      propsShowingPlaying,
-    });
-  }
+
 
   const { data: playlistsData } = useQuery(GET_PLAYLISTS, {
     fetchPolicy: "cache-and-network",
@@ -205,7 +195,7 @@ export default function SelectedSongWindow({
     return () => document.removeEventListener("keydown", handleKeyDown, true);
   }, [selected]);
 
-  // Keep focus inside the modal when it is open so background content is not reached via Tab.
+  // Keep focus on the card when it is open so background content is not reached via Tab.
   useEffect(() => {
     if (!selected) return;
     const node = modalRef.current;
@@ -262,7 +252,7 @@ export default function SelectedSongWindow({
             setSelected(null);
           }}
         >
-          {/* Modal content - SongCard */}
+          {/* the SongCard component */}
           <article
             className="w-full max-w-[24rem] flex items-center justify-center py-8 relative"
             onClick={(e) => e.stopPropagation()}
@@ -276,12 +266,16 @@ export default function SelectedSongWindow({
               // convert duration to seconds if necessary
               duration={durationToSeconds(selected.duration)}
               coverUrl={selected.cover}
+              coverSize="compact"
               isFavorited={selected.favourite}
-              // favorites button: use optimistic response for instant UI feedback
+              // favorites button that use optimistic response for instant UI feedback
               onFavoriteClick={() => {
                 if (!selected.favourite) {
                   setShowLikedFeedback(true);
-                  setTimeout(() => setShowLikedFeedback(false), 2000);
+                  setTimeout(() => setShowLikedFeedback(false), 1000);
+                } else {
+                  setShowRemovedFeedback(true);
+                  setTimeout(() => setShowRemovedFeedback(false), 1000);
                 }
 
                 toggleFavourite({
@@ -301,7 +295,7 @@ export default function SelectedSongWindow({
                   },
                 });
               }}
-              // click song card to close modal
+              // click song card to close the component
               onClick={() => {
                 setMenuOpen(false);
                 setSelected(null);
@@ -336,7 +330,7 @@ export default function SelectedSongWindow({
                       aria-label="Choose playlist"
                       className="absolute bottom-full mb-3 w-60 rounded-md border border-[#FF7C2B] bg-[#151819] shadow-xl z-10"
                     >
-                      {/* Menu items */}
+                      {/*Choose playlist menu */}
                       <header className="px-3 py-1 text-m text-[#151819] bg-[#FF7C2B] cursor-default">
                         {selected.id ? "CHOOSE PLAYLIST" : "Select not linked to a song id"}
                       </header>
@@ -350,7 +344,7 @@ export default function SelectedSongWindow({
                                 disabled={adding || !selected.id}
                                 onClick={() => handleAdd(pl.id)}
                                 title={`Add song to ${pl.name}`}
-                                className="w-full text-left px-3 py-1 text-[#FFF6DF] hover:bg-white/5 disabled:opacity-60 cursor-pointer"
+                                className="w-full text-left px-3 py-1 font-sans text-[#FFF6DF] hover:bg-white/5 disabled:opacity-60 cursor-pointer"
                               >
                                 {pl.name}
                               </button>
@@ -358,7 +352,7 @@ export default function SelectedSongWindow({
                           ),
                         )}
 
-                        {/* handle no playlists case */}
+                        {/* handle if no playlist */}
                         {(!playlistsData?.playlists || playlistsData.playlists.length === 0) && (
                           <li className="px-3 py-1 text-[#FFF6DF]/60 italic">No playlists yet</li>
                         )}
@@ -404,7 +398,7 @@ export default function SelectedSongWindow({
                         return;
                       }
 
-                      // Local fallback: ephemeral audio
+                      // Local fallback
                       if (!isPlaying) {
                         await playLocalAudio();
                       } else {
@@ -430,8 +424,13 @@ export default function SelectedSongWindow({
             />
 
             {showLikedFeedback && (
-              <div className="absolute top-10 -right-16 text-[#FC517C] px-2 py-1 rounded-md text-xl font-semibold shadow-lg animate-fade-in z-10 tracking-wide">
+              <div className="absolute top-4 right-0 md:top-10 md:-right-16 text-[#FC517C] px-2 py-1 rounded-md text-xl font-semibold shadow-lg animate-fade-in z-10 tracking-wide">
                 LIKED
+              </div>
+            )}
+            {showRemovedFeedback && (
+              <div className="absolute top-4 -right-3 md:top-10 md:-right-22 text-[#FC517C] px-2 py-1 rounded-md text-xl font-semibold shadow-lg animate-fade-in z-10 tracking-wide">
+                UNLIKED
               </div>
             )}
 

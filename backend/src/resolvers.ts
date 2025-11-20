@@ -1,5 +1,5 @@
 // GraphQL resolvers
-import { Collection, ObjectId, Db, Filter } from "mongodb";
+import { Collection, ObjectId, Db, Filter, type Document } from "mongodb";
 
 export interface DbSong {
   _id: ObjectId;
@@ -12,6 +12,7 @@ export interface DbSong {
   year?: number;
   audioUrl?: string;
   favourite?: boolean;
+  spotifyId?: string;
 }
 
 // API model for songs (what GraphQL returns)
@@ -61,12 +62,12 @@ export interface SongFilters {
 }
 
 interface SongFilterInput {
-  search?: string;
-  genre?: string;
-  artist?: string;
-  genres?: string[];
-  artists?: string[];
-  year?: number;
+  search?: string | undefined;
+  genre?: string | undefined;
+  artist?: string | undefined;
+  genres?: string[] | undefined;
+  artists?: string[] | undefined;
+  year?: number | undefined;
 }
 
 interface AggregatedFacet {
@@ -108,9 +109,9 @@ function escapeRegex(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-// Build an $or clause that tests the search term against each human-facing song field.
+// Build an $or filter that checks the search term on every song text field.
 function createSearchConditions(term: string): Filter<DbSong>[] {
-  const regex = new RegExp(escapeRegex(term), "i");
+  const regex = new RegExp(`\\b${escapeRegex(term)}\\b`, "i");
   return SEARCHABLE_FIELDS.map((field) => ({ [field]: regex })) as Filter<DbSong>[];
 }
 
@@ -146,6 +147,67 @@ function buildSongQueries(filter?: SongFilterInput) {
   }
 
   return { songMatch, facetMatch };
+}
+
+// Build a relevance-first aggregation pipeline so prefix matches float to the top when searching.
+function buildRelevancePipeline({
+  songMatch,
+  first,
+  offset,
+  searchTerm,
+}: {
+  songMatch: Filter<DbSong>;
+  first?: number;
+  offset?: number;
+  searchTerm: string;
+}): Document[] {
+  const escaped = escapeRegex(searchTerm);
+  const containsRegex = new RegExp(`\\b${escaped}\\b`, "i");
+  // Require the search term to be the first word (whole-word match) for stronger prefix relevance.
+  const startsWithRegex = new RegExp(`^\\s*${escaped}\\b`, "i");
+
+  const pipeline: Document[] = [
+    { $match: songMatch },
+    {
+      $addFields: {
+        titlePrefixScore: {
+          $cond: [{ $regexMatch: { input: "$title", regex: startsWithRegex } }, 1, 0],
+        },
+        artistPrefixScore: {
+          $cond: [{ $regexMatch: { input: "$artist", regex: startsWithRegex } }, 1, 0],
+        },
+        titleContainsScore: {
+          $cond: [{ $regexMatch: { input: "$title", regex: containsRegex } }, 1, 0],
+        },
+        artistContainsScore: {
+          $cond: [{ $regexMatch: { input: "$artist", regex: containsRegex } }, 1, 0],
+        },
+        albumContainsScore: {
+          $cond: [{ $regexMatch: { input: "$album", regex: containsRegex } }, 1, 0],
+        },
+        genreContainsScore: {
+          $cond: [{ $regexMatch: { input: "$genre", regex: containsRegex } }, 1, 0],
+        },
+        titleLower: { $toLower: "$title" },
+      },
+    },
+    {
+      $sort: {
+        titlePrefixScore: -1,
+        artistPrefixScore: -1,
+        titleContainsScore: -1,
+        artistContainsScore: -1,
+        albumContainsScore: -1,
+        genreContainsScore: -1,
+        titleLower: 1,
+      },
+    },
+  ];
+
+  if (offset && offset > 0) pipeline.push({ $skip: offset });
+  if (first && first > 0) pipeline.push({ $limit: first });
+
+  return pipeline;
 }
 
 // Compute genre/artist facet counts to feed the filter UI with dynamic filtering
@@ -248,6 +310,90 @@ function toSong(doc: DbSong): ApiSong {
 
 export const resolvers = {
   Query: {
+    songFacets: async (
+      _parent: unknown,
+      args: { type: "artists" | "genres"; search?: string; artistNameSearch?: string; genre?: string; artist?: string; genres?: string[]; artists?: string[]; year?: number; limit?: number },
+      { songsCollection }: Context
+    ): Promise<SongFilters> => {
+      // Build base match conditions (search, year) that apply to both artist and genre facets
+      const baseMatch: Filter<DbSong> = {};
+      
+      if (args.search && args.search.trim().length > 0) {
+        const trimmed = args.search.trim();
+        baseMatch.$or = createSearchConditions(trimmed);
+      }
+      
+      if (typeof args.year === "number") {
+        baseMatch.year = args.year;
+      }
+
+      if (args.type === "artists") {
+        // For artist facets: include selected genres but not selected artists
+        const artistMatch: Filter<DbSong> = { ...baseMatch };
+        const genres = normalizeValues(args.genre, args.genres);
+        if (genres) {
+          artistMatch.genre = { $in: genres };
+        }
+        
+        let artists = await songsCollection.aggregate<AggregatedFacet>([
+          ...(Object.keys(artistMatch).length > 0 ? [{ $match: artistMatch }] : []),
+          { $group: { _id: "$artist", count: { $sum: 1 } } },
+          { $match: { _id: { $nin: [null, ""] } } },
+          { $sort: { count: -1, _id: 1 } }
+        ]).toArray();
+        
+        console.log(`🎤 Artist facets - Total artists from DB: ${artists.length}, artistNameSearch: "${args.artistNameSearch}"`);
+        
+        // Filter by artist name if artistNameSearch is provided
+        if (args.artistNameSearch && args.artistNameSearch.trim().length > 0) {
+          const searchLower = args.artistNameSearch.trim().toLowerCase();
+          const beforeFilter = artists.length;
+          artists = artists.filter(a => a._id.toLowerCase().includes(searchLower));
+          console.log(`🔍 Filtered from ${beforeFilter} to ${artists.length} artists matching "${searchLower}"`);
+          console.log(`📋 Matching artists:`, artists.slice(0, 5).map(a => a._id));
+          // When searching, return top 5 matching artists by count
+          artists = artists.slice(0, 5);
+        } else if ((args.limit ?? 5) > 20) {
+          // View all mode: sort alphabetically and limit to requested amount
+          artists = [...artists].sort((a, b) => a._id.localeCompare(b._id, 'nb', { sensitivity: 'base' }));
+          artists = artists.slice(0, args.limit);
+        } else {
+          // Normal mode: top N by count
+          artists = artists.slice(0, args.limit ?? 5);
+        }
+        return {
+          artists: artists.map(a => ({ value: a._id, count: a.count })),
+          genres: []
+        };
+      } else if (args.type === "genres") {
+        // For genre facets: include selected artists but not selected genres
+        const genreMatch: Filter<DbSong> = { ...baseMatch };
+        const artists = normalizeValues(args.artist, args.artists);
+        if (artists) {
+          genreMatch.artist = { $in: artists };
+        }
+        
+        let genres = await songsCollection.aggregate<AggregatedFacet>([
+          ...(Object.keys(genreMatch).length > 0 ? [{ $match: genreMatch }] : []),
+          { $group: { _id: "$genre", count: { $sum: 1 } } },
+          { $match: { _id: { $nin: [null, ""] } } },
+          { $sort: { count: -1, _id: 1 } }
+        ]).toArray();
+        
+        if ((args.limit ?? 5) > 20) {
+          // View all mode: sort alphabetically and limit to requested amount
+          genres = [...genres].sort((a, b) => a._id.localeCompare(b._id, 'nb', { sensitivity: 'base' }));
+          genres = genres.slice(0, args.limit);
+        } else {
+          genres = genres.slice(0, args.limit ?? 5);
+        }
+        return {
+          artists: [],
+          genres: genres.map(g => ({ value: g._id, count: g.count }))
+        };
+      }
+      return { artists: [], genres: [] };
+    },
     // Core listing resolver: applies text filters, sorting and returns facets + totals.
     songs: async (
       _parent: unknown,
@@ -267,6 +413,7 @@ export const resolvers = {
       const { first = 7, offset = 0, filter, sort, sortMode } = args;
       const { songMatch, facetMatch } = buildSongQueries(filter);
 
+      const trimmedSearch = filter?.search?.trim() ?? "";
       // Translate GraphQL sort inputs into MongoDB sort instructions and respect defaults.
       const sortObj: Record<string, 1 | -1> = {};
       const fieldMap: Record<string, string> = {
@@ -288,6 +435,9 @@ export const resolvers = {
         }
       }
 
+      const useRelevanceSort =
+        trimmedSearch.length > 0 && effectiveSortMode === "BEST_MATCH" && !sort;
+
       // Compose a MongoDB cursor so pagination and sorting happen server-side
       let cursor = songsCollection.find(songMatch);
       if (Object.keys(sortObj).length > 0) cursor = cursor.sort(sortObj);
@@ -296,7 +446,11 @@ export const resolvers = {
 
       // Fetch rows, total counts, and facet metadata concurrently to reduce latency
       const [docs, totalCount, filters] = await Promise.all([
-        cursor.toArray(),
+        useRelevanceSort
+          ? songsCollection
+              .aggregate<DbSong>(buildRelevancePipeline({ songMatch, first, offset, searchTerm: trimmedSearch }))
+              .toArray()
+          : cursor.toArray(),
         songsCollection.countDocuments(songMatch),
         loadSongFacets(songsCollection, filter),
       ]);

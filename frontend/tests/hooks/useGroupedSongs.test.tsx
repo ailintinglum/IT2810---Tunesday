@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { useGroupedSongs } from "../../src/hooks/useGroupedSongs";
-import type { Song } from "../../src/types/Song";
+import { useGroupedSongs } from "@/hooks/useGroupedSongs";
+import type { Song } from "@/types/Song";
 
 const mockUseQuery = vi.fn();
 

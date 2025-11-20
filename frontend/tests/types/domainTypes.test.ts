@@ -1,13 +1,13 @@
 import { describe, it, expectTypeOf } from "vitest";
-import type { Song } from "../../src/types/Song";
-import type { Playlist } from "../../src/types/Playlist";
+import type { Song } from "@/types/Song";
+import type { Playlist } from "@/types/Playlist";
 import type {
   SongFilterInput,
   SongFilterOptions,
   SongSortField,
   SongSortMode,
-} from "../../src/types/SongFilters";
-import type { ArtistStat, TimelinePoint, TopSongStats } from "../../src/types/Stats";
+} from "@/types/SongFilters";
+import type { ArtistStat, TimelinePoint, TopSongStats } from "@/types/Stats";
 
 /**
  * Type-level regression tests that ensure our shared domain contracts keep the same shape.
