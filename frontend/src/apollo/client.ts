@@ -21,10 +21,7 @@ const resolvePort = (env: ImportMeta["env"]) => {
   return configured || DEFAULT_GRAPHQL_PORT;
 };
 
-export const computeGraphQLUri = (
-  env: ImportMeta["env"],
-  location?: LocationLike | null,
-) => {
+export const computeGraphQLUri = (env: ImportMeta["env"], location?: LocationLike | null) => {
   const explicitUri = env.VITE_GRAPHQL_URI?.trim();
   const path = normalisePath(env.VITE_GRAPHQL_PATH);
   const port = resolvePort(env);
@@ -97,4 +94,10 @@ export const apolloClient = new ApolloClient({
   ...(import.meta.env.DEV ? { devtools: { enabled: true } } : {}),
 });
 
-export const __testables = { normalisePath, resolvePort, computeGraphQLUri, logLinkErrors, mergeSongPages };
+export const __testables = {
+  normalisePath,
+  resolvePort,
+  computeGraphQLUri,
+  logLinkErrors,
+  mergeSongPages,
+};

@@ -71,7 +71,7 @@ export const GET_STATS = gql`
       cover
     }
 
-    listeningTimelineThisMonth {
+    listeningTimelineToday {
       time
       totalListenSec
     }
@@ -205,7 +205,7 @@ export function useMonthlyStats() {
   return {
     topSong: data?.topSongThisMonth ?? null,
     topArtists: data?.topArtistsThisMonth ?? [],
-    timeline: data?.listeningTimelineThisMonth ?? [],
+    timeline: data?.listeningTimelineToday ?? [],
     loading,
     error,
   };

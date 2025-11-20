@@ -77,7 +77,7 @@ export default function SongsTableList({
   const errorMessage = error?.message;
 
   // Internal sort state mirrors external props when supplied so the caller can either fully manage sorting or not
-  const [internalSortMode, setInternalSortMode] = useState<SongSortMode>(sortMode ?? "BEST_MATCH");
+  const [internalSortMode, setInternalSortMode] = useState<SongSortMode>(sortMode ?? "DEFAULT");
   const [internalSortField, setInternalSortField] = useState<SongSortField | null>(
     sortField ?? null,
   );
@@ -121,18 +121,18 @@ export default function SongsTableList({
   const handleOptionSelect = useCallback(
     (column: SongTableColumn, option: SortOption) => {
       if (option === "DEFAULT") {
-        setSortModeValue("BEST_MATCH");
+        setSortModeValue("DEFAULT");
         setSortFieldValue(null);
         return;
       }
 
       if (column === "TITLE") {
-        setSortModeValue("TITLE_ASC");
+        setSortModeValue("ALPHABETICAL");
         setSortFieldValue("TITLE");
         return;
       }
 
-      setSortModeValue("BEST_MATCH");
+      setSortModeValue("DEFAULT");
       setSortFieldValue(column);
     },
     [setSortModeValue, setSortFieldValue],
@@ -149,7 +149,7 @@ export default function SongsTableList({
 
     const targetColumn = isSortableColumn(internalSortField)
       ? internalSortField
-      : internalSortMode === "TITLE_ASC"
+      : internalSortMode === "ALPHABETICAL"
         ? "TITLE"
         : null;
 
