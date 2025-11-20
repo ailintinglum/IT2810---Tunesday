@@ -10,7 +10,7 @@ import {
 } from "recharts";
 
 /**
- * Component that renders a line chart showing listening time per hour of the day.
+ * The ListeningChart component renders a line chart showing listening time per hour of the day.
  *
  * The chart aggregates listening data points into hourly totals and displays
  * them on a line chart using the Recharts library. The x-axis represents hours
@@ -38,14 +38,8 @@ export const addSecondsIfValid = (hour: number, seconds: number, hourlyTotals: n
   }
 };
 
-/**
- * ListeningChart component renders a line chart of listening time per hour.
- *
- * @param data from props - array of TimelinePoint objects
- * @returns a line chart visualizing listening time aggregated by hour of the day.
- */
 export function ListeningChart({ data }: ListeningChartProps) {
-  // Aggregate totals per hour so the chart always spans midnight -> 11 PM.
+  // Aggregate totals per hour so the chart always spans from midnight to 11 PM.
   const chartData = useMemo(() => {
     const hourlyTotals = new Array(24).fill(0);
 
@@ -124,7 +118,7 @@ export function ListeningChart({ data }: ListeningChartProps) {
   );
 }
 
-// Format hour label as "12 AM", "1 AM", ..., "12 PM", "1 PM", ..., "11 PM"
+// Format hour label as "12 AM", "1 AM", "12 PM" etc
 function formatHourLabel(hour: number): string {
   const normalized = hour % 12 || 12;
   const period = hour < 12 ? "AM" : "PM";

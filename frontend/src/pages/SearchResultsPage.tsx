@@ -14,9 +14,10 @@ import SearchFiltersPanel from "@/components/SearchFiltersPanel";
 import type { SongSortMode, SongSortField } from "@/types/SongFilters";
 
 /**
- * SearchResultsPage is the page that displays the search results for a given query.
- * It uses the useSearchParams hook to get the query from the URL and the useSongs hook to fetch the songs.
- *
+ * SearchResultsPage displays song search results based on the user's query from the URL.
+ * It supports filtering by artist and genre, sorting, and true lazy loading of results.
+ * The page is fully responsive, with dedicated layouts and controls for desktop and mobile.
+ * 
  * Features:
  * - Displays search results based on user query
  * - Includes filtering options for artists and genres
@@ -62,7 +63,7 @@ export default function SearchResultsPage() {
   } = useSearchFilters(query);
 
   // State for sorting mode and field
-  const [sortMode, setSortMode] = useState<SongSortMode>("BEST_MATCH");
+  const [sortMode, setSortMode] = useState<SongSortMode>("DEFAULT");
   const [sortField, setSortField] = useState<SongSortField | null>(null);
 
   // State for true lazy loading
@@ -80,6 +81,7 @@ export default function SearchResultsPage() {
     notifyOnNetworkStatusChange: true,
   });
 
+  // Removes duplicate songs by ID from a list
   const uniqueSongsById = (list: Song[] = []) => {
     const seen = new Set<string>();
     return list.filter((song) => {
@@ -98,9 +100,10 @@ export default function SearchResultsPage() {
 
   // State to manage mobile search field visibility
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  // Resets search field and sorting when query changes
   useEffect(() => {
     setIsSearchOpen(false);
-    setSortMode("BEST_MATCH");
+    setSortMode("DEFAULT");
     setSortField(null);
   }, [query]);
 
@@ -154,8 +157,9 @@ export default function SearchResultsPage() {
     }
   };
 
+  //Renders content
   return (
-    // The SearchResultsPage component uses the ResponsiveLayout component to maintain consistent layout and styling across the application.
+    // The SearchResultsPage component uses the ResponsiveLayout component to maintain consistent layout and styling  as with other pages
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] pb-20 md:pb-0">
       {/* Desktop search field */}
       <section className="fixed top-18 right-20 z-50 hidden md:block" aria-label="Desktop search">
@@ -178,19 +182,19 @@ export default function SearchResultsPage() {
         />
       </aside>
 
-      {/* Mobile search field (controls isSearchOpen) */}
+      {/* Mobile search field  */}
       <section className="fixed top-15 right-4 z-50 block md:hidden" aria-label="Mobile search">
         <SearchField onOpenChange={setIsSearchOpen} />
       </section>
 
-      {/* Page content - hide when mobile search is open */}
+      {/* Page content hides when mobile search is open */}
       <main
         className={`mx-auto w-full max-w-full px-4 md:px-10 md:py-8 transition-opacity duration-200 ${
           isSearchOpen ? "opacity-0 pointer-events-none" : "opacity-100"
         }`}
         aria-labelledby="search-results-heading"
       >
-        {/* Title + result count */}
+        {/* Title and result count */}
         <header className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-2 lg:gap-4 flex-wrap mt-10">
           <h1
             id="search-results-heading"
@@ -204,7 +208,8 @@ export default function SearchResultsPage() {
           </p>
         </header>
 
-        {/* Smaller screens: filters under the title */}
+
+        {/* for smaller screens the filters are under the title */}
         <section className="mt-7 block lg:hidden" key="mobile-filters" aria-label="Mobile filters">
           <SearchFiltersPanel
             query={query}

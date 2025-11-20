@@ -9,11 +9,11 @@ import type { SongSortMode, SongSortField } from "@/types/SongFilters";
  * It integrates with `SongTableHeader`to allow sorting by Title, artist, album and genre.
  *
  * Features:
- * - Highlights which song is playing by applying a different background to that song. Uses àctiveSongId`for this.
- * - Each row is a button to allow keyboard navigation and selection of songs for accessibility.
+ * - Highlights which song is playing by applying a different background to that song. Uses activeSongId for this
+ * - Each row is a button to allow keyboard navigation and selection of songs for accessibility
  * - Active song rows use `aria-current="true"` to indicate the currently playing song
- * - Uses ùseMemo`to sort songs locally only when necessary for optimization.
- * - Uses `useCallback` to memoize event handlers and prevent unnecessary re-renders.
+ * - Uses useMemo to sort songs locally only when necessary for optimization
+ * - Uses `useCallback` to memoize event handlers and prevent unnecessary re-renders
  *
  */
 type Props = {
@@ -33,11 +33,6 @@ type Props = {
   removeButtonIcon?: "heart" | "x";
   removeButtonLabel?: string;
 };
-
-const SORTABLE_COLUMNS: SongTableColumn[] = ["TITLE", "ARTIST", "ALBUM", "GENRE"];
-
-const isSortableColumn = (value: unknown): value is SongTableColumn =>
-  typeof value === "string" && SORTABLE_COLUMNS.includes(value as SongTableColumn);
 
 const PROPERTY_MAP: Record<SongTableColumn, keyof Song> = {
   TITLE: "title",
@@ -74,30 +69,22 @@ export default function SongsTableList({
   removeButtonIcon = "x",
   removeButtonLabel = "Remove from playlist",
 }: Props) {
-  const errorMessage = error?.message;
-
-  // Internal sort state mirrors external props when supplied so the caller can either fully manage sorting or not
-  const [internalSortMode, setInternalSortMode] = useState<SongSortMode>(sortMode ?? "BEST_MATCH");
+  // sort state mirrors props when supplied so the caller can either fully manage sorting or not
+  const [internalSortMode, setInternalSortMode] = useState<SongSortMode>(sortMode || "DEFAULT");
   const [internalSortField, setInternalSortField] = useState<SongSortField | null>(
-    sortField ?? null,
+    sortField || null,
   );
 
-  const resolvedSortMode = sortMode ?? internalSortMode;
-  const resolvedSortField = sortField ?? internalSortField ?? null;
-  const isControlledSort = sortMode !== undefined || sortField !== undefined;
+  const resolvedSortMode = sortMode || internalSortMode;
+  const resolvedSortField = sortField || internalSortField;
 
+  // Syncronize internal sort state with props when parent controls sorting
   useEffect(() => {
-    if (sortMode !== undefined) {
-      setInternalSortMode(sortMode);
-    }
-  }, [sortMode]);
+    if (sortMode !== undefined) setInternalSortMode(sortMode);
+    if (sortField !== undefined) setInternalSortField(sortField);
+  }, [sortMode, sortField]);
 
-  useEffect(() => {
-    if (sortField !== undefined) {
-      setInternalSortField(sortField);
-    }
-  }, [sortField]);
-
+  // Updates sort mode and uses internal state if parent doesn't control sorting
   const setSortModeValue = useCallback(
     (mode: SongSortMode) => {
       if (sortMode === undefined) {
@@ -108,6 +95,7 @@ export default function SongsTableList({
     [sortMode, onSortChange],
   );
 
+  // Updates sort field 
   const setSortFieldValue = useCallback(
     (field: SongSortField | null) => {
       if (sortField === undefined) {
@@ -118,40 +106,42 @@ export default function SongsTableList({
     [sortField, onSortFieldChange],
   );
 
+  // Handles column header clicks to change sorting and maps UI selections to sort state
   const handleOptionSelect = useCallback(
     (column: SongTableColumn, option: SortOption) => {
       if (option === "DEFAULT") {
-        setSortModeValue("BEST_MATCH");
+        setSortModeValue("DEFAULT");
         setSortFieldValue(null);
         return;
       }
 
       if (column === "TITLE") {
-        setSortModeValue("TITLE_ASC");
+        setSortModeValue("ALPHABETICAL");
         setSortFieldValue("TITLE");
         return;
       }
 
-      setSortModeValue("BEST_MATCH");
+      setSortModeValue("DEFAULT");
       setSortFieldValue(column);
     },
     [setSortModeValue, setSortFieldValue],
   );
 
-  // Decide which set of songs to render: if parent controls sorting we keep their order, otherwise we sort locally.
+  // Decide which set of songs to render. If parent controls sorting we keep their order, otherwise we sort locally
   const displayedSongs = useMemo(() => {
-    if (isControlledSort) return songs;
+    if (sortMode !== undefined || sortField !== undefined) return songs;
 
     // Sort by year if sortField is 'YEAR'
     if (internalSortField === "YEAR") {
       return [...songs].sort((a, b) => getYear(b) - getYear(a)); // Descending: newest first
     }
 
-    const targetColumn = isSortableColumn(internalSortField)
-      ? internalSortField
-      : internalSortMode === "TITLE_ASC"
+    const targetColumn =
+      internalSortMode === "ALPHABETICAL"
         ? "TITLE"
-        : null;
+        : internalSortField && internalSortField in PROPERTY_MAP
+          ? (internalSortField as SongTableColumn)
+          : null;
 
     if (!targetColumn) return songs;
 
@@ -170,7 +160,7 @@ export default function SongsTableList({
 
       return String(safeA).localeCompare(String(safeB), undefined, { sensitivity: "base" });
     });
-  }, [songs, isControlledSort, internalSortField, internalSortMode]);
+  }, [songs, sortMode, sortField, internalSortField, internalSortMode]);
 
   return (
     <section className={className} aria-label="Song table list">
@@ -184,9 +174,11 @@ export default function SongsTableList({
       {loading ? (
         // Waiting state keeps the layout stable while data comes in
         <p className="mt-8 text-center text-[#FFF6DF]/70">Loading…</p>
-      ) : errorMessage ? (
+      ) : error?.message ? (
         // API errors shows to the user so it is easier to see
-        <p className="mt-8 text-center text-red-400">Error: {errorMessage}</p>
+        <div className="mt-8 bg-red-900/20 border border-red-500/30 rounded text-red-400 text-sm font-sans text-center px-3 py-2">
+          Failed to load songs from database
+        </div>
       ) : songs.length === 0 ? (
         // empty state avoids an blank area when filters remove all songs
         <article className="mt-10 text-center italic text-[#FFF6DF]/70">
@@ -204,9 +196,9 @@ export default function SongsTableList({
                 className="border-b border-[#FC517C] last:border-b-0 transition-colors"
               >
                 <div
-                  className={["group flex items-center w-full transition-colors",
-                    isActive ? "bg-[#FC517C]/10 hover:bg-[#FC517C]/10" : "hover:bg-white/5",
-                  ].join(" ")}
+                  className={`group flex items-center w-full transition-colors ${
+                    isActive ? "bg-[#FC517C]/10 hover:bg-[#FC517C]/10" : "hover:bg-white/5"
+                  }`}
                 >
                   <button
                     type="button"
@@ -229,7 +221,7 @@ export default function SongsTableList({
                       </div>
                     </span>
                     
-                    {/* Desktop layout - separate columns */}
+                    {/* Desktop layout has separate columns */}
                     <span className="hidden md:flex items-center gap-5 pr-2">
                       <img
                         src={song.cover}
@@ -241,10 +233,10 @@ export default function SongsTableList({
                     <span className={`hidden md:block font-sans ${softShade} text-left`}>
                       {song.artist ?? "—"}
                     </span>
-                    <span className={["hidden md:block font-sans text-left", softShade].join(" ")}>
+                    <span className={`hidden md:block font-sans text-left ${softShade}`}>
                       {song.album ?? "—"}
                     </span>
-                    <span className={["hidden md:block font-sans text-left", softShade].join(" ")}>
+                    <span className={`hidden md:block font-sans text-left ${softShade}`}>
                       {song.genre ?? "—"}
                     </span>
                   </button>

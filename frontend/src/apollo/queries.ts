@@ -71,7 +71,7 @@ export const GET_STATS = gql`
       cover
     }
 
-    listeningTimelineThisMonth {
+    listeningTimelineToday {
       time
       totalListenSec
     }
@@ -172,6 +172,31 @@ export const GET_PLAYLIST_BY_NAME = gql`
   }
 `;
 
+export const GET_SONG_FACETS = gql`
+  query GetSongFacets(
+    $type: String!
+    $search: String
+    $artistNameSearch: String
+    $artists: [String!]
+    $genres: [String!]
+    $year: Int
+    $limit: Int
+  ) {
+    songFacets(
+      type: $type
+      search: $search
+      artistNameSearch: $artistNameSearch
+      artists: $artists
+      genres: $genres
+      year: $year
+      limit: $limit
+    ) {
+      artists { value count }
+      genres { value count }
+    }
+  }
+`;
+
 export function useMonthlyStats() {
   const { data, loading, error } = useQuery(GET_STATS, {
     fetchPolicy: "cache-and-network",
@@ -180,7 +205,7 @@ export function useMonthlyStats() {
   return {
     topSong: data?.topSongThisMonth ?? null,
     topArtists: data?.topArtistsThisMonth ?? [],
-    timeline: data?.listeningTimelineThisMonth ?? [],
+    timeline: data?.listeningTimelineToday ?? [],
     loading,
     error,
   };
