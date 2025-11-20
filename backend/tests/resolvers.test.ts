@@ -349,4 +349,504 @@ describe("resolvers", () => {
       ).toBe(true);
     });
   });
+
+  describe("Query.songFacets", () => {
+    // Happy Path Tests
+    describe("Happy Path", () => {
+      it("returns top 5 artists by default when type is 'artists'", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists" },
+          getContext(),
+        );
+
+        expect(result.artists.length).toBeLessThanOrEqual(5);
+        expect(result.genres).toHaveLength(0);
+        expect(result.artists.every(a => a.value && typeof a.count === 'number')).toBe(true);
+      });
+
+      it("returns top 5 genres by default when type is 'genres'", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "genres" },
+          getContext(),
+        );
+
+        expect(result.genres.length).toBeLessThanOrEqual(5);
+        expect(result.artists).toHaveLength(0);
+        expect(result.genres.every(g => g.value && typeof g.count === 'number')).toBe(true);
+      });
+
+      it("filters artists by search query", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", search: "Freya" },
+          getContext(),
+        );
+
+        expect(result.artists.length).toBeGreaterThan(0);
+        expect(result.artists.some(a => a.value.includes("Freya"))).toBe(true);
+        expect(result.genres).toHaveLength(0);
+      });
+
+      it("filters genres by search query", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "genres", search: "Pop" },
+          getContext(),
+        );
+
+        expect(result.genres.length).toBeGreaterThan(0);
+        expect(result.genres.some(g => g.value.includes("Pop"))).toBe(true);
+        expect(result.artists).toHaveLength(0);
+      });
+
+      it("filters artists by artistNameSearch parameter", async () => {
+        await songsCollection.insertMany([
+          {
+            _id: new ObjectId(),
+            title: "David's Song",
+            artist: "David Guetta",
+            album: "Test Album",
+            duration: "03:00",
+            genre: "Electronic",
+            cover: "https://example.com/test.jpg",
+            year: 2024,
+            favourite: false,
+            audioUrl: "https://example.com/test.mp3",
+          },
+          {
+            _id: new ObjectId(),
+            title: "Another Song",
+            artist: "David Bowie",
+            album: "Test Album 2",
+            duration: "03:30",
+            genre: "Rock",
+            cover: "https://example.com/test2.jpg",
+            year: 2023,
+            favourite: false,
+            audioUrl: "https://example.com/test2.mp3",
+          },
+        ]);
+
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", artistNameSearch: "David" },
+          getContext(),
+        );
+
+        expect(result.artists.length).toBeLessThanOrEqual(5);
+        expect(result.artists.every(a => a.value.toLowerCase().includes("david"))).toBe(true);
+        expect(result.genres).toHaveLength(0);
+      });
+
+      it("returns all artists sorted alphabetically when limit > 20 (view all)", async () => {
+        // Add more songs to have more artists
+        await songsCollection.insertMany([
+          {
+            _id: new ObjectId(),
+            title: "Song A",
+            artist: "Artist A",
+            album: "Album A",
+            duration: "03:00",
+            genre: "Pop",
+            cover: "https://example.com/a.jpg",
+            year: 2024,
+            favourite: false,
+            audioUrl: "https://example.com/a.mp3",
+          },
+          {
+            _id: new ObjectId(),
+            title: "Song Z",
+            artist: "Artist Z",
+            album: "Album Z",
+            duration: "03:00",
+            genre: "Rock",
+            cover: "https://example.com/z.jpg",
+            year: 2024,
+            favourite: false,
+            audioUrl: "https://example.com/z.mp3",
+          },
+        ]);
+
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", limit: 200 },
+          getContext(),
+        );
+
+        expect(result.artists.length).toBeGreaterThan(0);
+        // Check that results are sorted alphabetically
+        const artistNames = result.artists.map(a => a.value);
+        const sortedNames = [...artistNames].sort((a, b) => a.localeCompare(b, 'nb', { sensitivity: 'base' }));
+        expect(artistNames).toEqual(sortedNames);
+      });
+
+      it("returns all genres sorted alphabetically when limit > 20 (view all)", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "genres", limit: 200 },
+          getContext(),
+        );
+
+        expect(result.genres.length).toBeGreaterThan(0);
+        // Check that results are sorted alphabetically
+        const genreNames = result.genres.map(g => g.value);
+        const sortedNames = [...genreNames].sort((a, b) => a.localeCompare(b, 'nb', { sensitivity: 'base' }));
+        expect(genreNames).toEqual(sortedNames);
+      });
+
+      it("filters artists by selected genres", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", genres: ["Pop"] },
+          getContext(),
+        );
+
+        // Should only return artists that have songs in Pop genre
+        expect(result.artists.length).toBeGreaterThan(0);
+        expect(result.artists.some(a => a.value === "Freya Sol")).toBe(true);
+        expect(result.genres).toHaveLength(0);
+      });
+
+      it("filters genres by selected artists", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "genres", artists: ["Freya Sol"] },
+          getContext(),
+        );
+
+        // Should only return genres that Freya Sol has songs in
+        expect(result.genres.length).toBeGreaterThan(0);
+        expect(result.genres.some(g => g.value === "Pop")).toBe(true);
+        expect(result.artists).toHaveLength(0);
+      });
+
+      it("filters by year", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", year: 2024 },
+          getContext(),
+        );
+
+        expect(result.artists.length).toBeGreaterThan(0);
+        expect(result.artists.some(a => a.value === "Freya Sol")).toBe(true);
+      });
+
+      it("combines search and genre filters", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", search: "Freya", genres: ["Pop"] },
+          getContext(),
+        );
+
+        expect(result.artists.length).toBeGreaterThan(0);
+        expect(result.artists.every(a => a.value.includes("Freya"))).toBe(true);
+      });
+    });
+
+    // Sad Path Tests
+    describe("Sad Path", () => {
+      it("returns empty arrays when database is empty", async () => {
+        await songsCollection.deleteMany({});
+
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists" },
+          getContext(),
+        );
+
+        expect(result.artists).toHaveLength(0);
+        expect(result.genres).toHaveLength(0);
+      });
+
+      it("returns empty arrays when no artists match search", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", search: "NonExistentArtist12345" },
+          getContext(),
+        );
+
+        expect(result.artists).toHaveLength(0);
+        expect(result.genres).toHaveLength(0);
+      });
+
+      it("returns empty arrays when no genres match search", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "genres", search: "NonExistentGenre12345" },
+          getContext(),
+        );
+
+        expect(result.genres).toHaveLength(0);
+        expect(result.artists).toHaveLength(0);
+      });
+
+      it("returns empty arrays when artistNameSearch matches nothing", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", artistNameSearch: "XYZ123Nonexistent" },
+          getContext(),
+        );
+
+        expect(result.artists).toHaveLength(0);
+        expect(result.genres).toHaveLength(0);
+      });
+
+      it("returns empty arrays when selected genres filter out all artists", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", genres: ["NonExistentGenre"] },
+          getContext(),
+        );
+
+        expect(result.artists).toHaveLength(0);
+        expect(result.genres).toHaveLength(0);
+      });
+
+      it("returns empty arrays when selected artists filter out all genres", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "genres", artists: ["NonExistentArtist"] },
+          getContext(),
+        );
+
+        expect(result.genres).toHaveLength(0);
+        expect(result.artists).toHaveLength(0);
+      });
+
+      it("returns empty arrays for invalid type", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "invalid" as any },
+          getContext(),
+        );
+
+        expect(result.artists).toHaveLength(0);
+        expect(result.genres).toHaveLength(0);
+      });
+    });
+
+    // Edge Cases
+    describe("Edge Cases", () => {
+      it("handles empty search string", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", search: "" },
+          getContext(),
+        );
+
+        // Should return all artists (not filtered)
+        expect(result.artists.length).toBeGreaterThan(0);
+      });
+
+      it("handles whitespace-only search string", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", search: "   " },
+          getContext(),
+        );
+
+        // Should return all artists (whitespace trimmed)
+        expect(result.artists.length).toBeGreaterThan(0);
+      });
+
+      it("handles whitespace-only artistNameSearch", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", artistNameSearch: "   " },
+          getContext(),
+        );
+
+        // Should return all artists (whitespace trimmed)
+        expect(result.artists.length).toBeGreaterThan(0);
+      });
+
+      it("performs case-insensitive artist search", async () => {
+        await songsCollection.insertMany([
+          {
+            _id: new ObjectId(),
+            title: "Test Song",
+            artist: "Ed Sheeran",
+            album: "Test Album",
+            duration: "03:00",
+            genre: "Pop",
+            cover: "https://example.com/test.jpg",
+            year: 2024,
+            favourite: false,
+            audioUrl: "https://example.com/test.mp3",
+          },
+        ]);
+
+        const resultLower = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", artistNameSearch: "ed" },
+          getContext(),
+        );
+
+        const resultUpper = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", artistNameSearch: "ED" },
+          getContext(),
+        );
+
+        expect(resultLower.artists.length).toBe(resultUpper.artists.length);
+        expect(resultLower.artists.some(a => a.value === "Ed Sheeran")).toBe(true);
+      });
+
+      it("handles limit of 0", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", limit: 0 },
+          getContext(),
+        );
+
+        expect(result.artists.length).toBe(0);
+      });
+
+      it("handles undefined limit (defaults to 5)", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", limit: undefined },
+          getContext(),
+        );
+
+        expect(result.artists.length).toBeLessThanOrEqual(5);
+      });
+
+      it("handles null limit (defaults to 5)", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", limit: null as any },
+          getContext(),
+        );
+
+        expect(result.artists.length).toBeLessThanOrEqual(5);
+      });
+
+      it("handles special characters in artist names", async () => {
+        await songsCollection.insertMany([
+          {
+            _id: new ObjectId(),
+            title: "Test Song",
+            artist: "Artist & The Band",
+            album: "Test Album",
+            duration: "03:00",
+            genre: "Pop",
+            cover: "https://example.com/test.jpg",
+            year: 2024,
+            favourite: false,
+            audioUrl: "https://example.com/test.mp3",
+          },
+        ]);
+
+        // Test that searching for "Artist" finds the artist with special characters
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", search: "Artist" },
+          getContext(),
+        );
+
+        expect(result.artists.length).toBeGreaterThan(0);
+        expect(result.artists.some(a => a.value === "Artist & The Band")).toBe(true);
+      });
+
+      it("handles multiple selected genres", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", genres: ["Pop", "Electronic"] },
+          getContext(),
+        );
+
+        expect(result.artists.length).toBeGreaterThan(0);
+        // Should include artists from both genres
+        expect(result.artists.some(a => a.value === "Freya Sol")).toBe(true);
+        expect(result.artists.some(a => a.value === "Oslo Lines")).toBe(true);
+      });
+
+      it("handles multiple selected artists", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "genres", artists: ["Freya Sol", "Oslo Lines"] },
+          getContext(),
+        );
+
+        expect(result.genres.length).toBeGreaterThan(0);
+        // Should include genres from both artists
+        expect(result.genres.some(g => g.value === "Pop")).toBe(true);
+        expect(result.genres.some(g => g.value === "Electronic")).toBe(true);
+      });
+
+      it("limits results to specified limit when limit <= 20", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", limit: 2 },
+          getContext(),
+        );
+
+        expect(result.artists.length).toBeLessThanOrEqual(2);
+      });
+
+      it("filters out null and empty artist names", async () => {
+        await songsCollection.insertMany([
+          {
+            _id: new ObjectId(),
+            title: "Test Song",
+            artist: "",
+            album: "Test Album",
+            duration: "03:00",
+            genre: "Pop",
+            cover: "https://example.com/test.jpg",
+            year: 2024,
+            favourite: false,
+            audioUrl: "https://example.com/test.mp3",
+          },
+        ]);
+
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists" },
+          getContext(),
+        );
+
+        expect(result.artists.every(a => a.value && a.value.trim().length > 0)).toBe(true);
+      });
+
+      it("filters out null and empty genre names", async () => {
+        await songsCollection.insertMany([
+          {
+            _id: new ObjectId(),
+            title: "Test Song",
+            artist: "Test Artist",
+            album: "Test Album",
+            duration: "03:00",
+            genre: "",
+            cover: "https://example.com/test.jpg",
+            year: 2024,
+            favourite: false,
+            audioUrl: "https://example.com/test.mp3",
+          },
+        ]);
+
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "genres" },
+          getContext(),
+        );
+
+        expect(result.genres.every(g => g.value && g.value.trim().length > 0)).toBe(true);
+      });
+
+      it("handles combination of search, year, and genre filters", async () => {
+        const result = await resolvers.Query.songFacets(
+          null,
+          { type: "artists", search: "Freya", year: 2024, genres: ["Pop"] },
+          getContext(),
+        );
+
+        expect(result.artists.length).toBeGreaterThan(0);
+        expect(result.artists.every(a => a.value.includes("Freya"))).toBe(true);
+      });
+    });
+  });
 });

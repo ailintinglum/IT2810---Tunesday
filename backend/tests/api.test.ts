@@ -872,6 +872,545 @@ describe("GraphQL API end-to-end", () => {
     ).toContain(Math.round(totalThisHour / 60));
   });
 
+  describe("Query.songFacets", () => {
+    // Happy Path
+    describe("Happy Path", () => {
+      it("returns top 5 artists by default", async () => {
+        const result = await runOperation<{
+          songFacets: {
+            artists: { value: string; count: number }[];
+            genres: { value: string; count: number }[];
+          };
+        }>(
+          `
+            query SongFacets($type: String!) {
+              songFacets(type: $type) {
+                artists { value count }
+                genres { value count }
+              }
+            }
+          `,
+          { type: "artists" },
+        );
+
+        expect(result.songFacets.artists.length).toBeLessThanOrEqual(5);
+        expect(result.songFacets.genres).toHaveLength(0);
+        expect(result.songFacets.artists.every(a => a.value && typeof a.count === 'number')).toBe(true);
+      });
+
+      it("returns top 5 genres by default", async () => {
+        const result = await runOperation<{
+          songFacets: {
+            artists: { value: string; count: number }[];
+            genres: { value: string; count: number }[];
+          };
+        }>(
+          `
+            query SongFacets($type: String!) {
+              songFacets(type: $type) {
+                artists { value count }
+                genres { value count }
+              }
+            }
+          `,
+          { type: "genres" },
+        );
+
+        expect(result.songFacets.genres.length).toBeLessThanOrEqual(5);
+        expect(result.songFacets.artists).toHaveLength(0);
+        expect(result.songFacets.genres.every(g => g.value && typeof g.count === 'number')).toBe(true);
+      });
+
+      it("filters artists by search query", async () => {
+        const result = await runOperation<{
+          songFacets: {
+            artists: { value: string; count: number }[];
+            genres: { value: string; count: number }[];
+          };
+        }>(
+          `
+            query SongFacets($type: String!, $search: String) {
+              songFacets(type: $type, search: $search) {
+                artists { value count }
+                genres { value count }
+              }
+            }
+          `,
+          { type: "artists", search: "Freya" },
+        );
+
+        expect(result.songFacets.artists.length).toBeGreaterThan(0);
+        expect(result.songFacets.artists.some(a => a.value.includes("Freya"))).toBe(true);
+      });
+
+      it("filters artists by artistNameSearch", async () => {
+        await songsCollection.insertMany([
+          {
+            _id: new ObjectId(),
+            title: "Test Song",
+            artist: "David Guetta",
+            album: "Test Album",
+            duration: "03:00",
+            genre: "Electronic",
+            cover: "https://example.com/test.jpg",
+            year: 2024,
+            favourite: false,
+            audioUrl: "https://example.com/test.mp3",
+          },
+        ]);
+
+        const result = await runOperation<{
+          songFacets: {
+            artists: { value: string; count: number }[];
+            genres: { value: string; count: number }[];
+          };
+        }>(
+          `
+            query SongFacets($type: String!, $artistNameSearch: String) {
+              songFacets(type: $type, artistNameSearch: $artistNameSearch) {
+                artists { value count }
+                genres { value count }
+              }
+            }
+          `,
+          { type: "artists", artistNameSearch: "David" },
+        );
+
+        expect(result.songFacets.artists.length).toBeLessThanOrEqual(5);
+        expect(result.songFacets.artists.every(a => a.value.toLowerCase().includes("david"))).toBe(true);
+      });
+
+      it("returns all artists sorted alphabetically when limit > 20", async () => {
+        await songsCollection.insertMany([
+          {
+            _id: new ObjectId(),
+            title: "Song A",
+            artist: "Artist A",
+            album: "Album A",
+            duration: "03:00",
+            genre: "Pop",
+            cover: "https://example.com/a.jpg",
+            year: 2024,
+            favourite: false,
+            audioUrl: "https://example.com/a.mp3",
+          },
+          {
+            _id: new ObjectId(),
+            title: "Song Z",
+            artist: "Artist Z",
+            album: "Album Z",
+            duration: "03:00",
+            genre: "Rock",
+            cover: "https://example.com/z.jpg",
+            year: 2024,
+            favourite: false,
+            audioUrl: "https://example.com/z.mp3",
+          },
+        ]);
+
+        const result = await runOperation<{
+          songFacets: {
+            artists: { value: string; count: number }[];
+            genres: { value: string; count: number }[];
+          };
+        }>(
+          `
+            query SongFacets($type: String!, $limit: Int) {
+              songFacets(type: $type, limit: $limit) {
+                artists { value count }
+                genres { value count }
+              }
+            }
+          `,
+          { type: "artists", limit: 200 },
+        );
+
+        expect(result.songFacets.artists.length).toBeGreaterThan(0);
+        const artistNames = result.songFacets.artists.map(a => a.value);
+        const sortedNames = [...artistNames].sort((a, b) => a.localeCompare(b, 'nb', { sensitivity: 'base' }));
+        expect(artistNames).toEqual(sortedNames);
+      });
+
+      it("filters artists by selected genres", async () => {
+        const result = await runOperation<{
+          songFacets: {
+            artists: { value: string; count: number }[];
+            genres: { value: string; count: number }[];
+          };
+        }>(
+          `
+            query SongFacets($type: String!, $genres: [String!]) {
+              songFacets(type: $type, genres: $genres) {
+                artists { value count }
+                genres { value count }
+              }
+            }
+          `,
+          { type: "artists", genres: ["Pop"] },
+        );
+
+        expect(result.songFacets.artists.length).toBeGreaterThan(0);
+        expect(result.songFacets.artists.some(a => a.value === "Freya Sol")).toBe(true);
+      });
+
+      it("filters genres by selected artists", async () => {
+        const result = await runOperation<{
+          songFacets: {
+            artists: { value: string; count: number }[];
+            genres: { value: string; count: number }[];
+          };
+        }>(
+          `
+            query SongFacets($type: String!, $artists: [String!]) {
+              songFacets(type: $type, artists: $artists) {
+                artists { value count }
+                genres { value count }
+              }
+            }
+          `,
+          { type: "genres", artists: ["Freya Sol"] },
+        );
+
+        expect(result.songFacets.genres.length).toBeGreaterThan(0);
+        expect(result.songFacets.genres.some(g => g.value === "Pop")).toBe(true);
+      });
+    });
+
+    // Sad Path
+    describe("Sad Path", () => {
+      it("returns empty arrays when database is empty", async () => {
+        await songsCollection.deleteMany({});
+
+        const result = await runOperation<{
+          songFacets: {
+            artists: { value: string; count: number }[];
+            genres: { value: string; count: number }[];
+          };
+        }>(
+          `
+            query SongFacets($type: String!) {
+              songFacets(type: $type) {
+                artists { value count }
+                genres { value count }
+              }
+            }
+          `,
+          { type: "artists" },
+        );
+
+        expect(result.songFacets.artists).toHaveLength(0);
+        expect(result.songFacets.genres).toHaveLength(0);
+      });
+
+      it("returns empty arrays when no artists match search", async () => {
+        const result = await runOperation<{
+          songFacets: {
+            artists: { value: string; count: number }[];
+            genres: { value: string; count: number }[];
+          };
+        }>(
+          `
+            query SongFacets($type: String!, $search: String) {
+              songFacets(type: $type, search: $search) {
+                artists { value count }
+                genres { value count }
+              }
+            }
+          `,
+          { type: "artists", search: "NonExistentArtist12345" },
+        );
+
+        expect(result.songFacets.artists).toHaveLength(0);
+      });
+
+      it("returns empty arrays when artistNameSearch matches nothing", async () => {
+        const result = await runOperation<{
+          songFacets: {
+            artists: { value: string; count: number }[];
+            genres: { value: string; count: number }[];
+          };
+        }>(
+          `
+            query SongFacets($type: String!, $artistNameSearch: String) {
+              songFacets(type: $type, artistNameSearch: $artistNameSearch) {
+                artists { value count }
+                genres { value count }
+              }
+            }
+          `,
+          { type: "artists", artistNameSearch: "XYZ123Nonexistent" },
+        );
+
+        expect(result.songFacets.artists).toHaveLength(0);
+      });
+    });
+
+    // Edge Cases
+    describe("Edge Cases", () => {
+      it("handles empty search string", async () => {
+        const result = await runOperation<{
+          songFacets: {
+            artists: { value: string; count: number }[];
+            genres: { value: string; count: number }[];
+          };
+        }>(
+          `
+            query SongFacets($type: String!, $search: String) {
+              songFacets(type: $type, search: $search) {
+                artists { value count }
+                genres { value count }
+              }
+            }
+          `,
+          { type: "artists", search: "" },
+        );
+
+        expect(result.songFacets.artists.length).toBeGreaterThan(0);
+      });
+
+      it("handles whitespace-only search string", async () => {
+        const result = await runOperation<{
+          songFacets: {
+            artists: { value: string; count: number }[];
+            genres: { value: string; count: number }[];
+          };
+        }>(
+          `
+            query SongFacets($type: String!, $search: String) {
+              songFacets(type: $type, search: $search) {
+                artists { value count }
+                genres { value count }
+              }
+            }
+          `,
+          { type: "artists", search: "   " },
+        );
+
+        expect(result.songFacets.artists.length).toBeGreaterThan(0);
+      });
+
+      it("performs case-insensitive artistNameSearch", async () => {
+        await songsCollection.insertMany([
+          {
+            _id: new ObjectId(),
+            title: "Test Song",
+            artist: "Ed Sheeran",
+            album: "Test Album",
+            duration: "03:00",
+            genre: "Pop",
+            cover: "https://example.com/test.jpg",
+            year: 2024,
+            favourite: false,
+            audioUrl: "https://example.com/test.mp3",
+          },
+        ]);
+
+        const resultLower = await runOperation<{
+          songFacets: {
+            artists: { value: string; count: number }[];
+            genres: { value: string; count: number }[];
+          };
+        }>(
+          `
+            query SongFacets($type: String!, $artistNameSearch: String) {
+              songFacets(type: $type, artistNameSearch: $artistNameSearch) {
+                artists { value count }
+                genres { value count }
+              }
+            }
+          `,
+          { type: "artists", artistNameSearch: "ed" },
+        );
+
+        const resultUpper = await runOperation<{
+          songFacets: {
+            artists: { value: string; count: number }[];
+            genres: { value: string; count: number }[];
+          };
+        }>(
+          `
+            query SongFacets($type: String!, $artistNameSearch: String) {
+              songFacets(type: $type, artistNameSearch: $artistNameSearch) {
+                artists { value count }
+                genres { value count }
+              }
+            }
+          `,
+          { type: "artists", artistNameSearch: "ED" },
+        );
+
+        expect(resultLower.songFacets.artists.length).toBe(resultUpper.songFacets.artists.length);
+        expect(resultLower.songFacets.artists.some(a => a.value === "Ed Sheeran")).toBe(true);
+      });
+
+      it("handles limit of 0", async () => {
+        const result = await runOperation<{
+          songFacets: {
+            artists: { value: string; count: number }[];
+            genres: { value: string; count: number }[];
+          };
+        }>(
+          `
+            query SongFacets($type: String!, $limit: Int) {
+              songFacets(type: $type, limit: $limit) {
+                artists { value count }
+                genres { value count }
+              }
+            }
+          `,
+          { type: "artists", limit: 0 },
+        );
+
+        expect(result.songFacets.artists.length).toBe(0);
+      });
+
+      it("handles multiple selected genres", async () => {
+        const result = await runOperation<{
+          songFacets: {
+            artists: { value: string; count: number }[];
+            genres: { value: string; count: number }[];
+          };
+        }>(
+          `
+            query SongFacets($type: String!, $genres: [String!]) {
+              songFacets(type: $type, genres: $genres) {
+                artists { value count }
+                genres { value count }
+              }
+            }
+          `,
+          { type: "artists", genres: ["Pop", "Electronic"] },
+        );
+
+        expect(result.songFacets.artists.length).toBeGreaterThan(0);
+        expect(result.songFacets.artists.some(a => a.value === "Freya Sol")).toBe(true);
+        expect(result.songFacets.artists.some(a => a.value === "Oslo Lines")).toBe(true);
+      });
+
+      it("combines search, year, and genre filters", async () => {
+        const result = await runOperation<{
+          songFacets: {
+            artists: { value: string; count: number }[];
+            genres: { value: string; count: number }[];
+          };
+        }>(
+          `
+            query SongFacets($type: String!, $search: String, $year: Int, $genres: [String!]) {
+              songFacets(type: $type, search: $search, year: $year, genres: $genres) {
+                artists { value count }
+                genres { value count }
+              }
+            }
+          `,
+          { type: "artists", search: "Freya", year: 2024, genres: ["Pop"] },
+        );
+
+        expect(result.songFacets.artists.length).toBeGreaterThan(0);
+        expect(result.songFacets.artists.every(a => a.value.includes("Freya"))).toBe(true);
+      });
+    });
+  });
+
+  describe("Query.songs Edge Cases", () => {
+    it("handles negative offset gracefully", async () => {
+      const result = await runOperation<{
+        songs: {
+          totalCount: number;
+          songs: ApiSong[];
+        };
+      }>(
+        `
+          query Songs($first: Int, $offset: Int) {
+            songs(first: $first, offset: $offset) {
+              totalCount
+              songs {
+                id
+                title
+              }
+            }
+          }
+        `,
+        { first: 5, offset: -1 },
+      );
+
+      expect(result.songs.totalCount).toBeGreaterThan(0);
+      expect(result.songs.songs.length).toBeGreaterThanOrEqual(0);
+    });
+
+    it("handles zero first parameter (returns all when first=0)", async () => {
+      const result = await runOperation<{
+        songs: {
+          totalCount: number;
+          songs: ApiSong[];
+        };
+      }>(
+        `
+          query Songs($first: Int) {
+            songs(first: $first) {
+              totalCount
+              songs {
+                id
+              }
+            }
+          }
+        `,
+        { first: 0 },
+      );
+
+      // When first=0, no limit is applied, so all songs are returned
+      expect(result.songs.totalCount).toBeGreaterThan(0);
+      expect(result.songs.songs.length).toBe(result.songs.totalCount);
+    });
+
+    it("handles empty filter arrays", async () => {
+      const result = await runOperation<{
+        songs: {
+          totalCount: number;
+          songs: ApiSong[];
+        };
+      }>(
+        `
+          query Songs($filter: FilterInput) {
+            songs(filter: $filter) {
+              totalCount
+              songs {
+                id
+                title
+              }
+            }
+          }
+        `,
+        { filter: { artists: [], genres: [] } },
+      );
+
+      expect(result.songs.totalCount).toBeGreaterThan(0);
+    });
+
+    it("handles very large offset", async () => {
+      const result = await runOperation<{
+        songs: {
+          totalCount: number;
+          songs: ApiSong[];
+        };
+      }>(
+        `
+          query Songs($first: Int, $offset: Int) {
+            songs(first: $first, offset: $offset) {
+              totalCount
+              songs {
+                id
+              }
+            }
+          }
+        `,
+        { first: 10, offset: 10000 },
+      );
+
+      expect(result.songs.totalCount).toBeGreaterThan(0);
+      expect(result.songs.songs).toHaveLength(0);
+    });
+  });
+
   describe("SelectedSongWindow flows", () => {
     it("toggles favourites and adds songs to playlists end-to-end", async () => {
       const auroraId = songIds.aurora.toHexString();
