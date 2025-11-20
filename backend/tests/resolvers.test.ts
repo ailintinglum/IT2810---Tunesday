@@ -1,7 +1,7 @@
-import { beforeAll, afterAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import { MongoClient, type Db, type Collection, ObjectId } from "mongodb";
-import { resolvers, type Context, type DbSong } from "../src/resolvers";
+import { resolvers, type Context, type DbSong, type ApiPlaylist } from "../src/resolvers";
 
 const songIds = {
   aurora: new ObjectId("65b0c0a0a0a0a0a0a0a0a0a1"),
@@ -180,7 +180,6 @@ describe("resolvers", () => {
           duration: "03:10",
           genre: "Pop",
           cover: "https://example.com/extra1.jpg",
-          year: 2024,
           audioUrl: "https://example.com/audio/extra1.mp3",
         },
         {
@@ -191,7 +190,6 @@ describe("resolvers", () => {
           duration: "02:58",
           genre: "Ambient",
           cover: "https://example.com/extra2.jpg",
-          year: 2024,
           audioUrl: "https://example.com/audio/extra2.mp3",
         },
         {
@@ -202,7 +200,6 @@ describe("resolvers", () => {
           duration: "04:05",
           genre: "Electronic",
           cover: "https://example.com/extra3.jpg",
-          year: 2023,
           audioUrl: "https://example.com/audio/extra3.mp3",
         },
         {
@@ -213,7 +210,6 @@ describe("resolvers", () => {
           duration: "04:48",
           genre: "Ambient",
           cover: "https://example.com/extra4.jpg",
-          year: 2022,
           audioUrl: "https://example.com/audio/extra4.mp3",
         },
       ];
@@ -250,6 +246,20 @@ describe("resolvers", () => {
       );
 
       expect(playlist).toBeNull();
+    });
+  });
+
+  describe("Playlist.songs", () => {
+    it("skips invalid song IDs while preserving valid ordering", async () => {
+      const playlist: ApiPlaylist = {
+        id: "demo",
+        name: "Mixed",
+        songIds: ["bad-id", songIds.aurora.toHexString()],
+        createdAt: new Date().toISOString(),
+      };
+
+      const songs = await resolvers.Playlist.songs(playlist, {}, getContext());
+      expect(songs.map((s) => s.id)).toEqual([songIds.aurora.toHexString()]);
     });
   });
 
@@ -345,6 +355,35 @@ describe("resolvers", () => {
         stats.listeningTimeline.every((point) => Number.isFinite(point.count) && point.count >= 0),
       ).toBe(true);
     });
+
+    it("falls back to regex cover lookup when exact artist cover is missing", async () => {
+      const playsCol = db.collection("stats");
+      // Remove cover from the primary song, then add another doc with a cover.
+      await songsCollection.updateOne({ _id: songIds.aurora }, { $set: { cover: "" } });
+      const altSongId = new ObjectId();
+      await songsCollection.insertOne({
+        _id: altSongId,
+        title: "Aurora Skies (Live)",
+        artist: "freya sol",
+        album: "Polar Nights Live",
+        duration: "03:50",
+        genre: "Pop",
+        cover: "https://example.com/aurora-live.jpg",
+        favourite: false,
+        audioUrl: "https://example.com/audio/aurora-live.mp3",
+      });
+
+      await playsCol.insertOne({
+        songId: songIds.aurora.toHexString(),
+        artist: "Freya Sol",
+        durationSec: 120,
+        startedAt: new Date().toISOString(),
+      });
+
+      const topArtists = await resolvers.Query.topArtistsThisMonth(null, {}, getContext());
+      const freya = topArtists.find((a) => a.artist === "Freya Sol");
+      expect(freya?.cover).toBe("https://example.com/aurora-live.jpg");
+    });
   });
 
   describe("Query.songFacets", () => {
@@ -408,7 +447,6 @@ describe("resolvers", () => {
             duration: "03:00",
             genre: "Electronic",
             cover: "https://example.com/test.jpg",
-            year: 2024,
             favourite: false,
             audioUrl: "https://example.com/test.mp3",
           },
@@ -420,7 +458,6 @@ describe("resolvers", () => {
             duration: "03:30",
             genre: "Rock",
             cover: "https://example.com/test2.jpg",
-            year: 2023,
             favourite: false,
             audioUrl: "https://example.com/test2.mp3",
           },
@@ -448,7 +485,6 @@ describe("resolvers", () => {
             duration: "03:00",
             genre: "Pop",
             cover: "https://example.com/a.jpg",
-            year: 2024,
             favourite: false,
             audioUrl: "https://example.com/a.mp3",
           },
@@ -460,7 +496,6 @@ describe("resolvers", () => {
             duration: "03:00",
             genre: "Rock",
             cover: "https://example.com/z.jpg",
-            year: 2024,
             favourite: false,
             audioUrl: "https://example.com/z.mp3",
           },
@@ -473,7 +508,7 @@ describe("resolvers", () => {
         );
 
         expect(result.artists.length).toBeGreaterThan(0);
-        // Check that results are sorted alphabetically
+        // Check that results are sorted alphabetically in artists
         const artistNames = result.artists.map(a => a.value);
         const sortedNames = [...artistNames].sort((a, b) => a.localeCompare(b, 'nb', { sensitivity: 'base' }));
         expect(artistNames).toEqual(sortedNames);
@@ -487,7 +522,7 @@ describe("resolvers", () => {
         );
 
         expect(result.genres.length).toBeGreaterThan(0);
-        // Check that results are sorted alphabetically
+        // Check that results are sorted alphabetically in genres
         const genreNames = result.genres.map(g => g.value);
         const sortedNames = [...genreNames].sort((a, b) => a.localeCompare(b, 'nb', { sensitivity: 'base' }));
         expect(genreNames).toEqual(sortedNames);
@@ -500,7 +535,7 @@ describe("resolvers", () => {
           getContext(),
         );
 
-        // Should only return artists that have songs in Pop genre
+        // return artists that have songs in Pop genre
         expect(result.artists.length).toBeGreaterThan(0);
         expect(result.artists.some(a => a.value === "Freya Sol")).toBe(true);
         expect(result.genres).toHaveLength(0);
@@ -513,7 +548,7 @@ describe("resolvers", () => {
           getContext(),
         );
 
-        // Should only return genres that Freya Sol has songs in
+        // return genres that Freya Sol has songs in
         expect(result.genres.length).toBeGreaterThan(0);
         expect(result.genres.some(g => g.value === "Pop")).toBe(true);
         expect(result.artists).toHaveLength(0);
@@ -522,7 +557,7 @@ describe("resolvers", () => {
       it("filters by year", async () => {
         const result = await resolvers.Query.songFacets(
           null,
-          { type: "artists", year: 2024 },
+          { type: "artists" },
           getContext(),
         );
 
@@ -615,7 +650,8 @@ describe("resolvers", () => {
       it("returns empty arrays for invalid type", async () => {
         const result = await resolvers.Query.songFacets(
           null,
-          { type: "invalid" as any },
+          // Deliberately pass an unsupported type to ensure resolver fails gracefully
+          { type: "invalid" as unknown as string },
           getContext(),
         );
 
@@ -633,7 +669,7 @@ describe("resolvers", () => {
           getContext(),
         );
 
-        // Should return all artists (not filtered)
+        // Return all artists (not filtered)
         expect(result.artists.length).toBeGreaterThan(0);
       });
 
@@ -644,7 +680,7 @@ describe("resolvers", () => {
           getContext(),
         );
 
-        // Should return all artists (whitespace trimmed)
+        // Return all artists (whitespace trimmed)
         expect(result.artists.length).toBeGreaterThan(0);
       });
 
@@ -669,7 +705,6 @@ describe("resolvers", () => {
             duration: "03:00",
             genre: "Pop",
             cover: "https://example.com/test.jpg",
-            year: 2024,
             favourite: false,
             audioUrl: "https://example.com/test.mp3",
           },
@@ -714,7 +749,8 @@ describe("resolvers", () => {
       it("handles null limit (defaults to 5)", async () => {
         const result = await resolvers.Query.songFacets(
           null,
-          { type: "artists", limit: null as any },
+          // Explicitly send a null limit to verify defaulting logic without using any
+          { type: "artists", limit: null as unknown as number },
           getContext(),
         );
 
@@ -731,7 +767,6 @@ describe("resolvers", () => {
             duration: "03:00",
             genre: "Pop",
             cover: "https://example.com/test.jpg",
-            year: 2024,
             favourite: false,
             audioUrl: "https://example.com/test.mp3",
           },
@@ -794,7 +829,6 @@ describe("resolvers", () => {
             duration: "03:00",
             genre: "Pop",
             cover: "https://example.com/test.jpg",
-            year: 2024,
             favourite: false,
             audioUrl: "https://example.com/test.mp3",
           },
@@ -819,7 +853,6 @@ describe("resolvers", () => {
             duration: "03:00",
             genre: "",
             cover: "https://example.com/test.jpg",
-            year: 2024,
             favourite: false,
             audioUrl: "https://example.com/test.mp3",
           },
@@ -837,13 +870,149 @@ describe("resolvers", () => {
       it("handles combination of search, year, and genre filters", async () => {
         const result = await resolvers.Query.songFacets(
           null,
-          { type: "artists", search: "Freya", year: 2024, genres: ["Pop"] },
+          { type: "artists", search: "Freya", genres: ["Pop"] },
           getContext(),
         );
 
         expect(result.artists.length).toBeGreaterThan(0);
         expect(result.artists.every(a => a.value.includes("Freya"))).toBe(true);
       });
+    });
+  });
+
+  describe("Query.songs facets", () => {
+    it("filters genre facets by selected artists", async () => {
+      const result = await resolvers.Query.songs(
+        null,
+        { filter: { artists: ["Freya Sol"] } },
+        getContext(),
+      );
+
+      expect(result.totalCount).toBe(1);
+      expect(result.filters.genres).toEqual([{ value: "Pop", count: 1 }]);
+    });
+  });
+
+  describe("Mutation.toggleFavourite edge cases", () => {
+    it("throws when post-update lookup fails", async () => {
+      const songId = new ObjectId();
+      const mockCollection = {
+        findOne: vi
+          .fn()
+          .mockResolvedValueOnce({ _id: songId, favourite: false })
+          .mockResolvedValueOnce(null),
+        updateOne: vi.fn().mockResolvedValue({ acknowledged: true, modifiedCount: 1 }),
+      } as unknown as Collection<DbSong>;
+
+      const ctx = { songsCollection: mockCollection, db } as unknown as Context;
+
+      await expect(
+        resolvers.Mutation.toggleFavourite(null, { id: songId.toHexString() }, ctx),
+      ).rejects.toThrow("Song not found after update");
+      expect(mockCollection.updateOne).toHaveBeenCalled();
+    });
+  });
+
+  describe("Mutation.createPlaylist validation", () => {
+    it("rejects empty playlist names", async () => {
+      await expect(
+        resolvers.Mutation.createPlaylist(null, { input: { name: "   " } }, getContext()),
+      ).rejects.toThrow("Playlist name cannot be empty");
+    });
+
+    it("rejects duplicate playlist names", async () => {
+      const ctx = getContext();
+      await resolvers.Mutation.createPlaylist(null, { input: { name: "Focus Flow" } }, ctx);
+
+      await expect(
+        resolvers.Mutation.createPlaylist(null, { input: { name: "Focus Flow" } }, ctx),
+      ).rejects.toThrow('A playlist with the name "Focus Flow" already exists');
+    });
+  });
+
+  describe("Mutation.removeSongFromPlaylist", () => {
+    it("removes a song from an existing playlist", async () => {
+      const playlistsCol = db.collection("playlists");
+      const playlistId = new ObjectId();
+      await playlistsCol.insertOne({
+        _id: playlistId,
+        name: "Cleanup",
+        songIds: [songIds.aurora.toHexString(), songIds.midnight.toHexString()],
+        createdAt: new Date().toISOString(),
+      });
+
+      const updated = await resolvers.Mutation.removeSongFromPlaylist(
+        null,
+        { playlistId: playlistId.toHexString(), songId: songIds.midnight.toHexString() },
+        getContext(),
+      );
+
+      expect(updated.songIds).toEqual([songIds.aurora.toHexString()]);
+    });
+
+    it("throws when playlist does not exist", async () => {
+      await expect(
+        resolvers.Mutation.removeSongFromPlaylist(
+          null,
+          { playlistId: new ObjectId().toHexString(), songId: songIds.aurora.toHexString() },
+          getContext(),
+        ),
+      ).rejects.toThrow("Playlist not found after update");
+    });
+  });
+
+  describe("Mutation.deletePlaylist", () => {
+    it("deletes an existing playlist and returns it", async () => {
+      const playlistsCol = db.collection("playlists");
+      const playlistId = new ObjectId();
+      await playlistsCol.insertOne({
+        _id: playlistId,
+        name: "Throwaway",
+        songIds: [songIds.aurora.toHexString()],
+        createdAt: new Date().toISOString(),
+      });
+
+      const deleted = await resolvers.Mutation.deletePlaylist(
+        null,
+        { id: playlistId.toHexString() },
+        getContext(),
+      );
+
+      expect(deleted).toMatchObject({
+        id: playlistId.toHexString(),
+        name: "Throwaway",
+      });
+      expect(await playlistsCol.countDocuments({ _id: playlistId })).toBe(0);
+    });
+
+    it("throws when playlist cannot be found", async () => {
+      await expect(
+        resolvers.Mutation.deletePlaylist(null, { id: new ObjectId().toHexString() }, getContext()),
+      ).rejects.toThrow("Playlist not found");
+    });
+
+    it("throws when deletion fails unexpectedly", async () => {
+      const playlistId = new ObjectId();
+      const mockPlaylists = {
+        findOne: vi.fn().mockResolvedValue({
+          _id: playlistId,
+          name: "Edge",
+          songIds: [],
+          createdAt: new Date().toISOString(),
+        }),
+        deleteOne: vi.fn().mockResolvedValue({ deletedCount: 0 }),
+      };
+
+      const mockDb = {
+        collection: vi.fn().mockReturnValue(mockPlaylists),
+      } as unknown as Db;
+
+      const ctx = { db: mockDb, songsCollection } as unknown as Context;
+
+      await expect(
+        resolvers.Mutation.deletePlaylist(null, { id: playlistId.toHexString() }, ctx),
+      ).rejects.toThrow("Failed to delete playlist");
+      expect(mockDb.collection).toHaveBeenCalledWith("playlists");
     });
   });
 });

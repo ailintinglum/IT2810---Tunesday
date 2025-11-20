@@ -14,15 +14,17 @@ import {
 
 type GraphQLData<T> = NonNullable<T>;
 
-// This test file is a full end-to-end test of the public GraphQL API
-// Pre-generated ObjectIds we will reuse for deterministic assertions
+/**
+ * This test file is a full end-to-end test of the public GraphQL API
+ */
+
+// Pre-generated ObjectIds that are being reused
 const songIds = {
   aurora: new ObjectId("65b0c0a0a0a0a0a0a0a0a0a1"),
   midnight: new ObjectId("65b0c0a0a0a0a0a0a0a0a0a2"),
   fjord: new ObjectId("65b0c0a0a0a0a0a0a0a0a0a3"),
 };
 
-// Base seed data for the songs collection which pretends we already have songs in the DB before the app runs.
 const baseSongs: DbSong[] = [
   {
     _id: songIds.aurora,
@@ -84,7 +86,7 @@ describe("GraphQL API end-to-end", () => {
 
     const { singleResult } = response.body;
 
-    // If the GraphQL operation had any resolver errors, fail loudly here so the test doesn't silently pass with partial data
+    /// If there were resolver errors, fail the test right away
     if (singleResult.errors?.length) {
       throw new Error(singleResult.errors.map((e) => e.message).join("\n"));
     }
@@ -108,7 +110,7 @@ describe("GraphQL API end-to-end", () => {
     );
   }
 
-  // reset DB state before each test run
+  // this resets before each test run
   async function seedDatabase() {
     await Promise.all([
       songsCollection.deleteMany({}),
@@ -141,7 +143,6 @@ describe("GraphQL API end-to-end", () => {
       genre: "text",
     });
 
-    // Spin up an ApolloServer using the real schema + resolvers.
     server = new ApolloServer<Context>({
       typeDefs,
       resolvers,
@@ -151,20 +152,19 @@ describe("GraphQL API end-to-end", () => {
   });
 
   afterAll(async () => {
-    // Clean shutdown after the test suite finishes:
+    // shutdown after the test suite finishes:
     await server.stop();
     await client.close();
     await mongo.stop();
   });
 
   beforeEach(async () => {
-    // Re-seed data so every test starts fresh.
     await seedDatabase();
   });
 
   describe("Snapshot Tests", () => {
     it("matches snapshot for GraphQL schema structure", () => {
-      // Snapshot the schema to detect any breaking changes
+      // Snapshots the schema to detect any breaking changes
       const schemaSnapshot = typeDefs
         .split('\n')
         .filter(line => line.trim() && !line.trim().startsWith('#'))
@@ -187,7 +187,6 @@ describe("GraphQL API end-to-end", () => {
               duration
               genre
               cover
-              year
               favourite
             }
             filters {
@@ -311,7 +310,7 @@ describe("GraphQL API end-to-end", () => {
     });
 
     it("matches snapshot for monthly stats response shape", async () => {
-      // Add some listening data first
+      // Adding some listening data first
       await runOperation(
         `
           mutation LogPlay($songId: ID!, $duration: Int!) {
@@ -379,7 +378,6 @@ describe("GraphQL API end-to-end", () => {
             title
             artist
             genre
-            year
           }
           filters {
             genres {
@@ -395,15 +393,15 @@ describe("GraphQL API end-to-end", () => {
       }
     `;
 
-    const filtered = await runOperation<{
-      songs: {
-        totalCount: number;
-        songs: Pick<ApiSong, "id" | "title" | "artist" | "genre" | "year">[];
-        filters: {
-          genres: { value: string; count: number }[];
-          artists: { value: string; count: number }[];
+      const filtered = await runOperation<{
+        songs: {
+          totalCount: number;
+          songs: Pick<ApiSong, "id" | "title" | "artist" | "genre">[];
+          filters: {
+            genres: { value: string; count: number }[];
+            artists: { value: string; count: number }[];
+          };
         };
-      };
     }>(SONGS_QUERY, {
       first: 5,
       offset: 0,
@@ -417,8 +415,7 @@ describe("GraphQL API end-to-end", () => {
         id: songIds.aurora.toHexString(),
         title: "Aurora Skies",
         artist: "Freya Sol",
-        genre: "Pop",
-        year: 2024,
+        genre: "Pop"
       }),
     ]);
     expect(filtered.songs.filters.genres).toEqual([{ value: "Pop", count: 1 }]);
@@ -431,7 +428,7 @@ describe("GraphQL API end-to-end", () => {
     }>(SONGS_QUERY, {
       first: 2,
       offset: 0,
-      sortMode: "TITLE_ASC",
+      sortMode: "ALPHABETICAL",
     });
 
     expect(alphabetical.songs.songs.map((song) => song.title)).toEqual([
@@ -528,9 +525,11 @@ describe("GraphQL API end-to-end", () => {
       songIds.fjord.toHexString(),
     ]);
 
-    await db
-      .collection("playlists")
-      .updateOne({ id: playlistId }, { $push: { songIds: "bad-id" } });
+    const playlistsCol = db.collection<DbPlaylist>("playlists");
+    await playlistsCol.updateOne(
+      { _id: new ObjectId(playlistId) },
+      { $push: { songIds: "bad-id" } },
+    );
 
     const playlist = await runOperation<{
       playlistByName: ApiPlaylist & { songs: ApiSong[] };
@@ -681,7 +680,7 @@ describe("GraphQL API end-to-end", () => {
     expect(empty.searchSongs).toEqual([]);
   });
 
-  // Covers analytics resolvers: top song, top artists, hourly timeline, and monthly rollups
+  // Covers analytics resolvers. That includes top song, top artists, hourly timeline, and monthly rollups
   it("aggregates playback analytics across queries", async () => {
     const midnightDurations = [180, 240, 120];
     const auroraDurations = [360];
@@ -782,11 +781,11 @@ describe("GraphQL API end-to-end", () => {
     ]);
 
     const timeline = await runOperation<{
-      listeningTimelineThisMonth: { time: string; totalListenSec: number }[];
+      listeningTimelineToday: { time: string; totalListenSec: number }[];
     }>(
       `
-        query ListeningTimelineThisMonth {
-          listeningTimelineThisMonth {
+        query ListeningTimelineToday {
+          listeningTimelineToday {
             time
             totalListenSec
           }
@@ -794,9 +793,9 @@ describe("GraphQL API end-to-end", () => {
       `,
     );
 
-    expect(timeline.listeningTimelineThisMonth.length).toBeGreaterThan(0);
+    expect(timeline.listeningTimelineToday.length).toBeGreaterThan(0);
     expect(
-      timeline.listeningTimelineThisMonth.map((point) => point.totalListenSec),
+      timeline.listeningTimelineToday.map((point) => point.totalListenSec),
     ).toContain(totalThisHour);
 
     const monthlyStats = await runOperation<{
@@ -950,7 +949,6 @@ describe("GraphQL API end-to-end", () => {
             duration: "03:00",
             genre: "Electronic",
             cover: "https://example.com/test.jpg",
-            year: 2024,
             favourite: false,
             audioUrl: "https://example.com/test.mp3",
           },
@@ -987,7 +985,6 @@ describe("GraphQL API end-to-end", () => {
             duration: "03:00",
             genre: "Pop",
             cover: "https://example.com/a.jpg",
-            year: 2024,
             favourite: false,
             audioUrl: "https://example.com/a.mp3",
           },
@@ -999,7 +996,6 @@ describe("GraphQL API end-to-end", () => {
             duration: "03:00",
             genre: "Rock",
             cover: "https://example.com/z.jpg",
-            year: 2024,
             favourite: false,
             audioUrl: "https://example.com/z.mp3",
           },
@@ -1073,7 +1069,7 @@ describe("GraphQL API end-to-end", () => {
       });
     });
 
-    // Sad Path
+    // Sad or error path
     describe("Sad Path", () => {
       it("returns empty arrays when database is empty", async () => {
         await songsCollection.deleteMany({});
@@ -1142,7 +1138,7 @@ describe("GraphQL API end-to-end", () => {
       });
     });
 
-    // Edge Cases
+    // Edge cases
     describe("Edge Cases", () => {
       it("handles empty search string", async () => {
         const result = await runOperation<{
@@ -1196,7 +1192,6 @@ describe("GraphQL API end-to-end", () => {
             duration: "03:00",
             genre: "Pop",
             cover: "https://example.com/test.jpg",
-            year: 2024,
             favourite: false,
             audioUrl: "https://example.com/test.mp3",
           },
@@ -1284,7 +1279,7 @@ describe("GraphQL API end-to-end", () => {
         expect(result.songFacets.artists.some(a => a.value === "Oslo Lines")).toBe(true);
       });
 
-      it("combines search, year, and genre filters", async () => {
+      it("combines search and genre filters", async () => {
         const result = await runOperation<{
           songFacets: {
             artists: { value: string; count: number }[];
@@ -1292,14 +1287,14 @@ describe("GraphQL API end-to-end", () => {
           };
         }>(
           `
-            query SongFacets($type: String!, $search: String, $year: Int, $genres: [String!]) {
-              songFacets(type: $type, search: $search, year: $year, genres: $genres) {
+            query SongFacets($type: String!, $search: String, $genres: [String!]) {
+              songFacets(type: $type, search: $search, genres: $genres) {
                 artists { value count }
                 genres { value count }
               }
             }
           `,
-          { type: "artists", search: "Freya", year: 2024, genres: ["Pop"] },
+          { type: "artists", search: "Freya", genres: ["Pop"] },
         );
 
         expect(result.songFacets.artists.length).toBeGreaterThan(0);
