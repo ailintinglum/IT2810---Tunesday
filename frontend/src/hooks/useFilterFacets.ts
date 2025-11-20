@@ -5,6 +5,20 @@ import type { FilterOption } from "@/types/SongFilters";
 
 type FacetType = "artists" | "genres";
 
+/**
+ * The useFilterFacets is a custom React hook that gets filter options (artist or genres) for song search panels.
+ * It uses queries to the backend with Apollo Client, supports cache and network fetch policies.
+ * It returns an array of filter options and updates results when the filter parameters change.
+ * Params:
+ *   - type: 'artists' or 'genres' 
+ *   - search: optional search string for filtering
+ *   - artistNameSearch: optional search for artist names
+ *   - selectedArtists: array of selected artist IDs
+ *   - selectedGenres: array of selected genre IDs
+ *   - year: optional year filter
+ *   - limit: optional result limit
+ */
+
 interface UseFilterFacetsParams {
   type: FacetType;
   search?: string;
@@ -22,35 +36,38 @@ export function useFilterFacets(params: UseFilterFacetsParams): FilterOption[] {
     const fetchFacets = async () => {
       try {
         // Map frontend filter state to backend variables
-        const variables: any = {
+        const variables = {
           type: params.type,
           search: params.search,
           artistNameSearch: params.artistNameSearch,
-          artists: params.selectedArtists && params.selectedArtists.length > 0 ? params.selectedArtists : undefined,
-          genres: params.selectedGenres && params.selectedGenres.length > 0 ? params.selectedGenres : undefined,
+          artists: params.selectedArtists?.length ? params.selectedArtists : undefined,
+          genres: params.selectedGenres?.length ? params.selectedGenres : undefined,
           year: params.year,
           limit: params.limit,
         };
-        // Use cache-first for better performance, except when searching (use network-only for fresh results)
+        // Use cache-first for better performance, except when searching
         const fetchPolicy = params.artistNameSearch ? "network-only" : "cache-first";
-        const startTime = performance.now();
         const { data } = await client.query({
           query: GET_SONG_FACETS,
           variables,
           fetchPolicy,
         });
-        const endTime = performance.now();
-        if (Array.isArray(data.songFacets[params.type])) {
-          setOptions(data.songFacets[params.type]);
-        } else {
-          setOptions([]);
-        }
+        setOptions(data.songFacets[params.type] || []);
       } catch (err) {
         console.error("Error fetching facets:", err);
         setOptions([]);
       }
     };
     fetchFacets();
-  }, [params.type, params.search, params.artistNameSearch, params.selectedArtists, params.selectedGenres, params.year, params.limit, client]);
+  }, [
+    params.type,
+    params.search,
+    params.artistNameSearch,
+    params.selectedArtists,
+    params.selectedGenres,
+    params.year,
+    params.limit,
+    client,
+  ]);
   return options;
 }

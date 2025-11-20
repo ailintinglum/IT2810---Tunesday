@@ -1,3 +1,5 @@
+
+
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
@@ -14,6 +16,11 @@ import MyPlaylists from "./pages/MyPlaylists.tsx";
 import FavouritesPage from "./pages/FavouritesPage.tsx";
 import StatsPage from "./pages/StatsPage.tsx";
 
+/**
+ * main.tsx is the entry point for bootstrapping the application.
+ * It renders the App component into the DOM
+ */
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ApolloProvider client={apolloClient}>
@@ -27,7 +34,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="/search" element={<SearchResultsPage />} />
             <Route path="/playlists" element={<MyPlaylists />} />
             <Route path="/favourites" element={<FavouritesPage />} />
-            <Route path="/stats" element={<StatsPage />} />
+            <Route path="/statistics" element={<StatsPage />} />
           </Routes>
           <BottomNavigation />
         </BrowserRouter>
