@@ -1,6 +1,6 @@
 # Testing - Project 2
 
-This document outlines our testing strategy for the Tunesday application. We use **Vitest** for both frontend and backend testing.
+This document outlines our testing strategy for the Tunesday application. We use **Vitest** for both frontend and backend testing, and **playwright** for end-to-end tests.
 
 ## Test Framework Setup
 
@@ -90,11 +90,15 @@ Examples: [SearchResultsPage](../frontend/tests/pages/SearchResultsPage.test.tsx
 
 #### Frontend end-to-end UI flows
 
-Browser-level tests live under `frontend/e2e/` and are written with Playwright. We intercept the GraphQL `/graphql` endpoint per test so each scenario runs deterministically without depending on the real backend.
+Browser-level tests live under [frontend/e2e](../frontend/e2e/) and are written with Playwright. We intercept the [GraphQL](../frontend/e2e/utils/graphqlMock.ts) endpoint per test so each scenario runs deterministically without depending on the real backend.
 
-- `selectedSongWindow.spec.ts` drives the modal end-to-end: select a song tile, toggle favourites (verifying optimistic UI), add to playlist, and ensure the playlist mutation succeeds.
-- `searchFlow.spec.ts` hits `/search?q=lofi`, verifies the initial query response, triggers the “Load more” pagination path, and toggles artist filters (including clearing selections).
-- `playlistFlow.spec.ts` opens `/playlist`, creates a playlist via the inline form, and deletes an existing playlist (covering the browser `confirm` prompt + GraphQL mutations).
+- **[homePage.spec.ts](../frontend/e2e/homePage.spec.ts)** - Tests the homepage functionality
+- **[favouritesPage.spec.ts](../frontend/e2e/favouritesPage.spec.ts)** - Tests the favourites page
+- **[statsPage.spec.ts](../frontend/e2e/statsPage.spec.ts)** - Tests the statistics page
+- **[playlistPage.spec.ts](../frontend/e2e/playlistPage.spec.ts)** - Tests playlist page functionality
+- **[playlistFlow.spec.ts](../frontend/e2e/playlistFlow.spec.ts)** - Tests playlist management
+- **[searchFlow.spec.ts](../frontend/e2e/searchFlow.spec.ts)** - Tests search functionality
+- **[selectedSongWindow.spec.ts](../frontend/e2e/selectedSongWindow.spec.ts)** - Tests the song detail modal
 
 #### Custom type
 
@@ -129,11 +133,18 @@ vi.mock("@apollo/client", async (importOriginal) => {
 ### Test Coverage
 
 - **16 components** - All major UI components
-- **4 custom hooks** - Data fetching and state management
+- **5 custom hooks** - Data fetching and state management
 - **5 pages** - All application routes
 - **1 context** - SidebarContext
 - **2 Apollo modules** - Client and queries/mutations
-- **3 Playwright E2E flows** - SelectedSongWindow modal, Search pagination/filtering, and playlist CRUD (all with mocked GraphQL responses)
+- **7 Playwright E2E test files** - Comprehensive browser-level testing covering all major user flows:
+  - HomePage (genre sections, navigation)
+  - FavouritesPage (display, toggle, navigation)
+  - StatsPage (statistics display, navigation)
+  - PlaylistPage (random/custom playlists, playback controls, shuffle, navigation)
+  - PlaylistFlow (create, delete, navigation)
+  - SearchFlow (search, pagination, filters)
+  - SelectedSongWindow (modal interactions, favourites, playlists)
 - **Type validation** - Domain type tests
 
 ---
@@ -146,167 +157,372 @@ We use Playwright for browser-level end-to-end (E2E) tests in addition to Vitest
 
 1. Install Playwright:
 
-  ```bash
-  npm install --save-dev playwright @playwright/test
-  ```
-
-2. Start Vite-devserveren i et eget terminalvindu:
-
    ```bash
-   cd frontend
-   npm run dev -- --host 127.0.0.1 --port 5173
+   npm install --save-dev playwright @playwright/test
    ```
 
-   *(Hvis du heller vil at Playwright skal starte serveren automatisk, sett `PLAYWRIGHT_START_SERVER=1` før `npm run e2e`. Merk at enkelte miljøer—som skolens server—kan blokkere binding til lokale porter, så manuelt oppstart anbefales der.)*
+2. Start the Vite dev server in a separate terminal window using the [Quick start](../README.md#how-to-run-the-project) guide.
 
-3. (Valgfritt) Tilpass base-URL/bane hvis du kjører på annen port eller har endret Vite `base`:
+3. Run the tests:
 
    ```bash
-   export PLAYWRIGHT_BASE_URL="http://localhost:4173"
-    export PLAYWRIGHT_APP_BASE="/"
+   npm run e2e
    ```
 
-   Standardverdier matcher prosjektet vårt (`http://localhost:5173` + `/project2/`).
+- E2E tests are located in `frontend/e2e/` and use `playwright.config.ts`.
+- The `e2e` npm script runs only Playwright tests. Unit/integration tests are run with `npm test`.
+- You can combine both with a script like `"test:all": "vitest && npx playwright test"` if desired.
 
-4. Start testene:
+### What the E2E Tests Do
 
-  ```bash
-  npm run e2e
-  ```
+**HomePage (`homePage.spec.ts`):**
 
-- E2E-testene ligger i `frontend/e2e/` og bruker `playwright.config.ts`.
-- NPM-scriptet `e2e` kjører kun Playwright-testene. Unit/integration-testene kjøres med `npm test`.
-- Du kan kombinere begge med et script som `"test:all": "vitest && npx playwright test"` hvis ønskelig.
+- Displays genre sections (Pop, Rock, EDM, etc.)
+- Navigates to favourites and stats pages
+- Opens search field and navigates to search results
+- Handles empty genre sections
 
-### Hva E2E-testene gjør
+**FavouritesPage (`favouritesPage.spec.ts`):**
 
-- `selectedSongWindow.spec.ts`: åpner forsiden, klikker på første sangkort, tester favoritt-/playlist-flyt i modalen og sikrer at Play-knappen håndterer både lykkede og feilede scenarier.
-- `searchFlow.spec.ts`: går direkte til `/search?q=lofi`, bekrefter initiale resultater, klikker «LOAD MORE» for å trigge paginering, og åpner/toggler filterseksjoner (inkludert «Clear»).
-- `playlistFlow.spec.ts`: navigerer til `/playlist`, åpner «Create playlist»-skjemaet, legger til en ny spilleliste, og sletter en eksisterende (inkludert håndtering av `confirm`-dialog).
+- Displays favourite songs and toggles favourite status
+- Navigates back to home page
+- Handles empty favourites list
 
-### Tips
+**StatsPage (`statsPage.spec.ts`):**
 
-- For å debugge, kjør med `npx playwright test --headed` for å se browseren.
-- For å kjøre kun én test:
+- Displays monthly statistics (top song, top artists, timeline)
+- Navigates back to home page
+- Handles empty statistics
 
-```bash
-npx playwright test e2e/selectedSongWindow.spec.ts
-```
+**PlaylistPage (`playlistPage.spec.ts`):**
+
+- Displays random playlist with playback controls
+- Displays custom playlist and removes songs
+- Toggles shuffle mode
+- Navigates between songs with skip buttons
+- Navigates back to home page
+- Handles empty playlist
+- Handles non-existent custom playlist
+
+**PlaylistFlow (`playlistFlow.spec.ts`):**
+
+- Creates and deletes playlists
+- Navigates to playlist page from "My Playlists"
+- Handles empty playlist list
+- Handles playlist creation cancellation
+- Handles delete confirmation rejection
+
+**SearchFlow (`searchFlow.spec.ts`):**
+
+- Goes directly to `/search?q=lofi`, verifies initial results
+- Clicks "LOAD MORE" to trigger pagination
+- Opens/toggles filter sections (including "Clear")
+- Searches with query parameter
+- Handles empty search results
+- Handles multiple filter selections
+
+**SelectedSongWindow (`selectedSongWindow.spec.ts`):**
+
+- Opens the homepage, clicks on the first song tile
+- Tests favourite/playlist flow in the modal
+- Ensures the Play button handles both successful and failed scenarios
+- Opens and closes song window
+- Handles song without audio URL
 
 ---
 
 ## Backend Testing
 
-We use **MongoDB Memory Server** to create an in-memory database for isolated, fast tests.
-
-### Full GraphQL end-to-end suite
-
-- [`backend/tests/api.test.ts`](../backend/tests/api.test.ts) boots a real ApolloServer with the production schema/resolvers, connects it to MongoMemoryServer, seeds deterministic songs/playlists, and drives every GraphQL query/mutation the frontend relies on.
-- The tests span happy paths (pagination, favourites, playlist lifecycle, analytics, songFacets) and error paths (missing songs, nonexistent playlists) so a change anywhere in the stack is caught as users would experience it.
-- These backend E2E checks complement the frontend component/page tests and the targeted UI E2E suite for `SelectedSongWindow`.
-
-### Test Statistics
-
-- **Total Backend Tests**: 93 tests (all passing)
-  - `resolvers.test.ts`: 46 tests
-  - `api.test.ts`: 33 tests
-  - `schema.test.ts`: 14 tests
-- **Test Categories**:
-  - Happy path: ~40 tests
-  - Sad path: ~15 tests
-  - Edge cases: ~30 tests
-  - Snapshot tests: ~8 tests
+We use **MongoDB Memory Server** to create an in-memory database for isolated, fast tests. All backend tests use **Vitest** and test the actual GraphQL API with real MongoDB operations.
 
 ### Testing Strategy
 
-- **Isolated database** - Each test suite uses a fresh in-memory MongoDB
-- **Seeded data** - Tests start with known dataset
-- **Clean state** - Database reset between tests
-- **Real MongoDB operations** - No mocks, actual queries
+- **Isolated database** - Each test suite uses a fresh in-memory MongoDB instance
+- **Seeded data** - Tests start with a known, deterministic dataset
+- **Clean state** - Database is reset between test suites
+- **Real MongoDB operations** - No mocks, actual database queries and operations
+- **Full GraphQL stack** - Tests use real Apollo Server with production schema and resolvers
 
-### Backend Test Coverage
+### Test Statistics
+
+- **Total Backend Tests**: 111 tests
+  - `resolvers.test.ts`: 57 tests
+  - `api.test.ts`: 33 tests
+  - `schema.test.ts`: 14 tests
+  - `search.test.ts`: 7 tests
+- **Test Categories**:
+  - Happy path: ~50 tests
+  - Error path: ~20 tests
+  - Edge cases: ~30 tests
+  - Snapshot tests: ~11 tests
+
+### Test Files
+
+#### [api.test.ts](../backend/tests/api.test.ts) - Full GraphQL End-to-End Tests
+
+This file boots a real Apollo Server with the production schema/resolvers, connects it to MongoMemoryServer, seeds deterministic songs/playlists, and drives every GraphQL query/mutation the frontend relies on.
+
+**Test Coverage:**
+
+- **Snapshot Tests** (6 tests)
+  - GraphQL schema structure
+  - Songs query response shape
+  - Playlist response shape
+  - Favourite toggle response shape
+  - Search results response shape
+  - Monthly stats response shape
+
+- **Query.songs** (1 test)
+  - Filtered song pages with accurate facets and sort modes
+  - Tests filtering, facets, and various sort modes together
+
+- **Query.songFacets** (16 tests)
+  - **Happy Path** (7 tests)
+    - Returns top 5 artists by default
+    - Returns top 5 genres by default
+    - Filters artists by search query
+    - Filters artists by artistNameSearch
+    - Returns all artists sorted alphabetically when limit > 20
+    - Filters artists by selected genres
+    - Filters genres by selected artists
+  - **Error Path** (3 tests)
+    - Returns empty arrays when database is empty
+    - Returns empty arrays when no artists match search
+    - Returns empty arrays when artistNameSearch matches nothing
+  - **Edge Cases** (6 tests)
+    - Handles empty search string
+    - Handles whitespace-only search string
+    - Performs case-insensitive artistNameSearch
+    - Handles limit of 0
+    - Handles multiple selected genres
+    - Combines search and genre filters
+
+- **Query.songs Edge Cases** (4 tests)
+  - Handles negative offset gracefully
+  - Handles zero first parameter (returns all when first=0)
+  - Handles empty filter arrays
+  - Handles very large offset
+
+- **Playlist Lifecycle** (1 test)
+  - Create, add songs, query, and delete playlists end-to-end
+
+- **Favourites** (1 test)
+  - Toggle favourites and query them across multiple operations
+
+- **Error Handling** (1 test)
+  - Rejects operations on missing resources with clear errors
+
+- **Search** (1 test)
+  - Searches songs and ignores blank queries
+
+- **Analytics** (1 test)
+  - Aggregates playback analytics across queries
+
+- **SelectedSongWindow Flows** (2 tests)
+  - Toggles favourites and adds songs to playlists end-to-end
+  - Surfaces meaningful GraphQL errors for invalid song or playlist IDs
+
+#### [resolvers.test.ts](../backend/tests/resolvers.test.ts) - Resolver Logic Tests
+
+Tests individual resolver functions in isolation with mocked database collections.
+
+**Test Coverage:**
+
+- **Snapshot Tests** (4 tests)
+  - Resolver structure
+  - Songs query response structure
+  - Empty filters response structure
+  - Monthly stats with no data structure
+
+- **Query.songs** (3 tests)
+  - Returns empty array when offset exceeds total
+  - Applies search and genre filtering together
+  - Returns aggregated artist and genre facets for a search term
+
+- **Query.songFacets** (37 tests)
+  - **Happy Path** (15 tests)
+    - Returns top 5 artists/genres by default
+    - Filters by search query (artists and genres)
+    - Filters artists by artistNameSearch parameter
+    - Returns all artists/genres sorted alphabetically when limit > 20 (view all)
+    - Filters artists by selected genres
+    - Filters genres by selected artists
+    - Filters by year
+    - Combines search and genre filters
+  - **Error Path** (7 tests)
+    - Returns empty arrays when database is empty
+    - Returns empty arrays when no artists/genres match search
+    - Returns empty arrays when artistNameSearch matches nothing
+    - Returns empty arrays when selected genres filter out all artists
+    - Returns empty arrays when selected artists filter out all genres
+    - Returns empty arrays for invalid type
+  - **Edge Cases** (15 tests)
+    - Handles empty search string
+    - Handles whitespace-only search string
+    - Handles whitespace-only artistNameSearch
+    - Performs case-insensitive artist search
+    - Handles limit of 0
+    - Handles undefined limit (defaults to 5)
+    - Handles null limit (defaults to 5)
+    - Handles special characters in artist names
+    - Handles multiple selected genres
+    - Handles multiple selected artists
+    - Limits results to specified limit when limit <= 20
+    - Filters out null and empty artist names
+    - Filters out null and empty genre names
+    - Handles combination of search, year, and genre filters
+
+- **Query.songs facets** (1 test)
+  - Filters genre facets by selected artists
+
+- **Query.playlistByName** (1 test)
+  - Returns null when playlist is not found
+
+- **Playlist.songs** (1 test)
+  - Skips invalid song IDs while preserving valid ordering
+
+- **Mutation.toggleFavourite** (2 tests)
+  - Throws when toggling a non-existing song
+  - Throws when post-update lookup fails (edge case)
+
+- **Mutation.addSongToPlaylist** (1 test)
+  - Throws when playlist does not exist
+
+- **Mutation.logPlay** (2 tests)
+  - Fails if song cannot be located
+  - Records stats documents for valid songs
+
+- **Mutation.createPlaylist validation** (2 tests)
+  - Rejects empty playlist names
+  - Rejects duplicate playlist names
+
+- **Mutation.removeSongFromPlaylist** (2 tests)
+  - Removes a song from an existing playlist
+  - Throws when playlist does not exist
+
+- **Mutation.deletePlaylist** (3 tests)
+  - Deletes an existing playlist and returns it
+  - Throws when playlist cannot be found
+  - Throws when deletion fails unexpectedly
+
+- **Query.monthlyStats** (3 tests)
+  - Returns empty aggregates when there is no listening data
+  - Aggregates top song and artists when stats exist
+  - Falls back to regex cover lookup when exact artist cover is missing
+
+#### [schema.test.ts](../backend/tests/schema.test.ts) - Schema Validation Tests
+
+Tests the GraphQL schema structure and validates that all required types, inputs, and enums are defined correctly.
+
+**Test Coverage:**
+
+- **Snapshot Tests** (6 tests)
+  - Complete schema definition
+  - Type definitions structure
+  - Input definitions structure
+  - Enum definitions structure
+  - Query fields structure
+  - Mutation fields structure
+
+- **Schema Validation** (8 tests)
+  - Defines all required types (Song, Playlist, SongsConnection, etc.)
+  - Defines all required input types (FilterInput, SortInput, CreatePlaylistInput)
+  - Defines all required enums (SortField, SortOrder, SongSortMode)
+  - Includes songFacets query with all required parameters
+  - Defines Song type with all required fields
+  - Defines FilterInput with all filter options
+  - Defines SongsConnection with filters field
+  - Defines SongFilterOptions with artists and genres
+
+#### [search.test.ts](../backend/tests/search.test.ts) - Search Utility Tests
+
+Tests utility functions used for building MongoDB aggregation pipelines and search functionality.
+
+**Test Coverage:**
+
+- **normalizeValues** (2 tests)
+  - Normalizes single and multiple values with trimming and de-duping
+  - Returns undefined when no meaningful values are provided
+
+- **buildRelevancePipeline** (2 tests)
+  - Adds skip and limit stages when pagination arguments are provided
+  - Omits pagination stages when none are provided
+
+- **buildSongSort** (3 tests)
+  - Maps explicit sort fields when using DEFAULT sort mode
+  - Returns empty sort when sort is not provided
+  - Ignores invalid sort fields
+
+### Backend Test Coverage Summary
 
 #### Queries
 
 - **Songs Query** (`Query.songs`)
-  - Pagination (offset, limit, edge cases)
-  - Filtering (search, genres, artists, year)
+  - Pagination (offset, limit, edge cases including negative offset, zero first, large offset)
+  - Filtering (search, genres, artists, year, empty filter arrays)
   - Sorting (BEST_MATCH, TITLE_ASC, custom sort)
   - Aggregation (facets, statistics)
-  - Edge cases (negative offset, zero first, empty filters, large offset)
+  - Facet filtering (genre facets filtered by selected artists)
 
-- **Song Facets Query** (`Query.songFacets`) - **NEW**
-  - Happy path: Top 5 artists/genres, search filtering, artistNameSearch, view all (limit > 20)
-  - Filtering by selected genres/artists, year, and combinations
-  - Sad path: Empty database, no matches, invalid types
-  - Edge cases: Empty/whitespace search, case-insensitive search, special characters, null/empty values, limit edge cases
+- **Song Facets Query** (`Query.songFacets`)
+  - Top 5 artists/genres by default
+  - Search filtering (artists and genres)
+  - Artist name search (`artistNameSearch` parameter)
+  - View all mode (limit > 20 returns all sorted alphabetically)
+  - Filtering by selected genres/artists
+  - Year filtering
+  - Combined filters (search + genres, search + year + genres)
+  - Empty database handling
+  - Invalid type handling
+  - Edge cases (empty/whitespace search, case-insensitive search, special characters, null/empty values, limit edge cases)
 
 - **Other Queries**
-  - Playlists, favourites, searchSongs
-  - Analytics (monthlyStats, topSongThisMonth, topArtistsThisMonth, listeningTimelineThisMonth)
+  - `playlistByName` - Returns null when playlist not found
+  - `favouriteSongs` - Toggle and query favourites
+  - `searchSongs` - Search with blank query handling
+  - `monthlyStats` - Playback aggregation, empty data handling, cover lookup fallback
 
 #### Mutations
 
-- Error handling (invalid IDs, missing data)
-- Data persistence (database updates)
-- Return values
-- Duplicate handling (e.g., adding same song to playlist twice)
+- **toggleFavourite**
+  - Error handling (non-existing song, post-update lookup failure)
 
-### GraphQL Schema
+- **addSongToPlaylist**
+  - Error handling (playlist does not exist)
 
-- **Schema structure snapshots** - Complete schema, types, inputs, enums
-- **Schema validation** - **NEW**
-  - Required types validation (Song, Playlist, SongsConnection, etc.)
-  - Required input types validation (FilterInput, SortInput, CreatePlaylistInput)
-  - Required enums validation (SortField, SortOrder, SongSortMode)
-  - Field validation (songFacets with artistNameSearch, Song type fields, FilterInput fields)
-  - Structure validation (SongsConnection, SongFilterOptions)
+- **createPlaylist**
+  - Validation (empty names, duplicate names)
 
-### Test Files
+- **removeSongFromPlaylist**
+  - Removes song from playlist
+  - Error handling (playlist does not exist)
 
-#### `resolvers.test.ts` (46 tests)
-- **Snapshot Tests** - Resolver structure, response shapes
-- **Query.songs** - Pagination, filtering, aggregation
-- **Query.songFacets** - **NEW** Comprehensive testing (37 tests)
-  - Happy path (15 tests)
-  - Sad path (7 tests)
-  - Edge cases (15 tests)
-- **Query.playlistByName** - Missing playlist handling
-- **Mutation.toggleFavourite** - Error handling
-- **Mutation.addSongToPlaylist** - Error handling
-- **Mutation.logPlay** - Error handling and data persistence
-- **Query.monthlyStats** - Empty data and aggregation
+- **deletePlaylist**
+  - Deletes playlist and returns it
+  - Error handling (playlist not found, deletion failure)
 
-#### `api.test.ts` (33 tests) - **UPDATED**
-- **Snapshot Tests** - Schema, songs query, playlists, favourites, search, stats
-- **Query.songs** - Filtering, facets, sort modes
-- **Query.songFacets** - **NEW** End-to-end GraphQL testing (16 tests)
-  - Happy path (7 tests)
-  - Sad path (3 tests)
-  - Edge cases (6 tests)
-- **Query.songs Edge Cases** - **NEW** (4 tests)
-  - Negative offset, zero first parameter, empty filter arrays, very large offset
-- **Playlist lifecycle** - Create, add songs, query, delete
-- **Favourites** - Toggle and query
-- **Error handling** - Missing resources with clear errors
-- **Search** - searchSongs with blank query handling
-- **Analytics** - Playback aggregation across queries
-- **SelectedSongWindow flows** - Favourites and playlists end-to-end
+- **logPlay**
+  - Error handling (song cannot be located)
+  - Data persistence (records stats documents)
 
-#### `schema.test.ts` (14 tests) - **UPDATED**
-- **Snapshot Tests** - Complete schema, types, inputs, enums, Query/Mutation fields
-- **Schema Validation** - **NEW** (8 tests)
-  - Required types, inputs, and enums validation
-  - Field validation for songFacets, Song type, FilterInput
-  - Structure validation for SongsConnection, SongFilterOptions
+### Running Backend Tests
 
-### Coverage Summary
+```bash
+cd backend
+npm test
+```
 
-- **93 total backend tests** (all passing)
-- **All GraphQL queries** - Songs, songFacets, playlists, statistics, search
-- **All mutations** - Create, update, delete operations
-- **Comprehensive edge cases** - Missing data, invalid IDs, empty results, boundary conditions
-- **Schema validation** - Structure snapshots and field validation
-- **Happy path coverage** - All normal operation flows
-- **Sad path coverage** - All error scenarios
-- **Edge case coverage** - Boundary conditions, special characters, null/undefined handling
+To update snapshots after intentional schema changes:
+
+```bash
+npm test -- -u
+```
+
+### Test Organization
+
+All backend tests follow a consistent structure:
+
+- **Happy paths** - Normal operation flows with valid data
+- **Error paths** - Error scenarios (missing resources, invalid IDs, etc.)
+- **Edge cases** - Boundary conditions, special characters, null/undefined handling
+- **Snapshot tests** - Detect unintended structural changes in responses and schema
