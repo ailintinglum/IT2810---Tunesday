@@ -4,7 +4,7 @@ import { Home } from "lucide-react";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
 import SelectedSongWindow from "@/components/SelectedSongWindow";
 import MainButton from "@/components/MainButton";
-import { useQuery } from "@apollo/client";
+import { NetworkStatus, useQuery } from "@apollo/client";
 import { GET_SONGS } from "@/apollo/queries";
 import SongsTableList from "@/components/SongsTableList";
 import type { Song } from "@/types/Song";
@@ -69,7 +69,7 @@ export default function SearchResultsPage() {
   const [loadingMore, setLoadingMore] = useState(false);
 
   // True lazy loading with Apollo's fetchMore
-  const { data, loading, error, fetchMore } = useQuery(GET_SONGS, {
+  const { data, loading, error, fetchMore, networkStatus } = useQuery(GET_SONGS, {
     variables: {
       first: 10, // Only fetch 10 songs initially
       offset: 0,
@@ -80,10 +80,21 @@ export default function SearchResultsPage() {
     notifyOnNetworkStatusChange: true,
   });
 
-  const songs = (data?.songs?.songs as Song[]) || [];
+  const uniqueSongsById = (list: Song[] = []) => {
+    const seen = new Set<string>();
+    return list.filter((song) => {
+      if (!song?.id || seen.has(song.id)) return false;
+      seen.add(song.id);
+      return true;
+    });
+  };
+
+  const songs = uniqueSongsById((data?.songs?.songs as Song[]) || []);
+  const isFetchingMore = networkStatus === NetworkStatus.fetchMore;
   const totalCount = data?.songs?.totalCount ?? 0;
   const filters = data?.songs?.filters || { artists: [], genres: [] };
   const hasMore = songs.length < totalCount;
+  const isInitialLoading = loading && songs.length === 0;
 
   // State to manage mobile search field visibility
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -99,6 +110,18 @@ export default function SearchResultsPage() {
   const handleLoadMore = async () => {
     if (loadingMore || !hasMore) return;
 
+    const restoreScroll =
+      typeof window !== "undefined"
+        ? (() => {
+            const currentY = window.scrollY;
+            return () => {
+              requestAnimationFrame(() => {
+                window.scrollTo({ top: currentY, left: 0, behavior: "auto" });
+              });
+            };
+          })()
+        : null;
+
     setLoadingMore(true);
     try {
       await fetchMore({
@@ -112,11 +135,13 @@ export default function SearchResultsPage() {
         updateQuery: (previousResult, { fetchMoreResult }) => {
           if (!fetchMoreResult) return previousResult;
 
+          const previousSongs = (previousResult?.songs?.songs as Song[]) || [];
+          const newSongs = (fetchMoreResult?.songs?.songs as Song[]) || [];
           return {
             ...previousResult,
             songs: {
               ...previousResult.songs,
-              songs: [...previousResult.songs.songs, ...fetchMoreResult.songs.songs],
+              songs: uniqueSongsById([...previousSongs, ...newSongs]),
             },
           };
         },
@@ -124,6 +149,7 @@ export default function SearchResultsPage() {
     } catch (err) {
       console.error("Error loading more songs:", err);
     } finally {
+      restoreScroll?.();
       setLoadingMore(false);
     }
   };
@@ -174,7 +200,7 @@ export default function SearchResultsPage() {
             {query ? `RESULTS FOR "${query}"` : "SEARCH"}
           </h1>
           <p className="text-[#FFF6DF]/70 text-base sm:text-lg md:text-xl self-start lg:self-end pb-1 lg:pb-2 whitespace-nowrap lg:ml-auto">
-            {loading ? "" : `${totalCount} result${totalCount === 1 ? "" : "s"}`}
+            {data ? `${totalCount} result${totalCount === 1 ? "" : "s"}` : ""}
           </p>
         </header>
 
@@ -201,7 +227,7 @@ export default function SearchResultsPage() {
                 <>
                   <SongsTableList
                     songs={songs}
-                    loading={loading}
+                    loading={isInitialLoading}
                     error={error as { message?: string } | null}
                     onSelect={onSelect}
                     className="mt-2"
@@ -213,7 +239,7 @@ export default function SearchResultsPage() {
 
                   />
                   {/* Load-more button */}
-                  {hasMore && !loading && (
+                  {hasMore && !isInitialLoading && (
                     <div className="flex justify-center mt-8 mb-4 relative">
                       <button
                         onClick={handleLoadMore}
@@ -221,7 +247,7 @@ export default function SearchResultsPage() {
                         className="group relative px-8 py-3 bg-[#2b3133] hover:bg-[#2f3436] text-[#FF7C2B] hover:text-[#FC517C] border border-transparent hover:border-[#FC517C] tracking-wide rounded-lg transition-all duration-300 ease-out hover:scale-105 hover:shadow-lg hover:shadow-[#FC517C]/20 transform-gpu disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 will-change-transform"
                       >
                         <span className="relative z-10 font-medium">
-                          {loadingMore ? "LOADING..." : "LOAD MORE"}
+                          {loadingMore || isFetchingMore ? "LOADING..." : "LOAD MORE"}
                         </span>
                         <span className="absolute inset-0 rounded-lg bg-linear-to-r from-[#FC517C]/0 to-[#FF7C2B]/0 group-hover:from-[#FC517C]/10 group-hover:to-[#FF7C2B]/10 transition-all duration-300 ease-out" />
                       </button>
