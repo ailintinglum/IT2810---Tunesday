@@ -139,7 +139,7 @@ test.describe("HomePage E2E", () => {
       const statsButton = page.getByRole("button", { name: /view stats/i });
       await statsButton.click();
 
-      await expect(page).toHaveURL(new RegExp("/stats"));
+      await expect(page).toHaveURL(new RegExp("/statistics"));
     });
 
     test("opens search field and navigates to search", async ({ page }) => {
@@ -209,4 +209,3 @@ test.describe("HomePage E2E", () => {
     });
   });
 });
-

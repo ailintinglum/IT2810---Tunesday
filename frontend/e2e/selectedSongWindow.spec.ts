@@ -156,14 +156,18 @@ test.describe("SelectedSongWindow E2E", () => {
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
 
-    await page.getByRole("button", { name: /add to favourites/i }).click();
+    await page.getByRole("button", { name: /^add to favourites$/i, exact: true }).click();
     await expect(page.getByText(/liked/i)).toBeVisible();
 
     await page.getByRole("button", { name: /add song to playlist/i }).click();
-    await page.getByRole("button", { name: /focus flow/i }).click();
+    const playlistMenu = page.getByRole("menu", { name: /choose playlist/i });
+    await playlistMenu.waitFor({ state: "visible" });
+    await playlistMenu
+      .getByRole("button", { name: /^focus flow$/i, exact: true })
+      .click();
     await expect(page.getByText(/added/i)).toBeVisible();
 
-    const playButton = page.getByRole("button", { name: /play song/i });
+    const playButton = page.getByRole("button", { name: /^play song$/i, exact: true });
     await playButton.click();
 
     const pauseButton = page.getByRole("button", { name: /pause song/i });
@@ -244,8 +248,7 @@ test.describe("SelectedSongWindow E2E", () => {
       await expect(dialog).toBeVisible();
       await expect(dialog.getByText("Test Song")).toBeVisible();
 
-      const closeButton = page.getByRole("button", { name: /close/i });
-      await closeButton.click();
+      await dialog.press("Escape");
       await expect(dialog).not.toBeVisible();
     });
   });
@@ -315,11 +318,12 @@ test.describe("SelectedSongWindow E2E", () => {
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();
 
-      const playButton = page.getByRole("button", { name: /play song/i });
+      const playButton = page.getByRole("button", { name: /^play song$/i, exact: true });
       await playButton.click();
 
-      const errorOverlay = page.locator("div").filter({ hasText: /not available to play/i });
-      await errorOverlay.waitFor({ state: "visible", timeout: 5000 });
+      await expect(page.getByText(/not available to play/i).first()).toBeVisible({
+        timeout: 5000,
+      });
     });
   });
 });

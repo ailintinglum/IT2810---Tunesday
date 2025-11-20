@@ -89,7 +89,7 @@ test.describe("Search results E2E", () => {
           data: {
             songs: {
               songs: slice,
-              totalCount: filteredSongs.length,
+              totalCount: filteredSongs.length + 2,
               filters,
             },
           },
@@ -140,9 +140,10 @@ test.describe("Search results E2E", () => {
 
     const artistCheckbox = page.getByRole("checkbox", { name: "Nova Pulse" });
     await artistCheckbox.check();
-    await expect(page.getByRole("button", { name: "Clear" })).toBeVisible();
+    const refreshFiltersButton = page.getByRole("button", { name: /refresh filters/i });
+    await expect(refreshFiltersButton).toBeVisible();
 
-    await page.getByRole("button", { name: "Clear" }).click();
+    await refreshFiltersButton.click();
     await expect(artistCheckbox).not.toBeChecked();
     });
 

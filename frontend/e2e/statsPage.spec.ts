@@ -52,13 +52,13 @@ test.describe("StatsPage E2E", () => {
           data: {
             topSongThisMonth: topSong,
             topArtistsThisMonth: topArtists,
-            listeningTimelineThisMonth: timeline,
+            listeningTimelineToday: timeline,
           },
         }),
         "*": () => ({ data: {} }),
       });
 
-      await page.goto(appUrl("stats"));
+      await page.goto(appUrl("statistics"));
 
       await expect(page.getByRole("heading", { name: /statistics/i })).toBeVisible();
       // Use more specific selector to avoid multiple matches
@@ -73,13 +73,13 @@ test.describe("StatsPage E2E", () => {
           data: {
             topSongThisMonth: null,
             topArtistsThisMonth: [],
-            listeningTimelineThisMonth: [],
+            listeningTimelineToday: [],
           },
         }),
         "*": () => ({ data: {} }),
       });
 
-      await page.goto(appUrl("stats"));
+      await page.goto(appUrl("statistics"));
 
       const homeButton = page.getByRole("button", { name: /go back to homepage/i });
       await homeButton.click();
@@ -95,16 +95,15 @@ test.describe("StatsPage E2E", () => {
           data: {
             topSongThisMonth: null,
             topArtistsThisMonth: [],
-            listeningTimelineThisMonth: [],
+            listeningTimelineToday: [],
           },
         }),
         "*": () => ({ data: {} }),
       });
 
-      await page.goto(appUrl("stats"));
+      await page.goto(appUrl("statistics"));
 
       await expect(page.getByRole("heading", { name: /statistics/i })).toBeVisible();
     });
   });
 });
-

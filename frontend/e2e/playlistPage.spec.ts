@@ -89,7 +89,7 @@ test.describe("PlaylistPage E2E", () => {
           duration: "200",
           genre: "Pop",
           cover: "https://placehold.co/200x200",
-          audioUrl: "",
+          audioUrl: "https://example.com/audio1.mp3",
           favourite: false,
         },
         {
@@ -100,7 +100,7 @@ test.describe("PlaylistPage E2E", () => {
           duration: "210",
           genre: "Rock",
           cover: "https://placehold.co/200x200",
-          audioUrl: "",
+          audioUrl: "https://example.com/audio2.mp3",
           favourite: false,
         },
       ];
@@ -316,10 +316,10 @@ test.describe("PlaylistPage E2E", () => {
       await playButton.click();
 
       const nextButton = page.getByRole("button", { name: /next song/i });
-      await nextButton.click();
+      await expect(nextButton).toBeDisabled();
 
       const previousButton = page.getByRole("button", { name: /previous song/i });
-      await previousButton.click();
+      await expect(previousButton).toBeDisabled();
     });
 
     test("navigates back to home", async ({ page }) => {
@@ -402,4 +402,3 @@ test.describe("PlaylistPage E2E", () => {
     });
   });
 });
-

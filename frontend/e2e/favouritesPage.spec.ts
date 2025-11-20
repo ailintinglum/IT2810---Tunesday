@@ -104,7 +104,10 @@ test.describe("FavouritesPage E2E", () => {
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();
 
-      const unfavouriteButton = page.getByRole("button", { name: /unfavorite/i });
+      await dialog.press("Escape");
+      await expect(dialog).not.toBeVisible();
+
+      const unfavouriteButton = page.getByRole("button", { name: /unfavorite favourite song 1/i });
       await unfavouriteButton.click();
 
       // Wait for the song to be removed - refetch happens automatically
