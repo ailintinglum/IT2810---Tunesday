@@ -45,7 +45,7 @@ For more information about the different releases, click here:
 - [Release 2](docs/release2.md)
 - [Release 3](docs/release3.md)
 - [Release 4](docs/release4.md)
-- [Final Release](docs/finalRelease.md)
+- [Final Release](docs/release5.md)
 
 ## Technology Stack
 
@@ -126,6 +126,9 @@ The `backend` folder contains the backend and database functionality, these are 
 - [index.ts](backend/src/index.ts): This file is responsible for bootstrapping the backend of our application. Meaning, it starts and configures the Apollo GraphQL server and connects it to MongoDB.
 - [schema.ts](backend/src/schema.ts): : This file defines the GraphQL schema for the Tunesday backend. It describes the data structure (types like Song, Playlist, and MonthlyStats) and the operations (queries and mutations) that clients can perform. In short, it acts as the contract between the frontend and backend, specifying exactly what data can be requested or modified and how it’s organized in the GraphQL API.
 - [resolvers.ts](backend/src/resolvers.ts) This file defines all the GraphQL resolvers that connect the Apollo Server to the MongoDB database, handling how data is fetched, filtered, created, and updated for songs, playlists, and user statistics. It includes query and mutation logic for core features like browsing songs, managing playlists, tracking plays, and generating analytics for the Tunesday music platform.
+- [types.ts](backend/src/types.ts) This file defines the types needed in the backend, such as Song, Playlist, and MonthlyStats, ensuring consistent data structures and type safety across the GraphQL schema, resolvers, and database operations.
+
+In addition, we have a [utils](backend/src/utils/) folder which includes helper functions for tasks like formatting dates, handling errors, and other reusable utilities that support the backend logic.
 
 Each side (`frontend` and `backend`) has its own `package.json`, lint configuration, and test setup, so remember to install dependencies and run scripts from the respective subfolder.
 
@@ -171,7 +174,7 @@ To run the project locally, make sure you are on NTNU Wifi or use VPN, then foll
 
 ## Testing
 
-This project is tested with Vitest through snapshot test. The tests are implemented in its corresponding folder. For `frontend`, see [Frontend tests](frontend/tests/) and for `backend`, see [backend](backend/tests/). For more information about the tests implemented for this project, see the [testing](docs/testing.md) documentation.
+This project is tested with Vitest through snapshot test. The tests are implemented in its corresponding folder. For `frontend`, see [Frontend tests](frontend/tests/) and for `backend`, see [backend](backend/tests/). End-to-end testing is implemented in the [e2e](frontend/e2e) folder. For more information about the tests implemented for this project, and how to run the `e2e` tests, see the [testing](docs/testing.md) documentation.
 
 ### How to run tests
 
