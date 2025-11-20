@@ -38,7 +38,7 @@ export default function BottomNavigation() {
     {
       label: "Statistics",
       icon: <BarChart size={25} />,
-      path: "/stats",
+      path: "/statistics",
     },
   ];
 

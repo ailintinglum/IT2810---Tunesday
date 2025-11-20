@@ -10,7 +10,7 @@ import type { Playlist } from "@/types/Playlist";
 
 /**
  * The SideBar component is responsible for displaying the sidebar that contains the user's playlists
- * It allows users to view, create and navigate to their playlists.
+ * It allows users to view, create and navigate to their playlists when on a computer screen.
  *
  *
  * Accessibility
@@ -28,7 +28,7 @@ export default function SideBar() {
   // navigate function for routing to playlist pages
   const navigate = useNavigate();
 
-  // Fetch playlists from the server
+  // Fetch playlists from the server by using queries
   const { data, loading, error } = useQuery(GET_PLAYLISTS);
   const [createPlaylist] = useMutation(CREATE_PLAYLIST, {
     refetchQueries: [{ query: GET_PLAYLISTS }],
@@ -45,7 +45,7 @@ export default function SideBar() {
     try {
       setCreateError(null);
       const result = await createPlaylist({ variables: { input: { name } } })
-      // Check for GraphQL errors even if mutation didn't throw
+      // Checking for GraphQL errors 
       if (result.errors && result.errors.length > 0) {
         const message = result.errors[0].message;
         setCreateError(message);
@@ -56,12 +56,12 @@ export default function SideBar() {
     } catch (error: unknown) {
       let message = "Failed to create playlist";
 
-      // Handle Apollo GraphQL errors
+      // Handles Apollo GraphQL errors
       if (error instanceof ApolloError) {
         if (error.graphQLErrors && error.graphQLErrors.length > 0) {
           message = error.graphQLErrors[0].message;
-        } else if (error.networkError) {
-          message = "Network error occurred";
+        } else if (error.networkError) { //Error message if not able to create playlist
+          message = "Could not create playlist due to network error";
         } else if (error.message) {
           message = error.message;
         }
@@ -89,7 +89,7 @@ export default function SideBar() {
       try {
         await deletePlaylist({ variables: { id: playlistId } });
       } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : "Unknown error";
+        const message = error instanceof Error ? error.message : "Network error";
         alert(`Failed to delete playlist: ${message}`);
       }
     }
@@ -100,6 +100,7 @@ export default function SideBar() {
 
   // Render the sidebar component
   return (
+    //closed state
     <aside
       id="SideBar"
       aria-label="Sidebar with personal playlists"
@@ -119,7 +120,6 @@ export default function SideBar() {
       </button>
 
       {/* Open state */}
-
       {/*When the sidebar is open, it looks like this. The sidebar renders a MainButton alongside the PlaylistCreateSection component 
           to handle the creating of new playlists.The sidebarcomponent then maps all the playlists from the database (const data) fetched 
           with the GET_PLAYLISTS query at the top of the file. This file also handles the logic behind how the first song added to the playlist
@@ -159,10 +159,14 @@ export default function SideBar() {
               {loading && (
                 <li className="text-[#FFF6DF]/70 text-sm md:text-base">Loading playlists…</li>
               )}
-              {error && (
-                <li className="text-red-400 text-sm md:text-base">Failed to load playlists</li>
+              {error && ( //Error message when songs from database could not load
+                <li>
+                  <div className="p-2 bg-red-900/20 border border-red-500/30 rounded text-red-400 text-sm font-sans text-center">
+                    Failed to load playlists from database
+                  </div>
+                </li>
               )}
-              {!loading && !error && playlists.length === 0 && (
+              {!loading && !error && playlists.length === 0 && ( //Message for when there is no created playlists yet
                 <li className="text-[#FFF6DF]/70 italic text-sm md:text-base">No playlists yet</li>
               )}
               {playlists.map((pl) => (

@@ -8,15 +8,16 @@ export type SortOption = "DEFAULT" | "A_Z";
 /**
  * The SongTableHeader component renders a header row of a sortable song table.
  * Each column (Title, Artist, Album, Genre) can have its sorting options toggled via a dropdown <menu className=""></menu>
- * Users can select to sort the songs based on "Best match" and alphabetically.
+ * Users can select to sort the songs based on "Default" and alphabetically. "Default" is the order they came from the database
+ * based on what the search matches the best.
  * The component also manages the open/close state of the dropdown menus and handles user interactions.
  *
  * Features:
- * - Buttons have "aria" attributes for screen readers and accessibility.
- * - The component is keyboard accessible, meaning the menus can be closed with the Escape key.
+ * - Buttons have "aria" attributes for screen readers and accessibility
+ * - The component is keyboard accessible, meaning the menus can be closed with the Escape key
  * - Focus-visible outlines are applied for clear keyboard navigation
- * - Uses `useCallback` for stable function references to prevent unnecessary <re-renders className=""></re-renders>
- * - Uses `useRef` to detect clicks outside a menu and close it efficiently
+ * - Uses `useCallback` for stable function references to prevent unnecessary rerenders
+ * - Uses `useRef` to detect clicks outside a menu and close it 
  */
 
 interface SongTableHeaderProps {
@@ -33,6 +34,7 @@ type ColumnConfig = {
   buttonOffset?: string;
 };
 
+//Config map that defines the styling for each column in the header.
 const COLUMN_CONFIGS: Record<SongTableColumn, ColumnConfig> = {
   TITLE: { label: "Title", wrapperClass: "flex", buttonOffset: "ml-[-0.35rem]" },
   ARTIST: {
@@ -64,31 +66,23 @@ export default function SongTableHeader({
   className = "",
 }: SongTableHeaderProps) {
   const [openColumn, setOpenColumn] = useState<SongTableColumn | null>(null);
+  const refsMap = useRef<Map<SongTableColumn, HTMLLIElement | null>>(new Map());
 
-  const titleRef = useRef<HTMLLIElement | null>(null);
-  const artistRef = useRef<HTMLLIElement | null>(null);
-  const albumRef = useRef<HTMLLIElement | null>(null);
-  const genreRef = useRef<HTMLLIElement | null>(null);
+  // Creates ref callback functions for each column element
+  const setRef = useCallback(
+    (column: SongTableColumn) => (el: HTMLLIElement | null) => {
+      refsMap.current.set(column, el);
+    },
+    [],
+  );
 
-  const resolveRef = useCallback((column: SongTableColumn) => {
-    switch (column) {
-      case "TITLE":
-        return titleRef;
-      case "ARTIST":
-        return artistRef;
-      case "ALBUM":
-        return albumRef;
-      case "GENRE":
-      default:
-        return genreRef;
-    }
-  }, []);
-
+  // Closes any open dropdown menu
   const closeMenu = useCallback(() => setOpenColumn(null), []);
 
+  // Handles click outside and keyboard events (Escape key) to close menus
   useEffect(() => {
     if (!openColumn) return;
-    const host = resolveRef(openColumn).current;
+    const host = refsMap.current.get(openColumn);
     if (!host) return;
 
     const handlePointer = (event: MouseEvent) => {
@@ -110,17 +104,20 @@ export default function SongTableHeader({
       document.removeEventListener("mousedown", handlePointer);
       document.removeEventListener("keydown", handleKey);
     };
-  }, [openColumn, closeMenu, resolveRef]);
+  }, [openColumn, closeMenu]);
 
+  // Toggles dropdown menu for a specific column (open/close)
   const toggleMenu = (column: SongTableColumn) => {
     setOpenColumn((prev) => (prev === column ? null : column));
   };
 
+  // Handles sort option selection and closes the menu
   const handleOptionClick = (column: SongTableColumn, option: SortOption) => {
     onOptionSelect(column, option);
     closeMenu();
   };
 
+  // Checks if A-Z sorting is active for a column
   const isAZActive = useCallback(
     (column: SongTableColumn) => {
       if (column === "TITLE") {
@@ -131,6 +128,7 @@ export default function SongTableHeader({
     [activeSortMode, activeSortField],
   );
 
+  // Checks if default sorting is active for a column
   const isDefaultActive = useCallback(
     (column: SongTableColumn) => {
       if (column === "TITLE") {
@@ -159,21 +157,16 @@ export default function SongTableHeader({
         const isSortedColumn = activeSortField === column;
 
         return (
-          <li
-            key={column}
-            className={wrapperClass}
-            ref={resolveRef(column)}
-            role="columnheader"
-          >
+          <li key={column} className={wrapperClass} ref={setRef(column)} role="columnheader">
             <span className={config.spanClass}>{config.label}</span>
+            {/*Sorting buttons in header columns*/}
             <button
               type="button"
               aria-haspopup="menu"
               aria-expanded={menuIsOpen}
               aria-label={`Change ${config.label.toLowerCase()} sort order`}
               onClick={() => toggleMenu(column)}
-              className={`relative ${config.buttonOffset ?? ""} flex h-8 w-8 cursor-pointer items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7C2B] ml-2 bg-transparent`}
-              style={{ boxShadow: "none", border: "none" }}
+              className={`relative ${config.buttonOffset ?? ""} flex h-8 w-8 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7C2B] ml-2`}
             >
               <ArrowUpDown
                 className={`transition-all duration-150 ease-out hover:text-[#FC517C] ${
@@ -183,29 +176,36 @@ export default function SongTableHeader({
                 strokeWidth={2.2}
               />
             </button>
+            {/*Sorting menu*/}
             {menuIsOpen && (
               <section
                 role="menu"
                 className="absolute z-10 left-0 top-full mt-2 min-w-[130px] rounded-xl border-2 border-[#FC517C] bg-[#1A1A1A] shadow-lg p-0"
               >
+                {/*Default sorting button*/}
                 <button
                   type="button"
                   role="menuitemradio"
                   aria-checked={isDefaultActive(column)}
                   onClick={() => handleOptionClick(column, "DEFAULT")}
-                  className={`flex w-full items-center justify-between px-4 py-2 tracking-tight font-sans text-[0.90rem] font-bold uppercase tracking-wide transition cursor-pointer rounded-lg ${
-                    isDefaultActive(column) ? "bg-[#2C1F26] text-[#FFF6DF]" : "hover:bg-white/5 text-[#FFF6DF]"
+                  className={`flex w-full items-center justify-between px-4 py-2 font-sans text-[0.90rem] font-bold uppercase tracking-wide transition cursor-pointer rounded-lg ${
+                    isDefaultActive(column)
+                      ? "bg-[#2C1F26] text-[#FFF6DF]"
+                      : "hover:bg-white/5 text-[#FFF6DF]"
                   }`}
                 >
                   <span>Default</span>
                 </button>
+                {/*A-Z sorting button*/}
                 <button
                   type="button"
                   role="menuitemradio"
                   aria-checked={isAZActive(column)}
                   onClick={() => handleOptionClick(column, "A_Z")}
                   className={`flex w-full items-center justify-between font-sans px-4 py-2 text-[0.90rem] font-bold uppercase tracking-wide transition cursor-pointer rounded-lg ${
-                    isAZActive(column) ? "bg-[#2C1F26] text-[#FFF6DF]" : "hover:bg-white/5 text-[#FFF6DF]"
+                    isAZActive(column)
+                      ? "bg-[#2C1F26] text-[#FFF6DF]"
+                      : "hover:bg-white/5 text-[#FFF6DF]"
                   }`}
                 >
                   <span>A-Z</span>

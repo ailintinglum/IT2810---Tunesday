@@ -13,7 +13,7 @@ function App() {
 
   const navigate = useNavigate();
   const goToFavourites = () => navigate("/favourites");
-  const goToStats = () => navigate("/stats");
+  const goToStats = () => navigate("/statistics");
 
   return (
     <section className="bg-[#121415] min-h-screen relative" aria-label="Tunesday home">

@@ -20,7 +20,7 @@ export function TopSongCard({ song }: TopSongCardProps) {
       aria-label={`${song.title} by ${song.artist}`}
     >
       <figure className="h-30 w-30 rounded-md overflow-hidden bg-neutral-700 flex-shrink-0 shadow-lg">
-        {song.cover ? (
+        {song.cover ? (//Displayes the songs cover, artist and title
           <img src={song.cover} alt={song.title} className="h-full w-full object-cover" />
         ) : null}
       </figure>

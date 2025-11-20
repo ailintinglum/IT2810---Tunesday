@@ -2,10 +2,6 @@ import { useState, type FormEvent } from "react";
 
 /**
  * Props for PlaylistCreateSection component
- * creating: whether the playlist creation form is visible
- * onAdd: callback when a new playlist is added
- * onCancel: callback when creation is cancelled
- * className: optional additional CSS classes for styling
  */
 interface PlaylistCreateSectionProps {
   creating: boolean;
@@ -54,7 +50,7 @@ export default function PlaylistCreateSection({
   return (
     <div className="mb-2">
       {error && (
-        <div className="mb-2 p-2 bg-red-900/20 border border-red-500/30 rounded text-red-400 text-sm font-sans">
+        <div className="mb-2 p-2 bg-red-900/20 border border-red-500/30 rounded text-red-400 text-sm font-sans text-center">
           {error}
         </div>
       )}
@@ -75,7 +71,7 @@ export default function PlaylistCreateSection({
         />
         <button
           type="submit"
-          className="px-2 py-1 text-xs font-thin rounded bg-[#FF7C2B] text-[#121415] font-semibold hover:bg-[#FF9653] transition cursor-pointer"
+          className="px-2 py-1 text-xs rounded bg-[#FF7C2B] text-[#121415] hover:bg-[#FF9653] transition cursor-pointer"
           aria-label="Add playlist"
           title="Add playlist"
         >
@@ -83,13 +79,10 @@ export default function PlaylistCreateSection({
         </button>
         <button
           type="button"
-          onClick={() => {
-            setName("");
-            onCancel();
-          }}
+          onClick={() => (setName(""), onCancel())}
           aria-label="Cancel playlist creation"
           title="Cancel playlist creation"
-          className="px-2 py-1 text-xs rounded font-thin bg-[#2E3335] text-[#FFF6DF] font-semibold hover:bg-[#3A4042] transition cursor-pointer"
+          className="px-2 py-1 text-xs rounded bg-[#2E3335] text-[#FFF6DF] hover:bg-[#3A4042] transition cursor-pointer"
         >
           CANCEL
         </button>

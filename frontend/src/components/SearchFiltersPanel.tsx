@@ -6,6 +6,10 @@ import { useFilterFacets } from "@/hooks/useFilterFacets";
 import { useDebounce } from "use-debounce"; 
 
 /**
+ * the SearchFiltersPanel component renders filter sections for artists and genres.
+ * It features collapsible sections, search functionality for artists, and "View all" mode that
+ * uses lazy loading, with alphabetical grouping, and a refresh button to clear all active filters
+ * 
  * Props for SearchFiltersPanel component
  * filters: available filter options for artists and genres
  * selectedArtists: currently selected artist filters
@@ -28,11 +32,11 @@ type Props = {
   className?: string;
 };
 
+// Renders a collapsible filter panel with search and view all functionality
 function FilterSection({
   title,
   selected,
   onToggle,
-  limit = 5,
   enableViewAll = false,
   selectedArtists = [],
   selectedGenres = [],
@@ -44,7 +48,6 @@ function FilterSection({
   title: string;
   selected: string[];
   onToggle: (value: string) => void;
-  limit?: number;
   enableViewAll?: boolean;
   selectedArtists?: string[];
   selectedGenres?: string[];
@@ -62,29 +65,24 @@ function FilterSection({
   // Ensure type is exactly 'artists' or 'genres' for backend
   const facetType = title.trim().toLowerCase() === "artists" ? "artists" : "genres";
   
-  // Track if search is in progress (search text exists but debounce hasn't fired yet)
-  const isSearching = search !== debouncedSearch;
-  
   // Determine if we need to fetch all options (for view all or artist search)
   // Only fetch all if we actually need them (not just when typing)
   const needsAllOptions = showAll || (facetType === "artists" && debouncedSearch && debouncedSearch.length > 0);
   
   // Fetch ALL options once when needed and cache them
-  // No artistNameSearch needed - we filter locally!
   const allOptions: FilterOption[] = useFilterFacets({
     type: facetType,
     search: mainQuery,
-    artistNameSearch: undefined, // Always undefined - we filter locally
+    artistNameSearch: undefined, // Always undefined because we filter locally bon the result we already loaded
     selectedArtists,
     selectedGenres,
     year,
-    limit: needsAllOptions ? 200 : 5, // Fetch 200 when we need all, otherwise just 5 (won't be used anyway)
+    limit: needsAllOptions ? 200 : 5, // Fetch 200 when we need all, otherwise just 5, because you never need all of the artists in the database
   }) ?? [];
   
-  // Cache all options when they're fetched (using useEffect to avoid setting state during render)
+  // Cache all options when they're fetched 
   useEffect(() => {
     if (needsAllOptions && allOptions.length > 0) {
-      console.log(`📦 Caching ${allOptions.length} options for ${title}`);
       setAllOptionsCached(allOptions);
     }
   }, [needsAllOptions, allOptions.length, title]);
@@ -97,16 +95,15 @@ function FilterSection({
   // Determine which options to display:
   let options: FilterOption[];
   if (showAll) {
-    // View all: show all cached options (or all fetched if not cached yet)
+    // "View all" shows all cached options (or all fetched if not cached yet)
     options = allOptionsCached.length > 0 ? allOptionsCached : allOptions;
-    console.log(`${title} - VIEW ALL mode: showing ${options.length} options`);
   } else if (debouncedSearch && facetType === "artists" && debouncedSearch.length > 0) {
-    // Artist search: filter locally in cache (instant!)
+    // "Artist" search filter locally in cache
     const searchLower = debouncedSearch.toLowerCase();
     const searchSource = allOptionsCached.length > 0 ? allOptionsCached : allOptions;
     
-    // Filter matches and sort: artists starting with search term come first
-    const filtered = searchSource.filter(opt => opt.value.toLowerCase().includes(searchLower));
+    // Filter matches and sort: artists starting with the search term comes first
+    const filtered = searchSource.filter((opt) => opt.value.toLowerCase().includes(searchLower));
     const sorted = filtered.sort((a, b) => {
       const aLower = a.value.toLowerCase();
       const bLower = b.value.toLowerCase();
@@ -122,37 +119,15 @@ function FilterSection({
     });
     
     options = sorted.slice(0, 5); // Top 5 matching
-    console.log(`${title} - SEARCH mode: filtered to ${options.length} options for "${debouncedSearch}"`);
   } else {
-    // Normal mode: show initial top 5 from main query (most popular)
-    // Ensure we only show top 5 even if backend returns more
+    // Normally shows initial top 5 from main query 
     options = initialOptions.slice(0, 5);
-    console.log(`${title} - NORMAL mode: showing ${options.length} of ${initialOptions.length} initial options`);
   }
   
-  // Track if we're waiting for "view all" data
-  const isLoadingAll = showAll && options.length === 0;
-  
-  const currentMode = showAll ? 'VIEW_ALL' : (debouncedSearch && facetType === "artists" ? 'SEARCH' : 'NORMAL');
-  console.log(`FilterSection ${title}:`, {
-    mode: currentMode,
-    showAll,
-    debouncedSearch: debouncedSearch || '(none)',
-    isSearching,
-    needsAllOptions,
-    cachedCount: allOptionsCached.length,
-    allOptionsCount: allOptions.length,
-    displayingCount: options.length,
-    initialTopCount: initialOptions.length,
-    usingInitialOptions: currentMode === 'NORMAL',
-    sampleShowing: options.slice(0, 5).map(o => o.value)
-  });
-  
-  // No more local filtering - all filtering happens in backend
   const displayedOptions = options;
-  const showTopLabel = enableViewAll && !showAll;
+  const showTopLabel = enableViewAll && !showAll; 
   
-  // Use useMemo to optimize grouping - only recalculate when displayedOptions changes
+  // Use useMemo to optimize grouping to only recalculate when displayedOptions changes
   const groupedOptions = useMemo(() => {
     const groups = displayedOptions.reduce<{ letter: string; items: FilterOption[] }[]>(
       (acc, option) => {
@@ -179,14 +154,11 @@ function FilterSection({
     }
     return groups;
   }, [displayedOptions, enableViewAll, showAll]);
-  // Always show the button, toggling label based on showAll
-  const shouldShowViewAll = enableViewAll;
-
+  // Toggles between viewing top 5 and all available options
   const handleViewAllToggle = () => {
     setIsOpen(true);
     setShowAll((prev) => {
       const newValue = !prev;
-      console.log(`🔄 Toggling showAll from ${prev} to ${newValue} for ${title}`);
       // Clear search when entering view all mode
       if (newValue) {
         setSearch("");
@@ -199,6 +171,7 @@ function FilterSection({
   if ((!initialOptions || initialOptions.length === 0) && !showAll) return null;
   const sectionId = `filter-${title.toLowerCase()}`;
 
+  //Renders content
   return (
     <section aria-label={`${title} filters`}>
       <header className="flex items-center justify-between mb-2 gap-3">
@@ -206,7 +179,7 @@ function FilterSection({
           {title}
         </span>
         <div className="flex items-center gap-2">
-          {shouldShowViewAll && isOpen && (
+          {enableViewAll && isOpen && (
             <button
               type="button"
               onClick={handleViewAllToggle}
@@ -223,6 +196,7 @@ function FilterSection({
           />
         </div>
       </header>
+      {/*Filterpanel and search input for artist*/}
       {isOpen && (
         <>
           {title.toLowerCase() === "artists" && !showAll && (
@@ -235,16 +209,18 @@ function FilterSection({
               aria-label="Search artists"
             />
           )}
-          {isSearching ? (
+          {search !== debouncedSearch ? ( //Loading state
             <p className="text-[#FFF6DF]/60 text-sm py-3 px-2">
               Searching...
             </p>
+            //Message if no songs found
           ) : displayedOptions.length === 0 && debouncedSearch ? (
             <p className="text-[#FFF6DF]/60 text-sm py-3 px-2">
               No results found for "{debouncedSearch}"
             </p>
           ) : (
             <>
+            {/*Shows top 5 macthes for artis*/}
               {showTopLabel && (
                 <p className="text-xs uppercase tracking-wide text-[#FFF6DF]/60 mb-2">
                   Top 5 best matches
@@ -325,7 +301,7 @@ function FilterSection({
   );
 }
 
-
+// Main component that renders the complete filter panel with artist and genre sections
 export default function SearchFiltersPanel(props: Props) {
   const {
     query,
@@ -340,6 +316,8 @@ export default function SearchFiltersPanel(props: Props) {
   } = props;
 
   const [refreshKey, setRefreshKey] = useState(0);
+  
+  // Clears all active filters and refreshes the filter options
   const handleGlobalRefresh = () => {
     onClear();
     setRefreshKey((prev) => prev + 1);
@@ -350,6 +328,7 @@ export default function SearchFiltersPanel(props: Props) {
       className={`bg-[#181b1c] border border-[#FC517C]/40 rounded-2xl p-4 shadow-lg ${className}`}
       aria-label="Song filters"
     >
+      {/*Filter panel header*/}
       <header className="flex items-center justify-between mb-4">
         <h2 className="text-[#FFF6DF] text-xl tracking-wide">FILTER BY</h2>
         {hasActiveFilters && (
@@ -361,13 +340,13 @@ export default function SearchFiltersPanel(props: Props) {
           />
         )}
       </header>
-
-      <section className="space-y-6" aria-label="Available filter categories">
+        
+      <section className="space-y-6 font-sans" aria-label="Available filter categories">
+        {/*Artist filter section */}
         <FilterSection
           title="ARTISTS"
           selected={selectedArtists}
           onToggle={onToggleArtist}
-          limit={5}
           enableViewAll={true}
           selectedArtists={selectedArtists}
           selectedGenres={selectedGenres}
@@ -376,11 +355,11 @@ export default function SearchFiltersPanel(props: Props) {
           mainQuery={query}
           initialOptions={filters.artists}
         />
+        {/*Genres filter section*/}
         <FilterSection
           title="GENRES"
           selected={selectedGenres}
           onToggle={onToggleGenre}
-          limit={5}
           enableViewAll={true}
           selectedArtists={selectedArtists}
           selectedGenres={selectedGenres}

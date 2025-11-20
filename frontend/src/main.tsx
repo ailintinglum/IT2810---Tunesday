@@ -27,7 +27,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="/search" element={<SearchResultsPage />} />
             <Route path="/playlists" element={<MyPlaylists />} />
             <Route path="/favourites" element={<FavouritesPage />} />
-            <Route path="/stats" element={<StatsPage />} />
+            <Route path="/statistics" element={<StatsPage />} />
           </Routes>
           <BottomNavigation />
         </BrowserRouter>

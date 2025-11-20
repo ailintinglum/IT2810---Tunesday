@@ -110,10 +110,18 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
 
   // External controls exposed to pages. Each one delegates to playSongAtIndex so shuffle stays consistent
   const play = useCallback(() => {
-    if (currentSong) {
-      setErrorMessage(null); // Clear error when resuming playback
-      audioRef.current?.play();
-      setPlaying(true);
+    if (currentSong && audioRef.current) {
+      setErrorMessage(null); // Clear error when resuming playbook
+      audioRef.current
+        .play()
+        .then(() => {
+          setPlaying(true);
+        })
+        .catch((err) => {
+          console.error("Couldn't resume playing song:", err);
+          setPlaying(false);
+          setErrorMessage("This song is not available to play");
+        });
     } else {
       playSongAtIndex(0);
     }
