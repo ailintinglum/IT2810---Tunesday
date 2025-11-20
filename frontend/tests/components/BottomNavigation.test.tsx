@@ -57,10 +57,10 @@ describe("BottomNavigation", () => {
         </MemoryRouter>,
       );
 
-      // pressing the Statistics icon should push /stats via useNavigate
+      // pressing the Statistics icon should push /statistics via useNavigate
       fireEvent.click(screen.getByLabelText("Statistics"));
 
-      expect(mockNavigate).toHaveBeenCalledWith("/stats");
+      expect(mockNavigate).toHaveBeenCalledWith("/statistics");
     });
 
     it("navigates to all available routes", () => {
@@ -83,7 +83,7 @@ describe("BottomNavigation", () => {
       expect(mockNavigate).toHaveBeenCalledWith("/favourites");
 
       fireEvent.click(screen.getByLabelText("Statistics"));
-      expect(mockNavigate).toHaveBeenCalledWith("/stats");
+      expect(mockNavigate).toHaveBeenCalledWith("/statistics");
     });
 
     it("highlights correct button for each route", () => {
@@ -92,7 +92,7 @@ describe("BottomNavigation", () => {
         { path: "/playlists", label: "Playlists" },
         { path: "/search", label: "Search" },
         { path: "/favourites", label: "Favourites" },
-        { path: "/stats", label: "Statistics" },
+        { path: "/statistics", label: "Statistics" },
       ];
 
       routes.forEach(({ path, label }) => {

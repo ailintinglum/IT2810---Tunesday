@@ -40,7 +40,7 @@ describe("SongsTableList", () => {
     expect(screen.getByText(/loading/i)).toBeInTheDocument();
 
     rerender(<SongsTableList songs={[]} error={{ message: "Boom" }} />);
-    expect(screen.getByText(/error: boom/i)).toBeInTheDocument();
+    expect(screen.getByText(/failed to load songs from database/i)).toBeInTheDocument();
 
     rerender(<SongsTableList songs={[]} />); // fall through to empty-state copy
     expect(screen.getByText(/no songs available yet/i)).toBeInTheDocument();

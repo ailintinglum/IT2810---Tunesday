@@ -170,11 +170,12 @@ describe("useAudioPlayer", () => {
       expect(result.current.playing).toBe(false);
 
       const playSpy = vi.spyOn(audioInstance!, "play");
-      act(() => {
+      await act(async () => {
         result.current.togglePlayPause(); // resume using existing audio element
+        await Promise.resolve();
       });
+      await waitFor(() => expect(result.current.playing).toBe(true));
       expect(playSpy).toHaveBeenCalled();
-      expect(result.current.playing).toBe(true);
     });
 
     it("respects shuffle order when advancing through the queue", async () => {

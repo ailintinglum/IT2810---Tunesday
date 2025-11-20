@@ -282,7 +282,7 @@ describe("SideBar", () => {
       fireEvent.submit(input.closest("form")!);
 
       await waitFor(() => {
-        expect(screen.getByText(/network error occurred/i)).toBeInTheDocument();
+        expect(screen.getByText(/could not create playlist due to network error/i)).toBeInTheDocument();
       });
     });
 

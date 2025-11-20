@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import FavouritesPage from "@/pages/FavouritesPage";
 import type { Song } from "@/types/Song";
@@ -129,7 +129,11 @@ describe("FavouritesPage", () => {
 
     render(<FavouritesPage />);
 
-    expect(screen.getByText(/boom/i)).toBeInTheDocument();
+    expect(songsTableSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        error: { message: "boom" },
+      }),
+    );
     fireEvent.click(screen.getByRole("button", { name: /go back to homepage/i }));
     expect(mockNavigate).toHaveBeenCalledWith("/");
   });
@@ -153,19 +157,19 @@ describe("FavouritesPage", () => {
     expect(toggleFavourite).toHaveBeenCalledWith({ variables: { id: "1" } });
   });
 
-  it("shows an alert when unfavouriting fails", async () => {
+  it("shows an error banner when unfavouriting fails", async () => {
     const toggleFavourite = vi.fn().mockRejectedValue(new Error("oops"));
     mockUseMutation.mockReturnValue([toggleFavourite]);
     mockUseQuery.mockReturnValue({ data: { favouriteSongs }, loading: false, error: undefined });
-    const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
     const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
     render(<FavouritesPage />);
     const props = songsTableSpy.mock.calls.at(-1)?.[0];
     await props.onRemoveSong?.(favouriteSongs[0]);
 
-    expect(alertSpy).toHaveBeenCalledWith("Failed to unfavorite song");
+    await waitFor(() =>
+      expect(screen.getByText(/failed to unfavorite song/i)).toBeInTheDocument(),
+    );
     consoleSpy.mockRestore();
-    alertSpy.mockRestore();
   });
 });
