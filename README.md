@@ -33,7 +33,7 @@ Tunesday is intended to be used by a logged in user. This means the users playli
 6. [Run tests](#how-to-run-tests)
 7. [Code design and quality](#code-design-and-quality)
 8. [Sustainability and optimization](#sustainability-and-optimization)
-9. [Web Accessibility](#Web-accessibility)
+9. [Web Accessibility](#web-accessibility)
 10. [Limitations](#limitations)
 11. [Use of AI](#use-of-ai)
 
@@ -116,15 +116,15 @@ The core functionality is implemented in the `src` folder within the `frontend` 
 
 In addition, we have files connecting core functionality to the entry point that runs from `main.tsx`:
 
-- [App.tsx](src/App.tsx) combines the different components onto the main webpage
-- [App.css](src/App.css) styling for `App.tsx`
-- [main.tsx](src/main.tsx) runs the app
-- [index.css](src/index.css) styling for `main.tsx`
+- [App.tsx](frontend/src/App.tsx) combines the different components onto the main webpage
+- [App.css](frontend/src/App.css) styling for `App.tsx`
+- [main.tsx](frontend/src/main.tsx) runs the app
+- [index.css](frontend/src/index.css) styling for `main.tsx`
 
 The `backend` folder contains the backend and database functionality, these are implemented in the [src](backend/src/) folder, which contains the:
 
 - [index.ts](backend/src/index.ts): This file is responsible for bootstrapping the backend of our application. Meaning, it starts and configures the Apollo GraphQL server and connects it to MongoDB.
-- [schema.ts](backend/src/schema.ts): : This file defines the GraphQL schema for the Tunesday backend. It describes the data structure (types like Song, Playlist, and MonthlyStats) and the operations (queries and mutations) that clients can perform. In short, it acts as the contract between the frontend and backend, specifying exactly what data can be requested or modified and how it’s organized in the GraphQL API.
+- [schema.ts](backend/src/schema.ts): : This file defines the GraphQL schema for the Tunesday backend. It describes the data structure (types like Song, Playlist, and MonthlyStats) and the operations (queries and mutations) that clients can perform. In short, it acts as the contract between the frontend and backend, specifying exactly what data can be requested or modified and how it's organized in the GraphQL API.
 - [resolvers.ts](backend/src/resolvers.ts) This file defines all the GraphQL resolvers that connect the Apollo Server to the MongoDB database, handling how data is fetched, filtered, created, and updated for songs, playlists, and user statistics. It includes query and mutation logic for core features like browsing songs, managing playlists, tracking plays, and generating analytics for the Tunesday music platform.
 - [types.ts](backend/src/types.ts) This file defines the types needed in the backend, such as Song, Playlist, and MonthlyStats, ensuring consistent data structures and type safety across the GraphQL schema, resolvers, and database operations.
 
@@ -200,11 +200,11 @@ This project is tested with Vitest through snapshot test. The tests are implemen
 
 ## Code Design and quality
 
-### Backend
+### Backend Architecture
 
 For Tunesday, our React + TypeScript music platform, we chose to build our backend using MongoDB combined with GraphQL and Apollo Client. This decision was driven by our need for flexibility, performance, and ease of integration with our frontend
 
-We chose MongoDB because of its document-based and schema-flexible nature, which fits well with the dynamic and relational structure of our data such as songs and playlists. The ability to store nested objects and arrays directly (for example playlists containing song objects) made data modeling both intuitive and efficient. Additionally, MongoDB’s scalability and cloud hosting options (like Atlas) made it a practical choice for future expansion. Since Tunesday’s frontend displays complex, interconnected data, for example user playlists with nested songs and artist details, GraphQL allows the client to request exactly the data it needs in a single query. This reduces overfetching and simplifies communication between the frontend and backend.
+We chose MongoDB because of its document-based and schema-flexible nature, which fits well with the dynamic and relational structure of our data such as songs and playlists. The ability to store nested objects and arrays directly (for example playlists containing song objects) made data modeling both intuitive and efficient. Additionally, MongoDB's scalability and cloud hosting options (like Atlas) made it a practical choice for future expansion. Since Tunesday’s frontend displays complex, interconnected data, for example user playlists with nested songs and artist details, GraphQL allows the client to request exactly the data it needs in a single query. This reduces overfetching and simplifies communication between the frontend and backend.
 
 On the frontend, we used Apollo Client to handle GraphQL queries and state management. Apollo integrates seamlessly with React and TypeScript, providing a strongly-typed API layer and simplifying data synchronization between the UI and the backend. Features like caching and automatic updates made the user experience smoother and more responsive, especially when favoriting songs, creating playlists, or filtering content.
 
@@ -218,17 +218,15 @@ All data fetching in Tunesday is done via Apollo Client on the frontend, which s
 
 We use Apollo Client's built-in caching and lazy loading features. For example, on the homepage and search results, we only fetch a small batch of songs at first, and load more as the user clicks "Load More". This is implemented using Apollo's `fetchMore` function, which updates the cache and merges new results with existing ones. This reduces initial load time and memory usage, and makes sure the UI stays responsive even with large datasets.
 
-We expanded our homemade song database by integrating with the Spotify API. We wrote a custom script that fetches song data from Spotify for a set of target artists, and then imports that data into our MongoDB database. This script uses the Spotify Web API to search for tracks, fetch metadata (title, artist, album, genre, cover art, audio preview URL) and store them in the same format as our existing songs. This is why some artists have more songs in the app than others, depednding on how many tracks Spotify returned for each artist and the limits of the API. The cong collection is therefore no the best, but we focused on more songs to show scalebility, rather than quality of the different songs.
+We expanded our homemade song database by integrating with the Spotify API. We wrote a custom script that fetches song data from Spotify for a set of target artists, and then imports that data into our MongoDB database. This script uses the Spotify Web API to search for tracks, fetch metadata (title, artist, album, genre, cover art, audio preview URL) and store them in the same format as our existing songs. This is why some artists have more songs in the app than others, depending on how many tracks Spotify returned for each artist and the limits of the API. The song collection is therefore not the best, but we focused on more songs to show scalability, rather than quality of the different songs.
 
 Integrating the spotify API makes it possible to show that Tunesday is dynamic and scalable, while keeping the data flow predictable and maintainable. All API calls, whether to our backend or to Spotify, are documented and grouped by feature, so future developers can easily extend the system or troubleshoot issues.
 
 ### Design
 
-In the beginning for the development, our group made a Figma with all pages and components, and their following design. This made the development process easier, as we all agreed on how the design should be early on.
+In the beginning of the development, our group made a Figma with all pages and components, and their following design. This made the development process easier, as we all agreed on how the design should be early on.
 
-In the beginning for the development, our group made a Figma with all pages and components, and their following design. This made the development process easier, as we all agreed on how the design should be early on.
-
-Link to figma: https://www.figma.com/design/DvdEKPGsG9D9JsZiWsZ2Lf/Musikk?node-id=0-1&t=rJ3ZNWXPVEpSJYhr-1
+Link to figma: <https://www.figma.com/design/DvdEKPGsG9D9JsZiWsZ2Lf/Musikk?node-id=0-1&t=rJ3ZNWXPVEpSJYhr-1>
 
 We landed on a dark and neon design because we think it matches the feel of the music world. We landed on a dark background with a neon pink color and a neon orange color on the details.The dark background lowers perceived flicker for users with photosensitivity, and keeps GPU work low on battery-powered devices. The titles and text is a warm-white color, with darker versions on less important text like the songs artist. In this way, the most important text and headers like song titles and page-titles are the most visible, while lesser important data like song-artist are more in the background.
 
@@ -236,11 +234,13 @@ We landed on a dark and neon design because we think it matches the feel of the 
 
 Our projects arcitechture is based on resuable components. We therefore tried to make simple and basic components that could easily be used several places in the project. Our most reused component is the MainButton.tsx component, which is a flexible circular icon button that can be customized with different sizes (xs, sm, md, lg), visual variants (outline, solid, outlineFill, plain), color tones (pink, orange, cream), and custom icons. It also accepts standard button props like onClick and disabled, making it easy to create consistent, accessible buttons throughout the application. In this way, we do not need to make a new button component for all the different buttons we have in our project, because they all import this basic button.
 
+For more detailed information about what each component does, please refer to the code comments in the component files themselves.
+
 #### Use of Context
 
 In our project we use one context: SideBarContext. We know use of context can be demanding for the application, but we decided that since the sidebar is keeping a lot of state, it makes sense to use a context here.
 
-## Sustainability and optimizaiton
+## Sustainability and optimization
 
 While building our application, we have carefully designed our components and architecture to be both performance-optimized and sustainable for long-term maintenance. Key strategies include:
 
@@ -271,13 +271,13 @@ To make sure our application has a universal design so most people can use it, w
 
 We also made it easy to use our features by ensuring the keyboard could be used instead of the mouse. By using TAB and the ARROW-buttons, the user can navigate through all of the app's funtionality by keyboard. The user can use the ARROWS to navigate both sideways and vertically between the songs on the main page. When a song is in focus, it is also possible to press ENTER, and the song card will open. From there, you can use TAB to navigate within the song card. By using TAB and ENTER, you can add songs to Favourites and to your playlists. To return to the main page from the song card, you can click ESCAPE. In the search field can use ENTER to search and ESCAPE to close it.
 
-Another thing we did was making sure the text is readable. We changed the font of the most important data like song title and the top 3 most listened to artists, to Sans to make it easier to read for people with for example dyslexia (https://www.dyslexiauk.co.uk/the-font-of-all-knowledge/). We ensured that the colors are at a colour that provides a good contrast to the text, so it's readable for our users. We also made sure the most important titles are bigger, like the song-category, titles and headers.
+Another thing we did was making sure the text is readable. We changed the font of the most important data like song title and the top 3 most listened to artists, to Sans to make it easier to read for people with for example dyslexia (<https://www.dyslexiauk.co.uk/the-font-of-all-knowledge/>). We ensured that the colors are at a colour that provides a good contrast to the text, so it's readable for our users. We also made sure the most important titles are bigger, like the song-category, titles and headers. In addition, we ensured pop-up text lingers for a few seconds to ensure the user has time to read the text.
 
 ## Limitations
 
 This web application includes an example implementation for handling audio download URLs, but the example links are intentionally non-functional. This is because externally hosted audio files cannot always be guaranteed to be safe or secure to download. Including real audio sources in the repository could expose users to licensing issues or potential security risks. The implementation works as intended and demonstrates the expected functionality, but due to these restrictions the example URLs cannot play any audio.
 
-## Git-use and evelopment process
+## Git-use and development process
 
 We decided early in the development process on some rules about how issues and commits should be. We started making a template for issues:
 
