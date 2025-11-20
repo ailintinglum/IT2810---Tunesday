@@ -1,10 +1,9 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@apollo/client";
 import { GET_SONGS } from "@/apollo/queries";
 import type { Song } from "@/types/Song";
 import MainButton from "./MainButton";
 import { HiChevronRight } from "react-icons/hi2";
-import { useSidebar } from "@/contexts/SidebarContext";
 
 /**
  * The SongList component da horizontally scrollable list of songs under a category header.
@@ -28,7 +27,7 @@ import { useSidebar } from "@/contexts/SidebarContext";
 type Props = {
   genre: string;
   onSelect?: (song: Song) => void;
-  loadMoreCount?: number;
+  loadMoreBatchSize?: number;
   rowIndex?: number;
   totalRows?: number;
 };
@@ -50,20 +49,21 @@ const uniqueSongsById = (songs: Song[]) => {
 export default function SongList({
   genre,
   onSelect,
-  loadMoreCount = 5,
+  loadMoreBatchSize = 7,
   rowIndex = 0,
   totalRows = 0,
 }: Props) {
-  const { isOpen } = useSidebar();
 
   // State for lazy loading
   const [loadingMore, setLoadingMore] = useState(false);
+  const [loadOperationsCount, setLoadOperationsCount] = useState(0);
+  const maxLoadOperations = 4;
 
-  // Use sidebar state to determine initial count: 7 when closed, 5 when open
-  const initialCount = isOpen ? 5 : 7;
+  // Always show 7 songs from the start
+  const initialCount = 7;
 
-  // True lazy loading with Apollo's fetchMore for this genre
-  const { data, loading, fetchMore, refetch } = useQuery(GET_SONGS, {
+  // True lazy loading with Apollo's "fetchMore" for this genre
+  const { data, loading, fetchMore } = useQuery(GET_SONGS, {
     variables: {
       first: initialCount,
       offset: 0,
@@ -72,29 +72,20 @@ export default function SongList({
     notifyOnNetworkStatusChange: true,
   });
 
-  // Update when sidebar state changes
-  useEffect(() => {
-    refetch({
-      first: initialCount,
-      offset: 0,
-      filter: { genre },
-    });
-  }, [isOpen, initialCount, genre, refetch]);
-
-  const rawSongs = (data?.songs?.songs as Song[]) || [];
+  const rawSongs = useMemo(() => (data?.songs?.songs as Song[]) || [], [data?.songs?.songs]);
   const songs = useMemo(() => uniqueSongsById(rawSongs), [rawSongs]);
   const totalCount = data?.songs?.totalCount ?? 0;
-  const hasMore = songs.length < totalCount;
+  const hasMore = songs.length < totalCount && loadOperationsCount < maxLoadOperations;
 
-  // True lazy loading function
+  // True lazy loading function that only loads more songs 4 times max
   const handleLoadMore = async () => {
-    if (loadingMore || !hasMore) return;
+    if (loadingMore || !hasMore || loadOperationsCount >= maxLoadOperations) return;
 
     setLoadingMore(true);
     try {
       await fetchMore({
         variables: {
-          first: loadMoreCount,
+          first: loadMoreBatchSize,
           offset: songs.length,
           filter: { genre },
         },
@@ -114,6 +105,9 @@ export default function SongList({
           };
         },
       });
+      
+      // Increase the load more counter
+      setLoadOperationsCount((prev) => prev + 1);
     } catch (err) {
       console.error(`Error loading more ${genre} songs:`, err);
     } finally {
