@@ -3,7 +3,7 @@ import type { SongSortMode, SongSortField } from "@/types/SongFilters";
 import { ArrowUpDown } from "lucide-react";
 
 export type SongTableColumn = "TITLE" | "ARTIST" | "ALBUM" | "GENRE";
-export type SortOption = "RELEASE_YEAR" | "A_Z";
+export type SortOption = "DEFAULT" | "A_Z";
 
 /**
  * The SongTableHeader component renders a header row of a sortable song table.
@@ -131,7 +131,7 @@ export default function SongTableHeader({
     [activeSortMode, activeSortField],
   );
 
-  const isReleaseYearActive = useCallback(
+  const isDefaultActive = useCallback(
     (column: SongTableColumn) => {
       if (column === "TITLE") {
         return activeSortMode !== "TITLE_ASC";
@@ -191,13 +191,13 @@ export default function SongTableHeader({
                 <button
                   type="button"
                   role="menuitemradio"
-                  aria-checked={isReleaseYearActive(column)}
-                  onClick={() => handleOptionClick(column, "RELEASE_YEAR")}
+                  aria-checked={isDefaultActive(column)}
+                  onClick={() => handleOptionClick(column, "DEFAULT")}
                   className={`flex w-full items-center justify-between px-4 py-2 tracking-tight font-sans text-[0.90rem] font-bold uppercase tracking-wide transition cursor-pointer rounded-lg ${
-                    isReleaseYearActive(column) ? "bg-[#2C1F26] text-[#FFF6DF]" : "hover:bg-white/5 text-[#FFF6DF]"
+                    isDefaultActive(column) ? "bg-[#2C1F26] text-[#FFF6DF]" : "hover:bg-white/5 text-[#FFF6DF]"
                   }`}
                 >
-                  <span>Release year</span>
+                  <span>Default</span>
                 </button>
                 <button
                   type="button"
