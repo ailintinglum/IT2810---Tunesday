@@ -46,6 +46,7 @@ For more information about the different releases, click here:
 - [Release 2](docs/release2.md)
 - [Release 3](docs/release3.md)
 - [Release 4](docs/release4.md)
+- [Final Release](docs/finalRelease.md)
 
 ## Technology Stack
 
@@ -116,7 +117,6 @@ The project is built with:
 
 
 #### Database
-
 
 - mongoDB 6.20.0
 
@@ -297,6 +297,14 @@ We chose MongoDB because of its document-based and schema-flexible nature, which
 
 On the frontend, we used Apollo Client to handle GraphQL queries and state management. Apollo integrates seamlessly with React and TypeScript, providing a strongly-typed API layer and simplifying data synchronization between the UI and the backend. Features like caching and automatic updates made the user experience smoother and more responsive, especially when favoriting songs, creating playlists, or filtering content.
 
+### Data Fetching and API Architecture
+
+To support this backend setup, we structured our data-fetching layer so the frontend communicates with the database only through defined GraphQL queries and mutations. Each operation, for example browsing songs, updating playlists, filtering, or favouriting goes through a dedicated resolver. This ensures consistent data shapes, predictable behaviour, and a single place to implement logic like sorting, lazy loading, duplicate removal, and validation.
+
+We also documented the entire API thoroughly. what each query or mutation does, which arguments it accepts, and what the frontend receives in return. This makes the data flow easy to understand for future developers and prevents accidental misuse of the backend. Additionally, the new API structure groups related operations together, for example all search, filtering, and sorting logic, whcih makes the system easier to extend and maintain without touching unrelated parts of the codebase.
+
+
+
 ### Design
 
 In the beginning for the development, our group made a Figma with all pages and components, and their following design. This made the development process easier, as we all agreed on how the design should be early on.
@@ -310,17 +318,10 @@ We landed on a dark and neon design because we think it matches the feel of the 
 ### Components
 
 Our projects arcitechture is based on resuable components. We therefore tried to make simple and basic components that could easily be used several places in the project. Our most reused component is the MainButton.tsx component, which is a flexible circular icon button that can be customized with different sizes (xs, sm, md, lg), visual variants (outline, solid, outlineFill, plain), color tones (pink, orange, cream), and custom icons. It also accepts standard button props like onClick and disabled, making it easy to create consistent, accessible buttons throughout the application. In this way, we do not need to make a new button component for all the different buttons we have in our project, because they all import this basic button.
-### Components
-
-Our projects arcitechture is based on resuable components. We therefore tried to make simple and basic components that could easily be used several places in the project. Our most reused component is the MainButton.tsx component, which is a flexible circular icon button that can be customized with different sizes (xs, sm, md, lg), visual variants (outline, solid, outlineFill, plain), color tones (pink, orange, cream), and custom icons. It also accepts standard button props like onClick and disabled, making it easy to create consistent, accessible buttons throughout the application. In this way, we do not need to make a new button component for all the different buttons we have in our project, because they all import this basic button.
-
-#### Use of Context
 
 #### Use of Context
 
 In our project we use one context: SideBarContext. We know use of context can be demanding for the application, but we decided that since the sidebar is keeping a lot of state, it makes sense to use a context here.
-
-## Sustainability and optimizaiton
 
 ## Sustainability and optimizaiton
 
@@ -334,20 +335,7 @@ While building our application, we have carefully designed our components and ar
 
    Our most reused component is the `MainButton.tsx`component as described underneath #Components. Without this reusable component, we would have need up to 8 more components for each button used in our project. A reusable component also makes it easier to maintain as bug fixes and improvements only need to happen in one place. So for future developers it is a lot easier to maintain 1 button file instead of potentially 20+ separate button files, it can therefore reduce a lot of potential code.
 
-1. **Memoization**
-   We use the `useMemo` hook to save values that are unnecessary to recalculate on every render. For example, in the `SongCard`component, formatting the song duration and calculating the font size based on the title length are memoized. This ensures that these computations only run when the relevant data (duration or title) changes, reducing unnecessary work for React.
-
-2. **Reuse of components**
-   In our project we used an achitecture based on reusable components that we use throughout the entire project. `SongCard.tsx` and ?`ResponsiveLayout.tsx` are examples of these reusable components. We also developed our own types such as `Song.ts` and `Playlist.ts`so we don't have to create a new type for each file with the details.
-
-   Our most reused component is the `MainButton.tsx`component as described underneath #Components. Without this reusable component, we would have need up to 8 more components for each button used in our project. A reusable component also makes it easier to maintain as bug fixes and improvements only need to happen in one place. So for future developers it is a lot easier to maintain 1 button file instead of potentially 20+ separate button files, it can therefore reduce a lot of potential code.
-
    These reusable components leads to minimal re-renders, they only compute the necessary classes based on props and they reduce the amount of CSS needed, for example all button styles are already defined once in the component and not scattered across files.
-
-3. **Caching**
-   We also use caching with Apollo Client to avoid redundant requests.
-   These reusable components leads to minimal re-renders, they only compute the necessary classes based on props and they reduce the amount of CSS needed, for example all button styles are already defined once in the component and not scattered across files.
-
 3. **Caching**
    We also use caching with Apollo Client to avoid redundant requests.
 
@@ -358,13 +346,7 @@ While building our application, we have carefully designed our components and ar
 
 5. **Design**
    Our frontend features a dark color scheme with minimal motion. This lowers perceived flicker for users with photosensitivity and keeps GPU work low on battery-powered devices. Avoiding flashy animations also means the browser redraws fewer pixels per frame, saving energy over time. Therefore, we decided to not implement more `responsive animations` when clickin the buttons, even though we got feedback on that.
-4. **True Lazy Loading**
-   Before we implemented lazy loading in our project, we used progressive disclosure where all the songs on the homepage and searchresults where loaded upfront, but hidden via CSS. Now, the True Lazy loading is using Apollo Clients `fetchMore`. This leads to around 60% reduction in initial data transfer and memory usage, because on the homepage, it doesnt fetch all songs in the database immediatly, but only fetches more when the user wishes for that. This is the same with the `Searchresultspage`
 
-   We also implemented Lazy Loading in the frontend by using `loading = "lazy"`for album covers. This cuts initial bandwidth usage and improves perceived performance.
-
-5. **Design**
-   Our frontend features a dark color scheme with minimal motion. This lowers perceived flicker for users with photosensitivity and keeps GPU work low on battery-powered devices. Avoiding flashy animations also means the browser redraws fewer pixels per frame, saving energy over time. Therefore, we decided to not implement more `responsive animations` when clickin the buttons, even though we got feedback on that.
 
 ## Web accessibility
 
@@ -380,11 +362,8 @@ This web application includes an example implementation for handling audio downl
 
 We decided early in the development process on some rules about how issues and commits should be. We started making a template for issues:
 
-
 - Category:short summary of the issue
 - For example: Feature:add-favourite-button
-
-Our template for commits were pretty much the same, only with an added field for where in the code the changes are and a longer description of the changes made:
 
 Our template for commits were pretty much the same, only with an added field for where in the code the changes are and a longer description of the changes made:
 
@@ -392,12 +371,9 @@ Our template for commits were pretty much the same, only with an added field for
 - For example: Fix(ui):Changed the font from Impact to Sans on the song titles for accessibility
 
 We later on figured that the issues template containing a category was not necessary, because often the changes are being made several places in the code. We agreed early on that code review is one of the most important things for our project, and that no pull request should be merged before another teammate reviews the code. This resulted in a very good reviewing process, and a lot of merge conflicts, bugs and mistakes were avoided.
-We later on figured that the issues template containing a category was not necessary, because often the changes are being made several places in the code. We agreed early on that code review is one of the most important things for our project, and that no pull request should be merged before another teammate reviews the code. This resulted in a very good reviewing process, and a lot of merge conflicts, bugs and mistakes were avoided.
 
-Another factor resulting in a good and effective development process are the way we decided on and used issues. After every release, we decided which issues we needed to focus on for the next release, aswell as who should be working on them, how to solve the problem and how we wanted it to look. This worked well, because now everyone was up to date about where we where in the development process and what needed to be done.
 Another factor resulting in a good and effective development process are the way we decided on and used issues. After every release, we decided which issues we needed to focus on for the next release, aswell as who should be working on them, how to solve the problem and how we wanted it to look. This worked well, because now everyone was up to date about where we where in the development process and what needed to be done.
 
 ## Use of AI
 
-We utilized AI-based tools, including Claude Sonnet 4 and ChatGPT, to enhance our efficiency and accuracy while implementing complex features. AI assistance was particularly beneficial during the initial stages of the project for exploring recommended approaches. For more information about how we have used AI in the development of this project, please see the [AI tools](docs/ai_tools.md) documentation.
 We utilized AI-based tools, including Claude Sonnet 4 and ChatGPT, to enhance our efficiency and accuracy while implementing complex features. AI assistance was particularly beneficial during the initial stages of the project for exploring recommended approaches. For more information about how we have used AI in the development of this project, please see the [AI tools](docs/ai_tools.md) documentation.
