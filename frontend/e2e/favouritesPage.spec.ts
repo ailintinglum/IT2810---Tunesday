@@ -2,6 +2,17 @@ import { expect, test } from "@playwright/test";
 import { setupGraphQLMocks } from "./utils/graphqlMock";
 import { appUrl } from "./utils/urls";
 
+/**
+ * FavouritesPage E2E test suite ensures expected behaviour remains stable.
+ *
+ * Features
+ * - Displays a list of favourite songs
+ * - Toggles the favourite status of a song
+ * - Navigates back to the home page
+ *
+ * Accessibility
+ * - Aria-labels and titles for buttons
+ */
 test.describe("FavouritesPage E2E", () => {
   test.describe("Happy paths", () => {
     test("displays favourite songs and toggles favourite status", async ({ page }) => {
@@ -54,6 +65,18 @@ test.describe("FavouritesPage E2E", () => {
             playlists: [],
           },
         }),
+        GetSongs: () => ({
+          data: {
+            songs: {
+              songs: [],
+              totalCount: 0,
+              filters: {
+                artists: [],
+                genres: [],
+              },
+            },
+          },
+        }),
         "*": () => ({ data: {} }),
       });
 
@@ -61,13 +84,22 @@ test.describe("FavouritesPage E2E", () => {
 
       await expect(page.getByRole("heading", { name: /favourites/i })).toBeVisible();
       
-      // Wait for songs to load - find by text content since buttons don't have aria-labels
-      await expect(page.getByText("Favourite Song 1")).toBeVisible();
-      await expect(page.getByText("Favourite Song 2")).toBeVisible();
+      // Wait for loading to complete - wait for "Loading…" text to disappear
+      await page.waitForFunction(
+        () => !document.body.textContent?.includes("Loading…"),
+        { timeout: 15000 }
+      );
+      
+      // Wait for the ul element to be present (song list container)
+      await page.waitForSelector('ul[aria-label="Song table list"]', { timeout: 15000 });
+      
+      // Wait for songs to be visible - use role button with name containing song title
+      await expect(page.getByRole("button", { name: /favourite song 1/i }).first()).toBeVisible({ timeout: 15000 });
+      await expect(page.getByRole("button", { name: /favourite song 2/i }).first()).toBeVisible();
 
-      // Find the button containing the first song by finding the row with the song title
-      const song1Row = page.locator('button:has-text("Favourite Song 1")').first();
-      await song1Row.click();
+      // Find the button containing the first song
+      const song1Button = page.getByRole("button", { name: /favourite song 1/i }).first();
+      await song1Button.click();
 
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();
@@ -76,8 +108,8 @@ test.describe("FavouritesPage E2E", () => {
       await unfavouriteButton.click();
 
       // Wait for the song to be removed - refetch happens automatically
-      await expect(page.getByText("Favourite Song 1")).not.toBeVisible({ timeout: 10000 });
-      await expect(page.getByText("Favourite Song 2")).toBeVisible();
+      await expect(page.getByRole("button", { name: /favourite song 1/i }).first()).not.toBeVisible({ timeout: 10000 });
+      await expect(page.getByRole("button", { name: /favourite song 2/i }).first()).toBeVisible();
     });
 
     test("navigates back to home", async ({ page }) => {
@@ -126,4 +158,3 @@ test.describe("FavouritesPage E2E", () => {
     });
   });
 });
-
