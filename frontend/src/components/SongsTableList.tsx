@@ -34,11 +34,6 @@ type Props = {
   removeButtonLabel?: string;
 };
 
-const SORTABLE_COLUMNS: SongTableColumn[] = ["TITLE", "ARTIST", "ALBUM", "GENRE"];
-
-const isSortableColumn = (value: unknown): value is SongTableColumn =>
-  typeof value === "string" && SORTABLE_COLUMNS.includes(value as SongTableColumn);
-
 const PROPERTY_MAP: Record<SongTableColumn, keyof Song> = {
   TITLE: "title",
   ARTIST: "artist",
@@ -74,20 +69,22 @@ export default function SongsTableList({
   removeButtonIcon = "x",
   removeButtonLabel = "Remove from playlist",
 }: Props) {
-  // Internal sort state mirrors external props when supplied so the caller can either fully manage sorting or not
-  const [internalSortMode, setInternalSortMode] = useState<SongSortMode>(sortMode ?? "DEFAULT");
+  // sort state mirrors props when supplied so the caller can either fully manage sorting or not
+  const [internalSortMode, setInternalSortMode] = useState<SongSortMode>(sortMode || "DEFAULT");
   const [internalSortField, setInternalSortField] = useState<SongSortField | null>(
-    sortField ?? null,
+    sortField || null,
   );
 
-  const resolvedSortMode = sortMode ?? internalSortMode;
-  const resolvedSortField = sortField ?? internalSortField ?? null;
+  const resolvedSortMode = sortMode || internalSortMode;
+  const resolvedSortField = sortField || internalSortField;
 
+  // Syncronize internal sort state with props when parent controls sorting
   useEffect(() => {
     if (sortMode !== undefined) setInternalSortMode(sortMode);
     if (sortField !== undefined) setInternalSortField(sortField);
   }, [sortMode, sortField]);
 
+  // Updates sort mode and uses internal state if parent doesn't control sorting
   const setSortModeValue = useCallback(
     (mode: SongSortMode) => {
       if (sortMode === undefined) {
@@ -98,6 +95,7 @@ export default function SongsTableList({
     [sortMode, onSortChange],
   );
 
+  // Updates sort field 
   const setSortFieldValue = useCallback(
     (field: SongSortField | null) => {
       if (sortField === undefined) {
@@ -108,6 +106,7 @@ export default function SongsTableList({
     [sortField, onSortFieldChange],
   );
 
+  // Handles column header clicks to change sorting and maps UI selections to sort state
   const handleOptionSelect = useCallback(
     (column: SongTableColumn, option: SortOption) => {
       if (option === "DEFAULT") {
@@ -137,11 +136,12 @@ export default function SongsTableList({
       return [...songs].sort((a, b) => getYear(b) - getYear(a)); // Descending: newest first
     }
 
-    const targetColumn = isSortableColumn(internalSortField)
-      ? internalSortField
-      : internalSortMode === "ALPHABETICAL"
+    const targetColumn =
+      internalSortMode === "ALPHABETICAL"
         ? "TITLE"
-        : null;
+        : internalSortField && internalSortField in PROPERTY_MAP
+          ? (internalSortField as SongTableColumn)
+          : null;
 
     if (!targetColumn) return songs;
 
@@ -221,7 +221,7 @@ export default function SongsTableList({
                       </div>
                     </span>
                     
-                    {/* Desktop layout - separate columns */}
+                    {/* Desktop layout has separate columns */}
                     <span className="hidden md:flex items-center gap-5 pr-2">
                       <img
                         src={song.cover}

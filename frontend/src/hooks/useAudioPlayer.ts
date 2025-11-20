@@ -6,7 +6,7 @@ import { LOG_PLAY } from "@/apollo/queries";
 /**
  * useAudioPlayer hides all logic needed to drive the browser Audio API.
  * It accepts a playlist and returns a tiny controller object so UI components can stay declarative.
- * The hook intentionally keeps internal state minimal: we only store booleans and ids, never the audio element.
+ * The hook intentionally keeps internal state minimal and we only store booleans and ids, never the audio element.
  *
  * @param songs - The list of songs to play from
  * @param shuffleOn - Whether shuffle mode is enabled
@@ -42,8 +42,10 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
     });
   }, [currentSong, logPlay]);
 
+  // Filter out songs without audio URLs for playback
   const songsWithAudio = useMemo(() => songs.filter((s) => s.audioUrl), [songs]);
 
+  // Generate randomized indices for shuffle mode 
   const shuffledIndices = useMemo(() => {
     if (!shuffleOn) return null;
 
@@ -55,6 +57,7 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
     return indices;
   }, [shuffleOn, songsWithAudio]);
 
+  // Create final playback order 
   const playbackQueue = useMemo(() => {
     if (shuffleOn && shuffledIndices) {
       return shuffledIndices
@@ -63,11 +66,10 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
     }
     return songsWithAudio;
   }, [shuffleOn, shuffledIndices, songsWithAudio]);
-  const queueLength =
-    (shuffleOn && shuffledIndices ? shuffledIndices.length : songsWithAudio.length) || 0;
+  const queueLength = playbackQueue.length;
 
   //Load and play the song located at the requested index.
-  //The method changes the true index whenever shuffle is active so we skip through the random order.
+  //The method changes the original index whenever shuffle is active so we shuffle through the random order
   const playSongAtIndex = useCallback(
     (index: number) => {
       if (queueLength === 0) return;
@@ -89,7 +91,8 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
       // Clear any previous error messages when playing a new song
       setErrorMessage(null);
       
-      // Make current song immediately with pink background even if it doesnt work to play the song
+      // Make current song immediately with pink background even if it doesnt work to play the song so
+      //the user know what song they are on
       setCurrentSong(songToPlay);
       setCurrentIndex(normalizedIndex);
       
@@ -97,7 +100,6 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
         .play()
         .then(() => {
           setPlaying(true);
-          // Ensure error is cleared when a song is playing
         })
         .catch((err) => {
           console.error("Couldn't start to play song:", err);
@@ -108,10 +110,13 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
     [songsWithAudio, shuffleOn, shuffledIndices, queueLength],
   );
 
-  // External controls exposed to pages. Each one delegates to playSongAtIndex so shuffle stays consistent
-  const play = useCallback(() => {
-    if (currentSong && audioRef.current) {
-      setErrorMessage(null); // Clear error when resuming playbook
+  // Toggle between play and pause states, starts first song if none selected
+  const togglePlayPause = useCallback(() => {
+    if (playing) {
+      audioRef.current?.pause();
+      setPlaying(false);
+    } else if (currentSong && audioRef.current) {
+      setErrorMessage(null);
       audioRef.current
         .play()
         .then(() => {
@@ -125,40 +130,22 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
     } else {
       playSongAtIndex(0);
     }
-  }, [currentSong, playSongAtIndex]);
+  }, [playing, currentSong, playSongAtIndex]);
 
-  const pause = useCallback(() => {
-    audioRef.current?.pause();
-    setPlaying(false);
-  }, []);
-
-  const togglePlayPause = useCallback(() => {
-    if (playing) {
-      pause();
-    } else {
-      play();
-    }
-  }, [playing, play, pause]);
-
+  // Skip to next song in the queue 
   const next = useCallback(() => {
     playSongAtIndex(currentIndex + 1);
   }, [currentIndex, playSongAtIndex]);
 
+  // Skip to previous song in the queue
   const previous = useCallback(() => {
     if (queueLength === 0) return;
     const newIndex = (currentIndex - 1 + queueLength) % queueLength;
     playSongAtIndex(newIndex);
   }, [currentIndex, queueLength, playSongAtIndex]);
 
+  // Clear any displayed error messages
   const clearError = useCallback(() => setErrorMessage(null), []);
-
-  useEffect(() => {
-    if (!currentSong || !playbackQueue?.length) return;
-    const index = playbackQueue.findIndex((song) => song.id === currentSong.id);
-    if (index >= 0 && index !== currentIndex) {
-      setCurrentIndex(index);
-    }
-  }, [playbackQueue, currentSong, currentIndex]);
 
   // Reset when songs change
   useEffect(() => {
@@ -185,7 +172,7 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
     currentSong,
     currentIndex,
     togglePlayPause,
-    // play a specific song by id (useful for single-item play controls)
+    // Find and play a specific song by its ID
     playSongById: (id: string) => {
       const idx = songsWithAudio.findIndex((s) => s.id === id);
       if (idx >= 0) playSongAtIndex(idx);

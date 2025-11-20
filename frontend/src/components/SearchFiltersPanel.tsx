@@ -30,7 +30,41 @@ type Props = {
   onClear: () => void;
   hasActiveFilters: boolean;
   className?: string;
+  error?: { message?: string } | null;
 };
+
+// Shared component for rendering individual filter option checkboxes
+function FilterOptionItem({
+  option,
+  title,
+  selected,
+  onToggle,
+}: {
+  option: FilterOption;
+  title: string;
+  selected: string[];
+  onToggle: (value: string) => void;
+}) {
+  const id = `${title}-${option.value}`;
+  const isChecked = selected.includes(option.value);
+  
+  return (
+    <label
+      htmlFor={id}
+      className="flex items-center gap-3 rounded-md px-3 py-2 text-sm bg-white/5 hover:bg-white/10 transition cursor-pointer"
+    >
+      <input
+        id={id}
+        type="checkbox"
+        checked={isChecked}
+        onChange={() => onToggle(option.value)}
+        className="h-4 w-4 accent-[#FC517C] mr-2"
+      />
+      <span className="text-[#FFF6DF]">{option.value}</span>
+      <span className="text-[#FFF6DF]/60 text-xs ml-auto">{option.count}</span>
+    </label>
+  );
+}
 
 // Renders a collapsible filter panel with search and view all functionality
 function FilterSection({
@@ -92,7 +126,7 @@ function FilterSection({
     setAllOptionsCached([]);
   }, [mainQuery, JSON.stringify(selectedArtists), JSON.stringify(selectedGenres), year, refreshKey]);
   
-  // Determine which options to display:
+  // Determine which options to display
   let options: FilterOption[];
   if (showAll) {
     // "View all" shows all cached options (or all fetched if not cached yet)
@@ -114,7 +148,7 @@ function FilterSection({
       if (aStarts && !bStarts) return -1;
       if (!aStarts && bStarts) return 1;
       
-      // If both start or both don't start, sort by count (popularity)
+      // If both start or both don't start, sort by count 
       return b.count - a.count;
     });
     
@@ -127,7 +161,7 @@ function FilterSection({
   const displayedOptions = options;
   const showTopLabel = enableViewAll && !showAll; 
   
-  // Use useMemo to optimize grouping to only recalculate when displayedOptions changes
+  // Use useMemo to optimize grouping to only recalculate when "displayedOptions" changes
   const groupedOptions = useMemo(() => {
     const groups = displayedOptions.reduce<{ letter: string; items: FilterOption[] }[]>(
       (acc, option) => {
@@ -196,6 +230,7 @@ function FilterSection({
           />
         </div>
       </header>
+
       {/*Filterpanel and search input for artist*/}
       {isOpen && (
         <>
@@ -227,7 +262,7 @@ function FilterSection({
                 </p>
               )}
               {enableViewAll && showAll ? (
-                <div id={sectionId} className="space-y-3 max-h-64 overflow-y-auto pr-1">
+                <div id={sectionId} className="space-y-3 max-h-64 overflow-y-auto pr-1 scrollbar-hide">
                   {displayedOptions.length === 0 ? (
                     <p className="text-[#FFF6DF]/60 text-sm py-3 px-2">
                       Loading all {title.toLowerCase()}...
@@ -242,55 +277,31 @@ function FilterSection({
                       <p className="text-[#FFF6DF]/60 text-xs font-semibold uppercase tracking-widest pl-1">
                         {group.letter}
                       </p>
-                      {group.items.map((option) => {
-                        const id = `${title}-${option.value}`;
-                        const isChecked = selected.includes(option.value);
-                        return (
-                          <label
-                            key={option.value}
-                            htmlFor={id}
-                            className="flex items-center gap-3 rounded-md px-3 py-2 text-sm bg-white/5 hover:bg-white/10 transition cursor-pointer"
-                          >
-                            <input
-                              id={id}
-                              type="checkbox"
-                              checked={isChecked}
-                              onChange={() => onToggle(option.value)}
-                              className="h-4 w-4 accent-[#FC517C] mr-2"
-                            />
-                            <span className="text-[#FFF6DF]">{option.value}</span>
-                            <span className="text-[#FFF6DF]/60 text-xs ml-auto">{option.count}</span>
-                          </label>
-                        );
-                      })}
+                      {group.items.map((option) => (
+                        <FilterOptionItem
+                          key={option.value}
+                          option={option}
+                          title={title}
+                          selected={selected}
+                          onToggle={onToggle}
+                        />
+                      ))}
                     </div>
                     ))
                   )}
                 </div>
               ) : (
                 <ul id={sectionId} className="space-y-1">
-                  {displayedOptions.map((option) => {
-                    const id = `${title}-${option.value}`;
-                    const isChecked = selected.includes(option.value);
-                    return (
-                      <li key={option.value}>
-                        <label
-                          htmlFor={id}
-                          className="flex items-center gap-3 rounded-md px-3 py-2 text-sm bg-white/5 hover:bg-white/10 transition cursor-pointer"
-                        >
-                          <input
-                            id={id}
-                            type="checkbox"
-                            checked={isChecked}
-                            onChange={() => onToggle(option.value)}
-                            className="h-4 w-4 accent-[#FC517C] mr-2"
-                          />
-                          <span className="text-[#FFF6DF]">{option.value}</span>
-                          <span className="text-[#FFF6DF]/60 text-xs ml-auto">{option.count}</span>
-                        </label>
-                      </li>
-                    );
-                  })}
+                  {displayedOptions.map((option) => (
+                    <li key={option.value}>
+                      <FilterOptionItem
+                        option={option}
+                        title={title}
+                        selected={selected}
+                        onToggle={onToggle}
+                      />
+                    </li>
+                  ))}
                 </ul>
               )}
             </>
@@ -313,6 +324,7 @@ export default function SearchFiltersPanel(props: Props) {
     onClear,
     hasActiveFilters,
     className = "",
+    error,
   } = props;
 
   const [refreshKey, setRefreshKey] = useState(0);
@@ -330,7 +342,7 @@ export default function SearchFiltersPanel(props: Props) {
     >
       {/*Filter panel header*/}
       <header className="flex items-center justify-between mb-4">
-        <h2 className="text-[#FFF6DF] text-xl tracking-wide">FILTER BY</h2>
+        <h2 className="text-[#FFF6DF] text-xl font-sans font-bold tracking-wide">FILTER BY</h2>
         {hasActiveFilters && (
           <MainButton
             icon={() => <RefreshCw size={20} />}
@@ -340,8 +352,14 @@ export default function SearchFiltersPanel(props: Props) {
           />
         )}
       </header>
+      {/*Error message if it cant load filters*/}
+      {error?.message ? (
+        <div className="mb-4 bg-red-900/20 border border-red-500/30 rounded text-red-400 text-sm font-sans text-center px-3 py-2">
+          Failed to load filter options
+        </div>
+      ) : null}
         
-      <section className="space-y-6 font-sans" aria-label="Available filter categories">
+      <section className="space-y-6 font-sans font-thin" aria-label="Available filter categories">
         {/*Artist filter section */}
         <FilterSection
           title="ARTISTS"

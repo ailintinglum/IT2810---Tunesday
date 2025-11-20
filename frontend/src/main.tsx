@@ -1,3 +1,5 @@
+
+
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
@@ -13,6 +15,11 @@ import { SidebarProvider } from "./contexts/SidebarContext.tsx";
 import MyPlaylists from "./pages/MyPlaylists.tsx";
 import FavouritesPage from "./pages/FavouritesPage.tsx";
 import StatsPage from "./pages/StatsPage.tsx";
+
+/**
+ * main.tsx is the entry point for bootstrapping the application.
+ * It renders the App component into the DOM
+ */
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
