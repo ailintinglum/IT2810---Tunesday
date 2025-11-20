@@ -62,12 +62,12 @@ export interface SongFilters {
 }
 
 interface SongFilterInput {
-  search?: string;
-  genre?: string;
-  artist?: string;
-  genres?: string[];
-  artists?: string[];
-  year?: number;
+  search?: string | undefined;
+  genre?: string | undefined;
+  artist?: string | undefined;
+  genres?: string[] | undefined;
+  artists?: string[] | undefined;
+  year?: number | undefined;
 }
 
 interface AggregatedFacet {
@@ -310,6 +310,90 @@ function toSong(doc: DbSong): ApiSong {
 
 export const resolvers = {
   Query: {
+    songFacets: async (
+      _parent: unknown,
+      args: { type: "artists" | "genres"; search?: string; artistNameSearch?: string; genre?: string; artist?: string; genres?: string[]; artists?: string[]; year?: number; limit?: number },
+      { songsCollection }: Context
+    ): Promise<SongFilters> => {
+      // Build base match conditions (search, year) that apply to both artist and genre facets
+      const baseMatch: Filter<DbSong> = {};
+      
+      if (args.search && args.search.trim().length > 0) {
+        const trimmed = args.search.trim();
+        baseMatch.$or = createSearchConditions(trimmed);
+      }
+      
+      if (typeof args.year === "number") {
+        baseMatch.year = args.year;
+      }
+
+      if (args.type === "artists") {
+        // For artist facets: include selected genres but not selected artists
+        const artistMatch: Filter<DbSong> = { ...baseMatch };
+        const genres = normalizeValues(args.genre, args.genres);
+        if (genres) {
+          artistMatch.genre = { $in: genres };
+        }
+        
+        let artists = await songsCollection.aggregate<AggregatedFacet>([
+          ...(Object.keys(artistMatch).length > 0 ? [{ $match: artistMatch }] : []),
+          { $group: { _id: "$artist", count: { $sum: 1 } } },
+          { $match: { _id: { $nin: [null, ""] } } },
+          { $sort: { count: -1, _id: 1 } }
+        ]).toArray();
+        
+        console.log(`🎤 Artist facets - Total artists from DB: ${artists.length}, artistNameSearch: "${args.artistNameSearch}"`);
+        
+        // Filter by artist name if artistNameSearch is provided
+        if (args.artistNameSearch && args.artistNameSearch.trim().length > 0) {
+          const searchLower = args.artistNameSearch.trim().toLowerCase();
+          const beforeFilter = artists.length;
+          artists = artists.filter(a => a._id.toLowerCase().includes(searchLower));
+          console.log(`🔍 Filtered from ${beforeFilter} to ${artists.length} artists matching "${searchLower}"`);
+          console.log(`📋 Matching artists:`, artists.slice(0, 5).map(a => a._id));
+          // When searching, return top 5 matching artists by count
+          artists = artists.slice(0, 5);
+        } else if ((args.limit ?? 5) > 20) {
+          // View all mode: sort alphabetically and limit to requested amount
+          artists = [...artists].sort((a, b) => a._id.localeCompare(b._id, 'nb', { sensitivity: 'base' }));
+          artists = artists.slice(0, args.limit);
+        } else {
+          // Normal mode: top N by count
+          artists = artists.slice(0, args.limit ?? 5);
+        }
+        return {
+          artists: artists.map(a => ({ value: a._id, count: a.count })),
+          genres: []
+        };
+      } else if (args.type === "genres") {
+        // For genre facets: include selected artists but not selected genres
+        const genreMatch: Filter<DbSong> = { ...baseMatch };
+        const artists = normalizeValues(args.artist, args.artists);
+        if (artists) {
+          genreMatch.artist = { $in: artists };
+        }
+        
+        let genres = await songsCollection.aggregate<AggregatedFacet>([
+          ...(Object.keys(genreMatch).length > 0 ? [{ $match: genreMatch }] : []),
+          { $group: { _id: "$genre", count: { $sum: 1 } } },
+          { $match: { _id: { $nin: [null, ""] } } },
+          { $sort: { count: -1, _id: 1 } }
+        ]).toArray();
+        
+        if ((args.limit ?? 5) > 20) {
+          // View all mode: sort alphabetically and limit to requested amount
+          genres = [...genres].sort((a, b) => a._id.localeCompare(b._id, 'nb', { sensitivity: 'base' }));
+          genres = genres.slice(0, args.limit);
+        } else {
+          genres = genres.slice(0, args.limit ?? 5);
+        }
+        return {
+          artists: [],
+          genres: genres.map(g => ({ value: g._id, count: g.count }))
+        };
+      }
+      return { artists: [], genres: [] };
+    },
     // Core listing resolver: applies text filters, sorting and returns facets + totals.
     songs: async (
       _parent: unknown,

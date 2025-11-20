@@ -150,6 +150,19 @@ export const typeDefs = /* GraphQL */ `
       sortMode: SongSortMode = BEST_MATCH
     ): SongsConnection!
 
+    # Facet query for filter panel
+    songFacets(
+      type: String!
+      search: String
+      artistNameSearch: String
+      genre: String
+      artist: String
+      genres: [String!]
+      artists: [String!]
+      year: Int
+      limit: Int
+    ): SongFilterOptions!
+
     # Load every playlist with resolved song references.
     playlists: [Playlist!]!
     # Look up a playlist via its unique name.
