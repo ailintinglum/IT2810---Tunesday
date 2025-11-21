@@ -11,8 +11,11 @@ node_modules
 dist
 dist-ssr
 *.local
+
+# Testing
 __snapshots__
 coverage
+test-results
 
 # Editor directories and files
 .vscode/*

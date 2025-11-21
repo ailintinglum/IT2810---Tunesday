@@ -1,5 +1,5 @@
 import { useQuery } from "@apollo/client";
-import { GET_SONGS } from "../apollo/queries";
+import { GET_SONGS } from "@/apollo/queries";
 import type { Song } from "@/types/Song";
 import type {
   SongFilterInput,
@@ -13,7 +13,7 @@ type UseSongsArgs = {
   first?: number;
   offset?: number;
   filter?: SongFilterInput;
-  sortMode?: SongSortMode;  
+  sortMode?: SongSortMode;
   sort?: SongSortInput;
 };
 

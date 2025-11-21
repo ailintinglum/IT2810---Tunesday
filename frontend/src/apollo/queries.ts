@@ -71,7 +71,7 @@ export const GET_STATS = gql`
       cover
     }
 
-    listeningTimelineThisMonth {
+    listeningTimelineToday {
       time
       totalListenSec
     }
@@ -125,6 +125,26 @@ export const ADD_SONG_TO_PLAYLIST = gql`
   }
 `;
 
+export const DELETE_PLAYLIST = gql`
+  mutation DeletePlaylist($id: ID!) {
+    deletePlaylist(id: $id) {
+      id
+      name
+    }
+  }
+`;
+
+export const REMOVE_SONG_FROM_PLAYLIST = gql`
+  mutation RemoveSongFromPlaylist($playlistId: ID!, $songId: ID!) {
+    removeSongFromPlaylist(playlistId: $playlistId, songId: $songId) {
+      id
+      name
+      songIds
+      createdAt
+    }
+  }
+`;
+
 export const LOG_PLAY = gql`
   mutation LogPlay($songId: ID!, $durationSec: Int!) {
     logPlay(songId: $songId, durationSec: $durationSec)
@@ -152,6 +172,37 @@ export const GET_PLAYLIST_BY_NAME = gql`
   }
 `;
 
+export const GET_SONG_FACETS = gql`
+  query GetSongFacets(
+    $type: String!
+    $search: String
+    $artistNameSearch: String
+    $artists: [String!]
+    $genres: [String!]
+    $year: Int
+    $limit: Int
+  ) {
+    songFacets(
+      type: $type
+      search: $search
+      artistNameSearch: $artistNameSearch
+      artists: $artists
+      genres: $genres
+      year: $year
+      limit: $limit
+    ) {
+      artists {
+        value
+        count
+      }
+      genres {
+        value
+        count
+      }
+    }
+  }
+`;
+
 export function useMonthlyStats() {
   const { data, loading, error } = useQuery(GET_STATS, {
     fetchPolicy: "cache-and-network",
@@ -160,7 +211,7 @@ export function useMonthlyStats() {
   return {
     topSong: data?.topSongThisMonth ?? null,
     topArtists: data?.topArtistsThisMonth ?? [],
-    timeline: data?.listeningTimelineThisMonth ?? [],
+    timeline: data?.listeningTimelineToday ?? [],
     loading,
     error,
   };

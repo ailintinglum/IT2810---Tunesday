@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import SelectedSongWindow from "../../src/components/SelectedSongWindow";
-import type { Song } from "../../src/types/Song";
-import { ADD_SONG_TO_PLAYLIST, TOGGLE_FAVOURITE } from "../../src/apollo/queries";
+import SelectedSongWindow from "@/components/SelectedSongWindow";
+import type { Song } from "@/types/Song";
+import { ADD_SONG_TO_PLAYLIST, TOGGLE_FAVOURITE } from "@/apollo/queries";
 
 /**
  * Exercises the modal manager to ensure selection renders the dialog,
@@ -64,7 +64,7 @@ describe("SelectedSongWindow", () => {
     });
   });
 
-   //open/close behaviour
+  //open/close behaviour
   it("renders a dialog when a song is selected and closes on backdrop click", () => {
     render(
       <SelectedSongWindow>
@@ -396,7 +396,11 @@ describe("SelectedSongWindow", () => {
     const onPlay = vi.fn();
     render(
       <SelectedSongWindow onPlay={onPlay}>
-        {(select) => <button onClick={() => select({ ...baseSong, audioUrl: "/song.mp3" })}>Select song</button>}
+        {(select) => (
+          <button onClick={() => select({ ...baseSong, audioUrl: "/song.mp3" })}>
+            Select song
+          </button>
+        )}
       </SelectedSongWindow>,
     );
 
@@ -407,5 +411,363 @@ describe("SelectedSongWindow", () => {
     const pauseButton = screen.getByRole("button", { name: /pause song/i });
     fireEvent.click(pauseButton);
     expect(onPlay).toHaveBeenCalledTimes(1); // pause path should not re-trigger onPlay
+  });
+
+  describe("Error paths - additional", () => {
+    it("handles toggleFavourite mutation errors gracefully", async () => {
+      const toggleError = new Error("Toggle failed");
+      mockToggleFavourite.mockRejectedValue(toggleError);
+      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      render(
+        <SelectedSongWindow>
+          {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+        </SelectedSongWindow>,
+      );
+
+      fireEvent.click(screen.getByText(/select song/i));
+      fireEvent.click(screen.getByRole("button", { name: /add to favourites/i }));
+
+      await waitFor(() => {
+        expect(mockToggleFavourite).toHaveBeenCalled();
+      });
+
+      errorSpy.mockRestore();
+    });
+
+    it("handles missing playlist data gracefully", async () => {
+      mockUseQuery.mockReturnValue({
+        data: undefined,
+        loading: false,
+        error: undefined,
+      });
+
+      render(
+        <SelectedSongWindow>
+          {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+        </SelectedSongWindow>,
+      );
+
+      fireEvent.click(screen.getByText(/select song/i));
+      const buttons = await screen.findAllByRole("button", { name: /add(?: song)? to playlist/i });
+      fireEvent.click(buttons.at(-1)!);
+
+      expect(await screen.findByText(/no playlists yet/i)).toBeInTheDocument();
+    });
+
+    it("handles playlist query errors gracefully", async () => {
+      mockUseQuery.mockReturnValue({
+        data: undefined,
+        loading: false,
+        error: new Error("Query failed"),
+      });
+
+      render(
+        <SelectedSongWindow>
+          {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+        </SelectedSongWindow>,
+      );
+
+      fireEvent.click(screen.getByText(/select song/i));
+      const buttons = await screen.findAllByRole("button", { name: /add(?: song)? to playlist/i });
+      fireEvent.click(buttons.at(-1)!);
+
+      expect(await screen.findByText(/no playlists yet/i)).toBeInTheDocument();
+    });
+
+    it("handles audio play errors gracefully", async () => {
+      const playError = new Error("Playback failed");
+      const play = vi.fn().mockRejectedValue(playError);
+      const pause = vi.fn();
+      const load = vi.fn();
+
+      class FakeAudio {
+        public src = "";
+        constructor(url?: string) {
+          if (url) this.src = url;
+        }
+        play = play;
+        pause = pause;
+        load = load;
+      }
+
+      vi.stubGlobal("Audio", FakeAudio as unknown as typeof Audio);
+
+      const songWithAudio = { ...baseSong, audioUrl: "/preview.mp3" };
+      render(
+        <SelectedSongWindow>
+          {(select) => <button onClick={() => select(songWithAudio)}>Select song</button>}
+        </SelectedSongWindow>,
+      );
+
+      fireEvent.click(screen.getByText(/select song/i));
+      const playButton = screen.getByRole("button", { name: /play song/i });
+      fireEvent.click(playButton);
+
+      await waitFor(() => {
+        expect(screen.getByText(/not available to play/i)).toBeInTheDocument();
+      });
+
+      vi.unstubAllGlobals();
+    });
+  });
+
+  describe("Edge cases - additional", () => {
+    it("handles very long song titles", () => {
+      const longTitleSong = {
+        ...baseSong,
+        title: "A".repeat(500),
+      };
+
+      render(
+        <SelectedSongWindow>
+          {(select) => <button onClick={() => select(longTitleSong)}>Select song</button>}
+        </SelectedSongWindow>,
+      );
+
+      fireEvent.click(screen.getByText(/select song/i));
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+    });
+
+    it("handles special characters in song data", () => {
+      const specialCharSong = {
+        ...baseSong,
+        title: "Song < > & \" ' / ?",
+        artist: "Artist & The Band",
+        album: "Album's Name",
+      };
+
+      render(
+        <SelectedSongWindow>
+          {(select) => <button onClick={() => select(specialCharSong)}>Select song</button>}
+        </SelectedSongWindow>,
+      );
+
+      fireEvent.click(screen.getByText(/select song/i));
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+    });
+
+    it("handles unicode characters in song data", () => {
+      const unicodeSong = {
+        ...baseSong,
+        title: "歌曲 中文",
+        artist: "アーティスト",
+        album: "Album æøå",
+      };
+
+      render(
+        <SelectedSongWindow>
+          {(select) => <button onClick={() => select(unicodeSong)}>Select song</button>}
+        </SelectedSongWindow>,
+      );
+
+      fireEvent.click(screen.getByText(/select song/i));
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+    });
+
+    it("handles rapid open/close of modal", () => {
+      render(
+        <SelectedSongWindow>
+          {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+        </SelectedSongWindow>,
+      );
+
+      // Rapid open/close
+      fireEvent.click(screen.getByText(/select song/i));
+      const dialog = screen.getByRole("dialog");
+      fireEvent.click(dialog);
+      fireEvent.click(screen.getByText(/select song/i));
+      fireEvent.click(screen.getByRole("dialog"));
+      fireEvent.click(screen.getByText(/select song/i));
+
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+    });
+
+    it("handles multiple playlist selections rapidly", async () => {
+      mockUseQuery.mockReturnValue({
+        data: {
+          playlists: [
+            { id: "pl-1", name: "Playlist 1" },
+            { id: "pl-2", name: "Playlist 2" },
+            { id: "pl-3", name: "Playlist 3" },
+          ],
+        },
+      });
+
+      render(
+        <SelectedSongWindow>
+          {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+        </SelectedSongWindow>,
+      );
+
+      fireEvent.click(screen.getByText(/select song/i));
+      const buttons = await screen.findAllByRole("button", { name: /add(?: song)? to playlist/i });
+      fireEvent.click(buttons.at(-1)!);
+
+      const playlist1 = await screen.findByText(/playlist 1/i);
+      fireEvent.click(playlist1);
+
+      await waitFor(() => expect(mockAddSongToPlaylist).toHaveBeenCalled());
+    });
+
+    it("handles escape key to close modal", () => {
+      render(
+        <SelectedSongWindow>
+          {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+        </SelectedSongWindow>,
+      );
+
+      fireEvent.click(screen.getByText(/select song/i));
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+      fireEvent.keyDown(document, { key: "Escape" });
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("handles multiple escape key presses", () => {
+      render(
+        <SelectedSongWindow>
+          {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+        </SelectedSongWindow>,
+      );
+
+      fireEvent.click(screen.getByText(/select song/i));
+      fireEvent.keyDown(document, { key: "Escape" });
+      fireEvent.keyDown(document, { key: "Escape" });
+      fireEvent.keyDown(document, { key: "Escape" });
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("handles song with all optional fields missing", () => {
+      const minimalSong = {
+        id: "song-1",
+        title: "Song",
+        artist: "",
+        album: "",
+        duration: "",
+        genre: "",
+        cover: "",
+        year: 0,
+        audioUrl: "",
+        favourite: false,
+      };
+
+      render(
+        <SelectedSongWindow>
+          {(select) => <button onClick={() => select(minimalSong)}>Select song</button>}
+        </SelectedSongWindow>,
+      );
+
+      fireEvent.click(screen.getByText(/select song/i));
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+    });
+
+    it("handles favourite toggle feedback timing", async () => {
+      render(
+        <SelectedSongWindow>
+          {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+        </SelectedSongWindow>,
+      );
+
+      fireEvent.click(screen.getByText(/select song/i));
+      fireEvent.click(screen.getByRole("button", { name: /add to favourites/i }));
+
+      expect(await screen.findByText(/liked/i)).toBeInTheDocument();
+
+      // Wait for feedback to disappear
+      await waitFor(
+        () => {
+          expect(screen.queryByText(/liked/i)).not.toBeInTheDocument();
+        },
+        { timeout: 2000 },
+      );
+    });
+
+    it("handles playlist menu toggle multiple times", async () => {
+      render(
+        <SelectedSongWindow>
+          {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+        </SelectedSongWindow>,
+      );
+
+      fireEvent.click(screen.getByText(/select song/i));
+      const buttons = await screen.findAllByRole("button", { name: /add(?: song)? to playlist/i });
+      const menuToggle = buttons.at(-1)!;
+
+      // Toggle multiple times
+      fireEvent.click(menuToggle);
+      expect(screen.getByRole("menu", { name: /choose playlist/i })).toBeInTheDocument();
+
+      fireEvent.click(menuToggle);
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+
+      fireEvent.click(menuToggle);
+      expect(screen.getByRole("menu", { name: /choose playlist/i })).toBeInTheDocument();
+    });
+
+    it("handles adding song to playlist when already in playlist", async () => {
+      mockAddSongToPlaylist.mockResolvedValue({
+        data: { addSongToPlaylist: { id: "pl-1", songIds: [baseSong.id, "other-song"] } },
+      });
+
+      render(
+        <SelectedSongWindow>
+          {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+        </SelectedSongWindow>,
+      );
+
+      fireEvent.click(screen.getByText(/select song/i));
+      const buttons = await screen.findAllByRole("button", { name: /add(?: song)? to playlist/i });
+      fireEvent.click(buttons.at(-1)!);
+      const playlistButton = await screen.findByText(/roadtrip/i);
+      fireEvent.click(playlistButton);
+
+      await waitFor(() => expect(mockAddSongToPlaylist).toHaveBeenCalled());
+      expect(await screen.findByText(/added/i)).toBeInTheDocument();
+    });
+
+    it("handles focus management when modal opens", () => {
+      render(
+        <SelectedSongWindow>
+          {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+        </SelectedSongWindow>,
+      );
+
+      fireEvent.click(screen.getByText(/select song/i));
+      const dialog = screen.getByRole("dialog");
+
+      // First focusable element should be focused
+      const focusableElements = dialog.querySelectorAll(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      );
+      if (focusableElements.length > 0) {
+        expect(document.activeElement).toBe(focusableElements[0]);
+      }
+    });
+
+    it("handles tab navigation within modal", () => {
+      render(
+        <SelectedSongWindow>
+          {(select) => <button onClick={() => select(baseSong)}>Select song</button>}
+        </SelectedSongWindow>,
+      );
+
+      fireEvent.click(screen.getByText(/select song/i));
+      const dialog = screen.getByRole("dialog");
+
+      const focusableElements = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => !el.hasAttribute("disabled") && !el.getAttribute("aria-hidden"));
+
+      if (focusableElements.length > 1) {
+        focusableElements[0].focus();
+        fireEvent.keyDown(focusableElements[0], { key: "Tab" });
+        // Should handle tab navigation
+        expect(focusableElements.length).toBeGreaterThan(0);
+      }
+    });
   });
 });

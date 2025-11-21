@@ -1,11 +1,11 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-// Define types for size, variant, and tone of the MainButton
+// Defines types for size, variant, and tone of the MainButton
 type MainButtonSize = "xs" | "sm" | "md" | "lg";
 type MainButtonVariant = "outline" | "solid" | "outlineFill" | "plain";
 type MainButtonTone = "pink" | "orange" | "cream";
 
-// Define the type for the icon render function
+// Defines the type for the icon render function
 type IconRenderer = (iconSize: number) => ReactNode;
 
 /**
@@ -71,9 +71,9 @@ const toneVariantClasses: Record<MainButtonTone, Partial<Record<MainButtonVarian
  * The MainButton component is the shared circular button primitive used across the interface.
  *
  * Features:
- * - Accepts `size`, `variant`, and `tone` props so product buttons can share layout while expressing different hierarchies.
- * - Requires an `icon` render function that receives the calculated icon size, keeping glyphs crisp at every dimension.
- * - Forwards standard button attributes and class overrides, making it easy to compose accessible, styled controls.
+ * - Accepts `size`, `variant`, and `tone` props so product buttons can share layout while expressing different hierarchies
+ * - Requires an `icon` render function that receives the calculated icon size, keeping glyphs crisp at every dimension
+ * - Forwards standard button attributes and class overrides, making it easy to compose accessible, styled controls
  */
 export function MainButton({
   icon,
@@ -93,6 +93,7 @@ export function MainButton({
   const iconSize = iconSizeOverride ?? mappedIconSize;
   const variantClass = toneVariantClasses[tone]?.[variant] ?? toneVariantClasses.pink.outline ?? "";
 
+  //For keyboard users
   const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     if (onKeyDown) {
       onKeyDown(event);

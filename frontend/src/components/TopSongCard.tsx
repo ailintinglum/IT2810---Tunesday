@@ -8,7 +8,7 @@ interface TopSongCardProps {
  * by showing the songs cover image, title and artist.
  *
  * Features:
- * - alternative text for cover images for accessibility, for exampe alt={song.title}.
+ * - Alternative text for cover images for accessibility, for exampe alt={song.title}.
  *
  * @param song - The top song statistics to display
  * @returns A card layout showing the song's cover image, title, and artist
@@ -20,7 +20,7 @@ export function TopSongCard({ song }: TopSongCardProps) {
       aria-label={`${song.title} by ${song.artist}`}
     >
       <figure className="h-30 w-30 rounded-md overflow-hidden bg-neutral-700 flex-shrink-0 shadow-lg">
-        {song.cover ? (
+        {song.cover ? ( //Displayes the songs cover, artist and title
           <img src={song.cover} alt={song.title} className="h-full w-full object-cover" />
         ) : null}
       </figure>

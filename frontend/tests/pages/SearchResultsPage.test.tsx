@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import SearchResultsPage from "../../src/pages/SearchResultsPage";
-import type { Song } from "../../src/types/Song";
+import SearchResultsPage from "@/pages/SearchResultsPage";
+import type { Song } from "@/types/Song";
 
 /**
  * Tests for the SearchResultsPage that verifies that it reads the query from the URL,
@@ -17,7 +17,7 @@ const mockUseNavigate = vi.fn();
 const songsTableSpy = vi.fn();
 const filtersPanelSpy = vi.fn();
 
-vi.mock("../../src/hooks/useSearchFilters", () => ({
+vi.mock("@/hooks/useSearchFilters", () => ({
   useSearchFilters: (...args: Parameters<typeof mockUseSearchFilters>) =>
     mockUseSearchFilters(...args),
 }));
@@ -39,12 +39,12 @@ vi.mock("react-router-dom", async (importOriginal) => {
   };
 });
 
-vi.mock("../../src/components/ResponsiveLayout", () => ({
+vi.mock("@/components/ResponsiveLayout", () => ({
   __esModule: true,
   default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
-vi.mock("../../src/components/MainButton", () => ({
+vi.mock("@/components/MainButton", () => ({
   __esModule: true,
   default: ({
     onClick,
@@ -69,7 +69,7 @@ vi.mock("../../src/components/MainButton", () => ({
   ),
 }));
 
-vi.mock("../../src/components/SearchField", () => ({
+vi.mock("@/components/SearchField", () => ({
   __esModule: true,
   default: ({ onOpenChange }: { onOpenChange?: (open: boolean) => void }) => (
     <button type="button" onClick={() => onOpenChange?.(true)}>
@@ -78,7 +78,7 @@ vi.mock("../../src/components/SearchField", () => ({
   ),
 }));
 
-vi.mock("../../src/components/SearchFiltersPanel", () => ({
+vi.mock("@/components/SearchFiltersPanel", () => ({
   __esModule: true,
   default: (props: unknown) => {
     filtersPanelSpy(props);
@@ -86,16 +86,16 @@ vi.mock("../../src/components/SearchFiltersPanel", () => ({
   },
 }));
 
-vi.mock("../../src/components/SelectedSongWindow", () => ({
+vi.mock("@/components/SelectedSongWindow", () => ({
   __esModule: true,
   default: ({ children }: { children: (select: (song: Song) => void) => React.ReactNode }) => (
     <div>{children(vi.fn())}</div>
   ),
 }));
 
-vi.mock("../../src/components/SongsTableList", () => ({
+vi.mock("@/components/SongsTableList", () => ({
   __esModule: true,
-  default: (props: any) => {
+  default: (props: Record<string, unknown>) => {
     songsTableSpy(props);
     return <div data-testid="songs-table" />;
   },
@@ -156,7 +156,7 @@ describe("SearchResultsPage", () => {
     expect(songsTableSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         songs: sampleSongs,
-        sortMode: "BEST_MATCH",
+        sortMode: "DEFAULT",
         sortField: null,
       }),
     );
@@ -166,10 +166,10 @@ describe("SearchResultsPage", () => {
     render(<SearchResultsPage />);
 
     const firstCall = songsTableSpy.mock.calls[0][0];
-    act(() => firstCall.onSortChange?.("TITLE_ASC"));
+    act(() => firstCall.onSortChange?.("ALPHABETICAL"));
 
     const latestCall = songsTableSpy.mock.calls.at(-1)?.[0];
-    expect(latestCall.sortMode).toBe("TITLE_ASC");
+    expect(latestCall.sortMode).toBe("ALPHABETICAL");
   });
 
   it("wires filter data into SearchFiltersPanel", () => {
@@ -238,10 +238,7 @@ describe("SearchResultsPage", () => {
     await waitFor(() => expect(fetchMore).toHaveBeenCalled());
     const [firstCall] = fetchMore.mock.calls;
     const { updateQuery } = (firstCall?.[0] || {}) as {
-      updateQuery: (
-        previousResult: unknown,
-        context: { fetchMoreResult?: unknown },
-      ) => unknown;
+      updateQuery: (previousResult: unknown, context: { fetchMoreResult?: unknown }) => unknown;
     };
     expect(updateQuery).toBeTypeOf("function");
     const previousResult = {
@@ -297,7 +294,8 @@ describe("SearchResultsPage", () => {
 
   it("hides the main content when the mobile search field opens", () => {
     render(<SearchResultsPage />);
-    fireEvent.click(screen.getByRole("button", { name: /open search/i }));
+    const buttons = screen.getAllByRole("button", { name: /open search/i });
+    fireEvent.click(buttons[0]); // Click the first one (mobile)
 
     const main = document.querySelector("main");
     expect(main).toHaveClass("opacity-0");
@@ -310,7 +308,7 @@ describe("SearchResultsPage", () => {
     const view = render(<SearchResultsPage />);
     const firstProps = songsTableSpy.mock.calls.at(-1)?.[0];
     act(() => {
-      firstProps.onSortChange?.("TITLE_ASC");
+      firstProps.onSortChange?.("ALPHABETICAL");
       firstProps.onSortFieldChange?.("title");
     });
 
@@ -318,7 +316,7 @@ describe("SearchResultsPage", () => {
     view.rerender(<SearchResultsPage />);
 
     const latestProps = songsTableSpy.mock.calls.at(-1)?.[0];
-    expect(latestProps.sortMode).toBe("BEST_MATCH");
+    expect(latestProps.sortMode).toBe("DEFAULT");
     expect(latestProps.sortField).toBeNull();
   });
 
@@ -342,5 +340,24 @@ describe("SearchResultsPage", () => {
     render(<SearchResultsPage />);
     fireEvent.click(screen.getByRole("button", { name: /go back to homepage/i }));
     expect(mockUseNavigate).toHaveBeenCalledWith("/");
+  });
+
+  it("forwards GraphQL errors to the songs table when the query fails", () => {
+    const error = { message: "Server exploded" };
+    mockUseQuery.mockReturnValue({
+      data: undefined,
+      loading: false,
+      error,
+      fetchMore: vi.fn(),
+    });
+
+    render(<SearchResultsPage />);
+
+    expect(songsTableSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        songs: [],
+        error,
+      }),
+    );
   });
 });

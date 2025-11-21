@@ -9,6 +9,7 @@ export type SongCardProps = {
   album?: string;
   duration?: number;
   coverUrl?: string;
+  coverSize?: "default" | "compact";
   onClick?: () => void;
   className?: string;
   isFavorited?: boolean;
@@ -19,7 +20,7 @@ export type SongCardProps = {
 };
 
 /**
- * formatDuration converts seconds into a human-readable string format.
+ * formatDuration converts seconds into a readable string format
  * @param seconds - The duration in seconds
  * @returns A formatted string representing the duration
  */
@@ -63,12 +64,6 @@ function getTitleFontSize(title: string) {
  * when the favourite button i clicked, it does not activate the clickevent for the rest of
  * the
  *
- * Optimization and sustainability
- *  - formattedDuration and titleFontSized is memoized to avoid recalculating duration
- * and font size on every render unless the 'duration' or 'title' props changes.
- *  - handleFavouriteClick is memoized to prevent creating a new function on every
- * render, which improves performance when this component is used.
- *
  * Accessibility
  *  - The card has role="button" to indicate it's clickable.
  *  - The favourite button has its own click handler to ensure proper interaction.
@@ -90,6 +85,7 @@ export default function SongCard({
   album,
   duration,
   coverUrl,
+  coverSize = "default",
   onClick,
   className = "",
   isFavorited = false,
@@ -107,7 +103,7 @@ export default function SongCard({
   /**
    * handleFavoriteClick
    * Stop event propagation so clicking the favorite icon does not trigger the card's
-   * onClick (which might open a modal or navigate)
+   * onClick
    */
   const handleFavoriteClick = useCallback(
     (e: React.MouseEvent) => {
@@ -116,8 +112,6 @@ export default function SongCard({
     },
     [onFavoriteClick],
   );
-  const favouriteAriaLabel = isFavorited ? "Remove from favourites" : "Add to favourites";
-
   const handleCardKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLElement>) => {
       if (!onClick) return;
@@ -129,23 +123,18 @@ export default function SongCard({
     [onClick],
   );
 
-  // Render the SongCard component
   return (
     <article
       role="button"
       tabIndex={0}
       onClick={onClick}
       onKeyDown={handleCardKeyDown}
-      className={[
-        // base layout and visual styling
-        "relative w-full max-w-3xl rounded-3xl bg-[#06181E] text-[#FFF6DF]",
-        "shadow-xl ring-1 ring-black/10 transition focus-visible:outline-none focus-visible:ring-[#FF7C2B] focus-visible:ring-4",
-        "px-10 py-8 text-left",
-        className,
-      ].join(" ")}
+      //basic layout and visual
+      className={`relative w-full max-w-3xl rounded-3xl bg-[#06181E] text-[#FFF6DF] shadow-xl ring-1 ring-black/10 transition focus-visible:outline-none focus-visible:ring-[#FF7C2B] focus-visible:ring-4 px-10 py-8 text-left ${className}`}
     >
+      {/*Favourites-button*/}
       <MainButton
-        aria-label={favouriteAriaLabel}
+        aria-label={isFavorited ? "Remove from favourites" : "Add to favourites"}
         aria-pressed={isFavorited}
         onClick={handleFavoriteClick}
         className="absolute top-4 right-4 z-20 transition-transform duration-200 hover:scale-110 cursor-pointer"
@@ -165,8 +154,10 @@ export default function SongCard({
         )}
       />
 
-      {/* Cover area: preserve aspect ratio and hide broken images gracefully */}
-      <figure className="relative rounded-xl overflow-hidden bg-neutral-800/70 aspect-square mb-6 cursor-default">
+      {/* preserves good ratio and hide broken images */}
+      <figure
+        className={`relative rounded-xl overflow-hidden bg-neutral-800/70 aspect-square mb-6 cursor-default ${coverSize === "compact" ? "max-w-68 mx-auto w-full" : ""}`}
+      >
         {coverUrl ? (
           <img
             src={coverUrl}
@@ -184,17 +175,17 @@ export default function SongCard({
       {/* Title and artist centered for strong visual focus */}
       <header className="text-center">
         <h2
-          className={`${titleFontSize} cursor-default font-sans uppercase font-extrabold text-[#FFF6DF] tracking-wide min-h-[3rem] flex items-center justify-center`}
+          className={`${titleFontSize} cursor-default font-sans uppercase font-extrabold text-[#FFF6DF] tracking-wide min-h-12 flex items-center justify-center`}
         >
           {title}
         </h2>
-        {artist ? (
+        {artist && (
           <p className="cursor-default font-sans text-xl text-[#FFF6DF]/80 mt-1">{artist}</p>
-        ) : null}
+        )}
       </header>
 
       <div className="relative mt-6 mb-4 h-0.5 bg-[#FC517C] rounded-full">
-        {actionSlot ? (
+        {actionSlot && (
           <div
             className={
               actionSlotClassName ??
@@ -203,7 +194,7 @@ export default function SongCard({
           >
             {actionSlot}
           </div>
-        ) : null}
+        )}
       </div>
 
       <section className="text-lg" aria-label="Song metadata">
@@ -219,7 +210,7 @@ export default function SongCard({
         </dl>
       </section>
 
-      {footerSlot ? <div className="mt-4 flex justify-center">{footerSlot}</div> : null}
+      {footerSlot && <div className="mt-4 flex justify-center">{footerSlot}</div>}
     </article>
   );
 }

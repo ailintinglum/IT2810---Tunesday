@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import SongsTableList from "../../src/components/SongsTableList";
-import type { Song } from "../../src/types/Song";
+import SongsTableList from "@/components/SongsTableList";
+import type { Song } from "@/types/Song";
 
 /**
  * Covers list rendering, local sorting, and active-row highlighting for the tabular view.
@@ -40,10 +40,10 @@ describe("SongsTableList", () => {
     expect(screen.getByText(/loading/i)).toBeInTheDocument();
 
     rerender(<SongsTableList songs={[]} error={{ message: "Boom" }} />);
-    expect(screen.getByText(/error: boom/i)).toBeInTheDocument();
+    expect(screen.getByText(/failed to load songs from database/i)).toBeInTheDocument();
 
     rerender(<SongsTableList songs={[]} />); // fall through to empty-state copy
-    expect(screen.getByText(/no songs found/i)).toBeInTheDocument();
+    expect(screen.getByText(/no songs available yet/i)).toBeInTheDocument();
   });
 
   it("sorts songs locally when selecting A-Z on the title column", () => {

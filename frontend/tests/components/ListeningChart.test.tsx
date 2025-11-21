@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ListeningChart, addSecondsIfValid, isValidHour } from "../../src/components/ListeningChart";
+import { ListeningChart, addSecondsIfValid, isValidHour } from "@/components/ListeningChart";
 
 /**
  * Validates that the chart aggregates listening data correctly and
@@ -22,7 +22,13 @@ vi.mock("recharts", () => {
     CartesianGrid: passthrough,
     XAxis: passthrough,
     YAxis: passthrough,
-    Tooltip: ({ children, formatter }: { children?: ReactNode; formatter?: (value: number) => unknown }) => {
+    Tooltip: ({
+      children,
+      formatter,
+    }: {
+      children?: ReactNode;
+      formatter?: (value: number) => unknown;
+    }) => {
       tooltipProps.formatter = formatter;
       return <>{children}</>;
     },

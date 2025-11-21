@@ -14,7 +14,8 @@
     "lint:fix": "npm run lint -- --fix",
     "format": "prettier --write \"src/**/*.{ts,tsx}\" \"tests/**/*.ts\" \"vitest.config.ts\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"tests/**/*.ts\" \"vitest.config.ts\"",
-    "prepare": "husky"
+    "prepare": "husky",
+    "import:spotify": "ts-node --skip-project --compiler-options '{\"module\":\"commonjs\"}' scripts/spotifyImport.ts"
   },
   "keywords": [],
   "author": "",

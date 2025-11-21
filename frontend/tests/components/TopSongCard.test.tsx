@@ -1,9 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { TopSongCard } from "../../src/components/TopSongCard";
+import { TopSongCard } from "@/components/TopSongCard";
 
 /**
- * Tests TopSongCard rendering with props and verifies snapshot consistency.
+ * Comprehensive test suite for TopSongCard covering:
+ * - Happy paths: normal rendering with all props
+ * - Error paths: missing data, invalid props
+ * - Edge cases: special characters, very long text, image load failures
  */
 
 describe("TopSongCard", () => {

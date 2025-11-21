@@ -8,21 +8,24 @@ interface TopArtistsListProps {
 }
 
 /**
- * The TopArtist component renders a list of the top listened to artists in a compact, visually organized layout.
+ * The TopArtist component renders a list of the 3 top listened to artists in a compact, visually organized layout.
  * Each of the artists is displayed with their cover image and name.
  * If a cover image is missing, a placeholder text is shown.
  *
  * Features:
- * - Each image has a alt text using the artists name for screen readers for accessibility.
+ * - Each image has an alt text using the artists name for screen readers for accessibility.
  *
  * @param artists - Array of artist statistics to display
  * @returns A grid layout of top artists with their cover images and names
  */
 export function TopArtistsList({ artists }: TopArtistsListProps) {
+  // Filter out null/undefined entries to prevent crashes
+  const validArtists = artists.filter((artistStat) => artistStat != null);
+
   return (
     <section className="flex flex-row flex-wrap gap-14 ml-3" aria-label="Top artists">
       {/*Maps each artist to show cover img and name*/}
-      {artists.map((artistStat, idx) => (
+      {validArtists.map((artistStat, idx) => (
         <article
           key={idx}
           className="flex flex-col items-center w-[90px]"

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import SongTableHeader from "../../src/components/SongTableHeader";
+import SongTableHeader from "@/components/SongTableHeader";
 
 /**
  * Keeps the sortable header UX stable by checking menu toggles,
@@ -12,7 +12,7 @@ describe("SongTableHeader", () => {
     const onOptionSelect = vi.fn();
     render(
       <SongTableHeader
-        activeSortMode="BEST_MATCH"
+        activeSortMode="DEFAULT"
         activeSortField={null}
         onOptionSelect={onOptionSelect}
       />,
@@ -27,7 +27,7 @@ describe("SongTableHeader", () => {
   it("closes the menu when clicking outside", () => {
     render(
       <SongTableHeader
-        activeSortMode="TITLE_ASC"
+        activeSortMode="ALPHABETICAL"
         activeSortField="ARTIST"
         onOptionSelect={() => {}}
       />,
@@ -43,7 +43,7 @@ describe("SongTableHeader", () => {
   it("matches snapshot with active sort mode", () => {
     const { container } = render(
       <SongTableHeader
-        activeSortMode="TITLE_ASC"
+        activeSortMode="ALPHABETICAL"
         activeSortField="TITLE"
         onOptionSelect={() => {}}
       />,

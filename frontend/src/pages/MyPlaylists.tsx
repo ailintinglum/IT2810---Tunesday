@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Home } from "lucide-react";
-import PlaylistCreateSection from "../components/PlaylistCreateSection";
+import { Plus, Home, X } from "lucide-react";
+import PlaylistCreateSection from "@/components/PlaylistCreateSection";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
-import type { Playlist } from "@/types/Playlist";
-import { GET_PLAYLISTS, CREATE_PLAYLIST } from "@/apollo/queries";
-import { useMutation, useQuery } from "@apollo/client";
 import MainButton from "@/components/MainButton";
+import type { Playlist } from "@/types/Playlist";
+import { GET_PLAYLISTS, CREATE_PLAYLIST, DELETE_PLAYLIST } from "@/apollo/queries";
+import { useMutation, useQuery, ApolloError } from "@apollo/client";
 
 /**
- * MyPlaylists is the page that shows all the user's playlists.
- * It uses the query GET_PLAYLISTS to get the data from the backend.
+ * MyPlaylists is the page that shows all the user's playlists instead of the sidebar when using
+ * mobile screens. It uses the query GET_PLAYLISTS to get the data from the backend.
  *
  * Features
  * - Displays a list of the user's playlists
@@ -23,12 +23,10 @@ import MainButton from "@/components/MainButton";
 export default function MyPlaylists() {
   // State for managing playlist creation form visibility
   const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
 
   // navigate function for routing to playlist pages
   const navigate = useNavigate();
-
-  // Function to navigate to home page
-  const goHome = () => navigate("/");
 
   // Class names for the home button styling, used in the className tag for the MainButton component. Hidden on mobile screens, otherwise displayed in the top right corner
   const homeButtonClassName = [
@@ -41,29 +39,74 @@ export default function MyPlaylists() {
   // Fetch playlists from the server
   const { data, loading, error } = useQuery(GET_PLAYLISTS);
 
-  // Mutation to create a new playlist
-  const [createPlaylist] = useMutation(CREATE_PLAYLIST, {
-    refetchQueries: [{ query: GET_PLAYLISTS }],
-  });
+  const refetchQueries = [{ query: GET_PLAYLISTS }];
+  const [createPlaylist] = useMutation(CREATE_PLAYLIST, { refetchQueries });
+  const [deletePlaylist] = useMutation(DELETE_PLAYLIST, { refetchQueries });
 
   /**
    * handleAddPlaylist - handles adding a new playlist
-   *
    * @param name - the name of the new playlist
    */
   async function handleAddPlaylist(name: string) {
-    await createPlaylist({ variables: { input: { name } } });
-    setCreating(false);
+    try {
+      setCreateError(null);
+      const result = await createPlaylist({ variables: { input: { name } } });
+
+      // Check for GraphQL errors even if mutation didn't throw
+      if (result.errors && result.errors.length > 0) {
+        const message = result.errors[0].message;
+        setCreateError(message);
+        return;
+      }
+
+      setCreating(false);
+    } catch (error: unknown) {
+      let message = "Failed to create playlist";
+
+      // Handle Apollo GraphQL errors
+      if (error instanceof ApolloError) {
+        message =
+          error.graphQLErrors?.[0]?.message ||
+          error.networkError?.message ||
+          error.message ||
+          message;
+      } else if (error && typeof error === "object" && "message" in error) {
+        message = String(error.message);
+      }
+
+      setCreateError(message);
+    }
   }
 
-  // Map playlists to the component's state
-  const playlists: Playlist[] = data?.playlists ?? [];
+  /**
+   * handleDeletePlaylist handles deleting a playlist
+   * @param playlistId - the ID of the playlist to delete
+   * @param playlistName - the name of the playlist (for confirmation)
+   */
+  async function handleDeletePlaylist(
+    playlistId: string,
+    playlistName: string,
+    e: React.MouseEvent,
+  ) {
+    e.stopPropagation(); // Prevent navigation to playlist when clicking delete
 
+    if (confirm(`Are you sure you want to delete the playlist "${playlistName}"?`)) {
+      try {
+        await deletePlaylist({ variables: { id: playlistId } });
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : "Network error";
+        alert(`Failed to delete playlist: ${message}`);
+      }
+    }
+  }
+
+  //Renders content
   return (
-    <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] font-bold pb-20 md:pb-0">
-      <aside className="fixed top-4 right-4 z-50 hidden md:block" aria-label="Navigate home">
+    <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] font-bold pb-20">
+      <aside className="fixed top-4 right-4 z-50 hidden lg:block" aria-label="Navigate home">
+        {/*Homebutton*/}
         <MainButton
-          onClick={goHome}
+          onClick={() => navigate("/")}
           aria-label="Go back to homepage"
           title="Back to homepage"
           size="lg"
@@ -75,20 +118,22 @@ export default function MyPlaylists() {
           icon={(iconSize) => <Home size={iconSize} />}
         />
       </aside>
-      <main className="w-full py-8 px-4" aria-labelledby="my-playlists-heading">
+      <main className="w-full py-8 px-4 overflow-x-hidden" aria-labelledby="my-playlists-heading">
         {/* Header med tittel og knapp side ved side */}
-        <header className="flex items-center gap-4 mb-6">
+        <header className="flex w-full flex-wrap items-center justify-between gap-3 mb-6 border-b border-[#FC517C]/30 pb-3">
           <h1
             id="my-playlists-heading"
-            className="whitespace-nowrap leading-relaxed md:leading-none font-extrabold tracking-wide md:tracking-wide text-xl sm:text-2xl md:text-3xl lg:text-3xl text-[#FFF6DF]"
+            className="flex-1 min-w-0 whitespace-nowrap text-3xl leading-tight tracking-wide font-extrabold tracking-wide text-[#FFF6DF]"
+            style={{ fontSize: "clamp(2.5rem, 10vw, 5rem)" }}
           >
-            MY PLAYLIST
+            MY PLAYLISTS
           </h1>
+          {/*Create playlist button*/}
           {!creating && (
             <MainButton
               onClick={() => setCreating(true)}
               aria-label="Create playlist"
-              className="shrink-0 -mt-1"
+              className="shrink-0 -mt-1 h-8 w-8 md:h-10 md:w-10 font-thin"
               size="xs"
               tone="orange"
               variant="outlineFill"
@@ -100,31 +145,52 @@ export default function MyPlaylists() {
         <PlaylistCreateSection
           creating={creating}
           onAdd={handleAddPlaylist}
-          onCancel={() => setCreating(false)}
+          onCancel={() => {
+            setCreating(false);
+            setCreateError(null);
+          }}
+          error={createError || undefined}
         />
 
-        {loading && <p className="text-[#FFF6DF]/70">Loading playlists...</p>}
-        {error && <p className="text-red-400">Failed to load playlists</p>}
+        {loading && <p className="text-[#FFF6DF]/70 font-sans">Loading playlists...</p>}
+        {error && (
+          <div className="bg-red-900/20 border border-red-500/30 rounded text-red-400 text-sm font-sans text-center px-3 py-2">
+            Failed to load playlists from database
+          </div>
+        )}
 
         <ul className="space-y-2 mt-6 w-full">
-          {playlists.map((playlist) => (
-            <li
-              key={playlist.id}
-              className="flex items-center gap-3 p-3 rounded bg-[#232628] hover:bg-[#2E3335] cursor-pointer transition w-full"
-              onClick={() => navigate(`/playlist/custom/${encodeURIComponent(playlist.name)}`)}
-            >
-              {playlist.songs?.[0]?.cover ? (
-                <img
-                  src={playlist.songs[0].cover}
-                  alt={`${playlist.name} cover`}
-                  className="w-10 h-10 rounded object-cover"
-                />
-              ) : (
-                <span className="w-10 h-10 bg-[#444] rounded flex items-center justify-center text-xl text-[#FFF6DF] font-bold">
-                  {playlist.name[0]?.toUpperCase()}
-                </span>
-              )}
-              <span className="text-lg text-[#FFF6DF] font-semibold">{playlist.name}</span>
+          {(data?.playlists ?? []).map((playlist: Playlist) => (
+            <li key={playlist.id}>
+              <div className="group flex items-center font-sans gap-3 p-3 rounded  bg-[#232628] hover:bg-[#2E3335] cursor-pointer transition w-full relative">
+                <button
+                  type="button"
+                  className="flex items-center gap-3 flex-1 min-w-0 font-medium"
+                  onClick={() => navigate(`/playlist/custom/${encodeURIComponent(playlist.name)}`)}
+                >
+                  {playlist.songs?.[0]?.cover ? (
+                    <img
+                      src={playlist.songs[0].cover}
+                      alt={`${playlist.name} cover`}
+                      className="w-10 h-10 rounded object-cover"
+                    />
+                  ) : (
+                    <span className="w-10 h-10 bg-[#444] rounded flex items-center justify-center text-xl text-[#FFF6DF] font-bold">
+                      {playlist.name[0]?.toUpperCase()}
+                    </span>
+                  )}
+                  <span className="text-lg text-[#FFF6DF]">{playlist.name}</span>
+                </button>
+                <button
+                  type="button"
+                  className="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity p-1 hover:bg-red-500/20 rounded text-red-400 hover:text-red-300 shrink-0"
+                  aria-label={`Delete playlist ${playlist.name}`}
+                  title={`Delete playlist ${playlist.name}`}
+                  onClick={(e) => handleDeletePlaylist(playlist.id, playlist.name, e)}
+                >
+                  <X size={24} />
+                </button>
+              </div>
             </li>
           ))}
         </ul>

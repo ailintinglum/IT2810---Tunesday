@@ -16,7 +16,7 @@ beforeEach(() => {
 
 // Helper function that mocks the sidebar state (open/closed) and renders the layout
 async function renderWithIsOpen(isOpen: boolean) {
-  vi.doMock("../../src/contexts/SidebarContext", () => ({
+  vi.doMock("@/contexts/SidebarContext", () => ({
     useSidebar: () => ({
       isOpen,
       setIsOpen: vi.fn(),
@@ -25,7 +25,7 @@ async function renderWithIsOpen(isOpen: boolean) {
   }));
 
   // Import after mocking so the mock is applied correctly
-  const { default: ResponsiveLayout } = await import("../../src/components/ResponsiveLayout");
+  const { default: ResponsiveLayout } = await import("@/components/ResponsiveLayout");
   return render(
     <ResponsiveLayout>
       <div>content</div>
@@ -38,14 +38,14 @@ describe("ResponsiveLayout", () => {
     const { container } = await renderWithIsOpen(true);
     const el = container.firstElementChild as HTMLElement;
     expect(el).toHaveClass("ml-0");
-    expect(el).toHaveClass("xl:ml-56");
+    expect(el).toHaveClass("lg:ml-56");
   });
 
   it("applies correct responsive margins when sidebar is closed", async () => {
     const { container } = await renderWithIsOpen(false);
     const el = container.firstElementChild as HTMLElement;
     expect(el).toHaveClass("ml-0");
-    expect(el).toHaveClass("xl:ml-8");
+    expect(el).toHaveClass("lg:ml-8");
   });
 
   it("matches snapshot when sidebar is open", async () => {

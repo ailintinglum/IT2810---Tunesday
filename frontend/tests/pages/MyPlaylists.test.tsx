@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import MyPlaylists from "../../src/pages/MyPlaylists";
+import MyPlaylists from "@/pages/MyPlaylists";
 /**
  * MyPlaylists page test suite ensures expected behaviour remains stable.
  */
@@ -26,12 +26,12 @@ vi.mock("react-router-dom", async (importOriginal) => {
   };
 });
 
-vi.mock("../../src/components/ResponsiveLayout", () => ({
+vi.mock("@/components/ResponsiveLayout", () => ({
   __esModule: true,
   default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
-vi.mock("../../src/components/MainButton", () => ({
+vi.mock("@/components/MainButton", () => ({
   __esModule: true,
   default: ({
     onClick,
@@ -49,23 +49,38 @@ vi.mock("../../src/components/MainButton", () => ({
   ),
 }));
 
-vi.mock("../../src/components/PlaylistCreateSection", () => ({
+vi.mock("@/components/PlaylistCreateSection", () => ({
   __esModule: true,
-  default: ({ creating, onAdd }: { creating: boolean; onAdd: (name: string) => void }) => (
+  default: ({
+    creating,
+    onAdd,
+    error,
+    onCancel,
+  }: {
+    creating: boolean;
+    onAdd: (name: string) => void;
+    error?: string;
+    onCancel?: () => void;
+  }) => (
     <div data-testid="create-section">
+      {error ? <p role="alert">{error}</p> : null}
       {creating && <button onClick={() => onAdd("New Playlist")}>submit playlist</button>}
+      {creating && <button onClick={onCancel}>cancel</button>}
     </div>
   ),
 }));
 
 describe("MyPlaylists", () => {
   const createPlaylistMock = vi.fn(async () => ({}));
+  const deletePlaylistMock = vi.fn(async () => ({}));
 
   beforeEach(() => {
     mockUseQuery.mockReset();
     mockUseMutation.mockReturnValue([createPlaylistMock, {}]);
     createPlaylistMock.mockClear();
+    deletePlaylistMock.mockClear();
     mockNavigate.mockReset();
+    vi.restoreAllMocks();
   });
 
   it("renders playlists and navigates when a row is clicked", () => {
@@ -119,6 +134,89 @@ describe("MyPlaylists", () => {
         }),
       ),
     );
+  });
+
+  it("surfaces GraphQL mutation errors when creating", async () => {
+    createPlaylistMock.mockResolvedValueOnce({ errors: [{ message: "duplicate" }] });
+    mockUseMutation.mockReturnValue([createPlaylistMock, {}]);
+    mockUseQuery.mockReturnValue({ data: { playlists: [] }, loading: false, error: undefined });
+
+    render(<MyPlaylists />);
+    fireEvent.click(screen.getByRole("button", { name: /create playlist/i }));
+    fireEvent.click(screen.getByText("submit playlist"));
+
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("duplicate"));
+  });
+
+  it("handles network errors when creating", async () => {
+    const apolloError = Object.assign(new Error("bad network"), {
+      graphQLErrors: [],
+      networkError: new Error("offline"),
+    });
+    createPlaylistMock.mockRejectedValueOnce(apolloError);
+    mockUseMutation.mockReturnValue([createPlaylistMock, {}]);
+    mockUseQuery.mockReturnValue({ data: { playlists: [] }, loading: false, error: undefined });
+
+    render(<MyPlaylists />);
+    fireEvent.click(screen.getByRole("button", { name: /create playlist/i }));
+    fireEvent.click(screen.getByText("submit playlist"));
+
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("bad network"));
+  });
+
+  it("cancels creation and clears error", async () => {
+    mockUseQuery.mockReturnValue({ data: { playlists: [] }, loading: false, error: undefined });
+    render(<MyPlaylists />);
+
+    fireEvent.click(screen.getByRole("button", { name: /create playlist/i }));
+    const submitButton = await screen.findByText("submit playlist");
+    fireEvent.click(submitButton);
+    const cancelButton = screen.getByText("cancel");
+    fireEvent.click(cancelButton);
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("deletes a playlist after confirmation", async () => {
+    mockUseMutation
+      .mockReturnValueOnce([createPlaylistMock, {}])
+      .mockReturnValueOnce([deletePlaylistMock, {}]);
+    mockUseQuery.mockReturnValue({
+      data: { playlists: [{ id: "1", name: "Focus", songs: [] }] },
+      loading: false,
+      error: undefined,
+    });
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
+
+    render(<MyPlaylists />);
+    fireEvent.click(screen.getByLabelText(/delete playlist focus/i));
+
+    await waitFor(() =>
+      expect(deletePlaylistMock).toHaveBeenCalledWith({ variables: { id: "1" } }),
+    );
+    confirmSpy.mockRestore();
+  });
+
+  it("alerts when delete playlist fails", async () => {
+    mockUseMutation
+      .mockReturnValueOnce([createPlaylistMock, {}])
+      .mockReturnValueOnce([deletePlaylistMock, {}]);
+    deletePlaylistMock.mockRejectedValueOnce(new Error("remove failed"));
+    mockUseQuery.mockReturnValue({
+      data: { playlists: [{ id: "1", name: "Focus", songs: [] }] },
+      loading: false,
+      error: undefined,
+    });
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
+
+    render(<MyPlaylists />);
+    fireEvent.click(screen.getByLabelText(/delete playlist focus/i));
+
+    await waitFor(() =>
+      expect(alertSpy).toHaveBeenCalledWith("Failed to delete playlist: remove failed"),
+    );
+    alertSpy.mockRestore();
   });
 
   it("matches snapshot with playlists", () => {

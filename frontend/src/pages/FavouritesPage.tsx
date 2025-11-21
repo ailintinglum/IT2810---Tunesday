@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Home } from "lucide-react";
-import { useQuery } from "@apollo/client";
-import { GET_FAVOURITES } from "@/apollo/queries";
+import { useQuery, useMutation } from "@apollo/client";
+import { GET_FAVOURITES, TOGGLE_FAVOURITE } from "@/apollo/queries";
 import ResponsiveLayout from "@/components/ResponsiveLayout";
 import MainButton from "@/components/MainButton";
 import SelectedSongWindow from "@/components/SelectedSongWindow";
@@ -9,7 +10,7 @@ import SongsTableList from "@/components/SongsTableList";
 import type { Song } from "@/types/Song";
 
 /**
- * FavouritesPage is the page that shows all the users favourited songs.
+ * FavouritesPage is the page that shows all the users favourited songs by using the SongTableList component.
  * It uses the query GET_FAVOURITES to get the data from the backend.
  *
  * Features
@@ -23,6 +24,9 @@ import type { Song } from "@/types/Song";
 export default function FavouritesPage() {
   // navigate function for routing to home page
   const navigate = useNavigate();
+
+  // Error state for unfavorite operations
+  const [unfavoriteError, setUnfavoriteError] = useState<string | null>(null);
 
   // Function to navigate to home page
   const goHome = () => navigate("/");
@@ -40,6 +44,22 @@ export default function FavouritesPage() {
     fetchPolicy: "cache-and-network",
   });
 
+  // toggling favourite status
+  const [toggleFavourite] = useMutation(TOGGLE_FAVOURITE, {
+    refetchQueries: [{ query: GET_FAVOURITES }],
+  });
+
+  // Handler for unfavoriting a song
+  const handleUnfavorite = async (song: Song) => {
+    try {
+      setUnfavoriteError(null);
+      await toggleFavourite({ variables: { id: song.id } });
+    } catch (error) {
+      console.error("Error unfavoriting song:", error);
+      setUnfavoriteError("Failed to unfavorite song");
+    }
+  };
+
   // Extract favourite songs from the query data
   const favouriteSongs: Song[] = data?.favouriteSongs ?? [];
 
@@ -48,7 +68,7 @@ export default function FavouritesPage() {
     //A styled MainButton is also rendered to give the user a way to navigate back to the home page,
     //just like all other pages except the homepage (App.tsx) have.
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF]">
-      <aside className="fixed top-4 right-4 z-50 hidden md:block" aria-label="Navigate home">
+      <aside className="fixed top-4 right-4 z-50 hidden lg:block" aria-label="Navigate home">
         <MainButton
           onClick={goHome}
           aria-label="Go back to homepage"
@@ -63,14 +83,18 @@ export default function FavouritesPage() {
         />
       </aside>
 
-      <main className="mx-auto w-full max-w-7xl px-3 py-2 md:px-12 md:py-8" aria-labelledby="favourites-heading">
-        <h1
+      <main
+        className="mx-auto w-full max-w-7xl px-3 py-2 md:px-12 md:py-8"
+        aria-labelledby="favourites-heading"
+      >
+        <h1 //title of the page
           id="favourites-heading"
-          className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl"
+          className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl md:pb-8"
         >
           FAVOURITES
         </h1>
 
+        {/*Displayes the favourited songs with the reusable SongTableList component*/}
         <SelectedSongWindow>
           {(onSelect) => (
             <SongsTableList
@@ -78,19 +102,21 @@ export default function FavouritesPage() {
               loading={loading}
               error={error}
               onSelect={onSelect}
-              className="mt-6"
+              className="mt-6 [&_span:nth-child(2)]:pl-0 [&_span:nth-child(3)]:pl-4 [&_span:nth-child(4)]:pl-7 [&_span:nth-child(5)]:pl-10"
+              emptyStateMessage="You haven't added any favourite songs yet."
+              showRemoveButton={true}
+              onRemoveSong={handleUnfavorite}
+              removeButtonIcon="heart"
+              removeButtonLabel="Unfavorite"
             />
           )}
         </SelectedSongWindow>
 
-        {!loading && favouriteSongs.length === 0 && (
-          <p className="mt-12 text-center text-2xl text-[#FFF6DF]/70">
-            You haven't added any favourite songs yet ❤️
-          </p>
-        )}
-
-        {error && (
-          <p className="text-red-400 text-lg font-mono mt-6">{String(error.message)}</p>
+        {/*Design for the error box when not able to unfavourite a song*/}
+        {unfavoriteError && (
+          <div className="mt-6 p-2 bg-red-900/20 border border-red-500/30 rounded text-red-400 text-sm font-sans text-center">
+            {unfavoriteError}
+          </div>
         )}
       </main>
     </ResponsiveLayout>

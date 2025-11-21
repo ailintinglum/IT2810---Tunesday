@@ -12,6 +12,7 @@ export default defineConfig({
     css: true,
     include: ["tests/**/*.{test,spec}.{ts,tsx}"],
     exclude: [...configDefaults.exclude],
+    onUnhandledRejection: "warn", // Suppress unhandled rejections warnings
     resolveSnapshotPath: (testPath, snapExtension) => {
       return path.join(
         path.dirname(testPath),

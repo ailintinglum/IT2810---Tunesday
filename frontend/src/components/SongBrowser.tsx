@@ -1,5 +1,5 @@
 import SongList from "@/components/SongList";
-import type { Song } from "../types/Song";
+import type { Song } from "@/types/Song";
 import React from "react";
 
 /**
@@ -12,10 +12,22 @@ interface SongBrowserProps {
   className?: string;
 }
 
-// Define the genres we want to display on the homepage - matches actual database genres
-const HOMEPAGE_GENRES = ["Pop", "Rock", "EDM", "Alternative", "Indie", "Pop Rock", "Hip-Hop"];
+// Define the genres we want to display on the homepage and matches actual database genres
+const HOMEPAGE_GENRES = [
+  "Pop",
+  "Rock",
+  "EDM",
+  "Alternative",
+  "Indie",
+  "Pop Rock",
+  "Hip-Hop",
+  "Electronic",
+  "Reggaeton",
+  "J-Pop",
+  "K-Pop",
+];
 
-// Memoized SongList to prevent unnecessary re-renders
+// Memoized SongList to prevent unnecessary rerenders
 const MemoizedSongList = React.memo(SongList);
 
 /**
@@ -28,13 +40,12 @@ const MemoizedSongList = React.memo(SongList);
  */
 export default function SongBrowser({ onSelect, className = "" }: SongBrowserProps) {
   // Render the SongBrowser component with genre-based SongLists
-  // Render the SongBrowser component with genre-based SongLists
   return (
     <section
       className={["flex flex-col items-start w-full text-left", className].join(" ")}
       aria-label="Song browser by genre"
     >
-      {/* Render one SongList per genre - each will lazy load its own data */}
+      {/* Render one SongList per genre where each will lazy load its own songs */}
       {HOMEPAGE_GENRES.map((genre, rowIndex) => (
         <MemoizedSongList
           key={genre}

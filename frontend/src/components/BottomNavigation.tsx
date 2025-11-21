@@ -2,7 +2,8 @@ import { Home, ListMusic, Heart, BarChart, Search } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 /**
- * Bottom navigation bar component for mobile devices
+ * Bottom navigation bar component for mobile devices and all screens smaller than a computer,
+ * instead of using the sidebar component.
  * Contains buttons for Home, Playlists, Search, Favourites, and Statistics
  * Each button navigates to the respective page when clicked
  *
@@ -14,6 +15,7 @@ export default function BottomNavigation() {
   const location = useLocation();
   const navigate = useNavigate();
 
+  //Navigation and buttons
   const navItems = [
     {
       label: "Home",
@@ -38,13 +40,13 @@ export default function BottomNavigation() {
     {
       label: "Statistics",
       icon: <BarChart size={25} />,
-      path: "/stats",
+      path: "/statistics",
     },
   ];
 
   return (
     // Render the bottom navigation bar
-    <nav className="fixed bottom-0 left-0 w-full bg-[#121415] border-t border-[#FC517C] py-2 z-50 xl:hidden">
+    <nav className="fixed bottom-0 left-0 w-full bg-[#121415] border-t border-[#FC517C] py-2 z-50 lg:hidden">
       <ul className="flex justify-around items-center">
         {navItems.map((item) => (
           <li key={item.label}>

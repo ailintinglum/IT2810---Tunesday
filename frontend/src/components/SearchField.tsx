@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, X } from "lucide-react";
 
@@ -18,19 +18,21 @@ interface SearchFieldProps {
  *    - Enter: triggers search
  *    - Escape: closes the search field
  *  - Closes automatically when clicking outside the compoent.
- *  - Uses "useNavigate" from react-router to navigate
+ *
  *  - Responsive design:
  *    - The searchbar becomes fullscreen on mobiles.
- *
- * Accessibility:
- *  - Uses aria-lable and title attributes on buttons
  *
  */
 export default function SearchField({ onOpenChange }: SearchFieldProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
-  const searchRef = useRef<HTMLElement | null>(null);
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    handleSearch();
+  };
 
   const handleOpen = () => {
     setIsOpen(true);
@@ -45,6 +47,7 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
     }
   };
 
+  //For keyboard users
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
       handleSearch();
@@ -53,11 +56,11 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
     }
   };
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setIsOpen(false);
     setSearchQuery("");
     onOpenChange?.(false);
-  };
+  }, [onOpenChange]);
 
   // Close when clicking outside
   useEffect(() => {
@@ -74,13 +77,14 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isOpen]);
+  }, [isOpen, handleClose]);
 
+  //Render content
   return (
-    <section className="flex items-center mr-4" ref={searchRef} aria-label="Song search controls">
+    <div className="flex items-center mr-4" ref={searchRef} aria-label="Song search controls">
       {/*If the searchfield is closed, it looks like this. 
 			It imports the Search icon from the Lucide-React library.*/}
-      {isOpen === false && (
+      {!isOpen && (
         <button
           onClick={handleOpen}
           className="mr-1 -mt-13 text-[#FFF6DF] hover:text-[#FF7C2B] md:p-2 cursor-pointer"
@@ -93,15 +97,12 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
 
       {/*if searchfield is open, it looks like this. 
 			It imports the Search and X icons from the lucide-react Library*/}
-      {isOpen === true && (
+      {isOpen && (
         <>
           {/* Mobile fullscreen searchbar */}
           <form
             role="search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSearch();
-            }}
+            onSubmit={handleFormSubmit}
             className={`fixed top-0 left-0 w-full z-50 bg-[#121415] flex items-center gap-2 px-4 py-3 transition-all duration-200 ${
               isOpen ? "translate-y-0" : "-translate-y-full"
             } md:hidden`}
@@ -136,10 +137,7 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
           <form
             role="search"
             className="hidden md:flex items-center space-x-2 -mt-10"
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSearch();
-            }}
+            onSubmit={handleFormSubmit}
           >
             <label htmlFor="desktop-song-search" className="relative block">
               <span className="sr-only">Search for songs</span>
@@ -165,10 +163,9 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
                 <X size={20} />
               </button>
             </label>
-
           </form>
         </>
       )}
-    </section>
+    </div>
   );
 }

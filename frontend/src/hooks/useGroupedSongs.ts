@@ -1,5 +1,5 @@
 import { useQuery } from "@apollo/client";
-import { GET_SONGS } from "../apollo/queries";
+import { GET_SONGS } from "@/apollo/queries";
 import type { Song } from "@/types/Song";
 import type {
   SongFilterInput,
@@ -7,6 +7,7 @@ import type {
   SongSortMode,
   SongSortInput,
 } from "@/types/SongFilters";
+import { useMemo } from "react";
 
 // Arguments for useGroupedSongs hook
 type UseGroupedSongsArgs = {
@@ -17,10 +18,16 @@ type UseGroupedSongsArgs = {
   sort?: SongSortInput;
 };
 
-/** Custom hook to fetch and group songs by genre
+/**
+ * The useGroupedSongs component is a custom React hook that groups songs by a specified property (artist, album, genre).
+ * It returns an object where each key is a group value and the value is an array of songs in that group.
+ * The hook automatically updates the grouping whenever the input songs or groupBy property changes.
  *
- * @return An object containing songs, grouped songs, total count, filters, loading state, error state, and refetch function
+ * Params:
+ *   - songs: Array of Song objects to group
+ *   - groupBy: Property name to group by (e.g., 'artist', 'album', 'genre')
  */
+
 export const useGroupedSongs = ({
   first = 100,
   offset = 0,
@@ -39,16 +46,20 @@ export const useGroupedSongs = ({
   });
 
   // Extract songs from the query data
-  const songs = (data?.songs?.songs as Song[]) || [];
+  const songs = useMemo(() => (data?.songs?.songs as Song[]) || [], [data?.songs?.songs]);
 
   // Group songs by genre
-  const groupedSongs = songs.reduce(
-    (acc, song) => {
-      const key = song.genre;
-      (acc[key] ||= []).push(song);
-      return acc;
-    },
-    {} as Record<string, Song[]>,
+  const groupedSongs = useMemo(
+    () =>
+      songs.reduce(
+        (acc, song) => {
+          const key = song.genre;
+          (acc[key] ||= []).push(song);
+          return acc;
+        },
+        {} as Record<string, Song[]>,
+      ),
+    [songs],
   );
 
   return {
