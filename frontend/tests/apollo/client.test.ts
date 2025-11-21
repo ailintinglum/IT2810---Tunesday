@@ -7,7 +7,8 @@ import { __testables } from "@/apollo/client";
  * - Error paths: error logging, edge cases
  * - Edge cases: various environment configurations, pagination merging
  */
-const { normalisePath, resolvePort, computeGraphQLUri, logLinkErrors, mergeSongPages } = __testables;
+const { normalisePath, resolvePort, computeGraphQLUri, logLinkErrors, mergeSongPages } =
+  __testables;
 
 type Env = ImportMeta["env"];
 
@@ -30,17 +31,17 @@ describe("apollo client helpers", () => {
 
   describe("Happy paths", () => {
     it("normalises paths to ensure a single leading slash and falls back to /graphql", () => {
-    expect(normalisePath(undefined)).toBe("/graphql");
-    expect(normalisePath("")).toBe("/graphql");
-    expect(normalisePath("   ")).toBe("/graphql");
+      expect(normalisePath(undefined)).toBe("/graphql");
+      expect(normalisePath("")).toBe("/graphql");
+      expect(normalisePath("   ")).toBe("/graphql");
       expect(normalisePath("stats")).toBe("/stats");
       expect(normalisePath("/songs")).toBe("/songs");
     });
 
     it("resolves the configured port unless production forces the default", () => {
-    const nonProdEnv = baseEnv();
-    nonProdEnv.VITE_GRAPHQL_PORT = " 4000 ";
-    expect(resolvePort(nonProdEnv)).toBe("4000");
+      const nonProdEnv = baseEnv();
+      nonProdEnv.VITE_GRAPHQL_PORT = " 4000 ";
+      expect(resolvePort(nonProdEnv)).toBe("4000");
 
       const prodEnv = baseEnv();
       prodEnv.PROD = true;
@@ -87,11 +88,11 @@ describe("apollo client helpers", () => {
 
   describe("Error paths", () => {
     it("logs GraphQL and network errors via the shared handler", () => {
-    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-    logLinkErrors({
-      graphQLErrors: [{ message: "boom" } as never],
-      networkError: new Error("offline"),
-    });
+      const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+      logLinkErrors({
+        graphQLErrors: [{ message: "boom" } as never],
+        networkError: new Error("offline"),
+      });
       expect(spy).toHaveBeenCalledWith("[GraphQL]", [{ message: "boom" }]);
       expect(spy).toHaveBeenCalledWith("[Network]", expect.anything());
       spy.mockRestore();
@@ -132,11 +133,11 @@ describe("apollo client helpers", () => {
 
   describe("Edge cases", () => {
     it("falls back to a relative URI when there is no window in production", () => {
-    const env = baseEnv();
-    env.DEV = false;
-    env.PROD = true;
-    env.VITE_GRAPHQL_PORT = "";
-    env.VITE_GRAPHQL_PATH = "/graph";
+      const env = baseEnv();
+      env.DEV = false;
+      env.PROD = true;
+      env.VITE_GRAPHQL_PORT = "";
+      env.VITE_GRAPHQL_PATH = "/graph";
 
       expect(computeGraphQLUri(env, null)).toBe(":3001/graph");
     });
@@ -204,10 +205,11 @@ describe("apollo client helpers", () => {
     });
 
     it("handles mergeSongPages with undefined existing", () => {
-      const merged = mergeSongPages<{ id: number }>(
-        undefined,
-        { songs: [{ id: 1 }], totalCount: 1, hasNextPage: false },
-      );
+      const merged = mergeSongPages<{ id: number }>(undefined, {
+        songs: [{ id: 1 }],
+        totalCount: 1,
+        hasNextPage: false,
+      });
       expect(merged.songs).toEqual([{ id: 1 }]);
       expect(merged.totalCount).toBe(1);
     });

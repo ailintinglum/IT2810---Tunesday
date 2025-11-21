@@ -64,7 +64,7 @@ describe("SelectedSongWindow", () => {
     });
   });
 
-   //open/close behaviour
+  //open/close behaviour
   it("renders a dialog when a song is selected and closes on backdrop click", () => {
     render(
       <SelectedSongWindow>
@@ -396,7 +396,11 @@ describe("SelectedSongWindow", () => {
     const onPlay = vi.fn();
     render(
       <SelectedSongWindow onPlay={onPlay}>
-        {(select) => <button onClick={() => select({ ...baseSong, audioUrl: "/song.mp3" })}>Select song</button>}
+        {(select) => (
+          <button onClick={() => select({ ...baseSong, audioUrl: "/song.mp3" })}>
+            Select song
+          </button>
+        )}
       </SelectedSongWindow>,
     );
 
@@ -672,9 +676,12 @@ describe("SelectedSongWindow", () => {
       expect(await screen.findByText(/liked/i)).toBeInTheDocument();
 
       // Wait for feedback to disappear
-      await waitFor(() => {
-        expect(screen.queryByText(/liked/i)).not.toBeInTheDocument();
-      }, { timeout: 2000 });
+      await waitFor(
+        () => {
+          expect(screen.queryByText(/liked/i)).not.toBeInTheDocument();
+        },
+        { timeout: 2000 },
+      );
     });
 
     it("handles playlist menu toggle multiple times", async () => {

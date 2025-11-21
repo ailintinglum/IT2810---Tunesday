@@ -83,18 +83,19 @@ test.describe("FavouritesPage E2E", () => {
       await page.goto(appUrl("favourites"));
 
       await expect(page.getByRole("heading", { name: /favourites/i })).toBeVisible();
-      
+
       // Wait for loading to complete - wait for "Loading…" text to disappear
-      await page.waitForFunction(
-        () => !document.body.textContent?.includes("Loading…"),
-        { timeout: 15000 }
-      );
-      
+      await page.waitForFunction(() => !document.body.textContent?.includes("Loading…"), {
+        timeout: 15000,
+      });
+
       // Wait for the ul element to be present (song list container)
       await page.waitForSelector('ul[aria-label="Song table list"]', { timeout: 15000 });
-      
+
       // Wait for songs to be visible - use role button with name containing song title
-      await expect(page.getByRole("button", { name: /favourite song 1/i }).first()).toBeVisible({ timeout: 15000 });
+      await expect(page.getByRole("button", { name: /favourite song 1/i }).first()).toBeVisible({
+        timeout: 15000,
+      });
       await expect(page.getByRole("button", { name: /favourite song 2/i }).first()).toBeVisible();
 
       // Find the button containing the first song
@@ -111,7 +112,9 @@ test.describe("FavouritesPage E2E", () => {
       await unfavouriteButton.click();
 
       // Wait for the song to be removed - refetch happens automatically
-      await expect(page.getByRole("button", { name: /favourite song 1/i }).first()).not.toBeVisible({ timeout: 10000 });
+      await expect(page.getByRole("button", { name: /favourite song 1/i }).first()).not.toBeVisible(
+        { timeout: 10000 },
+      );
       await expect(page.getByRole("button", { name: /favourite song 2/i }).first()).toBeVisible();
     });
 

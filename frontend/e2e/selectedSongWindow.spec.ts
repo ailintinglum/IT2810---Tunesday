@@ -33,7 +33,19 @@ test.describe("SelectedSongWindow E2E", () => {
     test("toggles favourites and adds songs to playlists", async ({ page }) => {
       const catalog: Record<string, Song> = {};
       // Use ALL genres from HOMEPAGE_GENRES to ensure SongBrowser can render
-      const genres = ["Pop", "Rock", "EDM", "Alternative", "Indie", "Pop Rock", "Hip-Hop", "Electronic", "Reggaeton", "J-Pop", "K-Pop"];
+      const genres = [
+        "Pop",
+        "Rock",
+        "EDM",
+        "Alternative",
+        "Indie",
+        "Pop Rock",
+        "Hip-Hop",
+        "Electronic",
+        "Reggaeton",
+        "J-Pop",
+        "K-Pop",
+      ];
       for (const genre of genres) {
         for (let index = 0; index < 3; index += 1) {
           const id = `${genre.toLowerCase().replace(/\s+/g, "-")}-${index + 1}`;
@@ -51,22 +63,22 @@ test.describe("SelectedSongWindow E2E", () => {
         }
       }
 
-    let playlists = [
-      {
-        id: "pl-1",
-        name: "Focus Flow",
-        songIds: ["pop-1"],
-        createdAt: new Date().toISOString(),
-      },
-    ];
+      const playlists = [
+        {
+          id: "pl-1",
+          name: "Focus Flow",
+          songIds: ["pop-1"],
+          createdAt: new Date().toISOString(),
+        },
+      ];
 
-    const serializePlaylist = (pl: typeof playlists[number]) => ({
-      ...pl,
-      songs: pl.songIds
-        .map((songId) => catalog[songId])
-        .filter(Boolean)
-        .map((song) => ({ id: song!.id, cover: song!.cover })),
-    });
+      const serializePlaylist = (pl: (typeof playlists)[number]) => ({
+        ...pl,
+        songs: pl.songIds
+          .map((songId) => catalog[songId])
+          .filter(Boolean)
+          .map((song) => ({ id: song!.id, cover: song!.cover })),
+      });
 
       await setupGraphQLMocks(page, {
         GetSongs: ({ variables }) => {
@@ -113,80 +125,92 @@ test.describe("SelectedSongWindow E2E", () => {
             },
           };
         },
-      GetPlaylists: () => ({
-        data: {
-          playlists: playlists.map(serializePlaylist),
+        GetPlaylists: () => ({
+          data: {
+            playlists: playlists.map(serializePlaylist),
+          },
+        }),
+        ToggleFavourite: ({ variables }) => {
+          const song = catalog[variables?.id as string];
+          if (song) song.favourite = !song.favourite;
+          return {
+            data: {
+              toggleFavourite: song ?? null,
+            },
+          };
         },
-      }),
-      ToggleFavourite: ({ variables }) => {
-        const song = catalog[variables?.id as string];
-        if (song) song.favourite = !song.favourite;
-        return {
-          data: {
-            toggleFavourite: song ?? null,
-          },
-        };
-      },
-      AddSongToPlaylist: ({ variables }) => {
-        const playlist = playlists.find((pl) => pl.id === variables?.playlistId);
-        const songId = variables?.songId as string;
-        if (playlist && songId && !playlist.songIds.includes(songId)) {
-          playlist.songIds.push(songId);
-        }
-        return {
-          data: {
-            addSongToPlaylist: playlist ? serializePlaylist(playlist) : null,
-          },
-        };
-      },
-      "*": () => ({ data: {} }),
-    });
+        AddSongToPlaylist: ({ variables }) => {
+          const playlist = playlists.find((pl) => pl.id === variables?.playlistId);
+          const songId = variables?.songId as string;
+          if (playlist && songId && !playlist.songIds.includes(songId)) {
+            playlist.songIds.push(songId);
+          }
+          return {
+            data: {
+              addSongToPlaylist: playlist ? serializePlaylist(playlist) : null,
+            },
+          };
+        },
+        "*": () => ({ data: {} }),
+      });
 
-    await page.goto(appUrl());
+      await page.goto(appUrl());
 
-    // Wait for network to be idle to ensure GraphQL queries are complete
-    await page.waitForLoadState("networkidle");
-    
-    // Wait for at least one song to be visible (from any genre)
-    // SongBrowser loads songs by genre, so we need to wait for at least one genre section to load
-    await expect(page.locator('button[aria-label^="Select"]').first()).toBeVisible({ timeout: 15000 });
-    const firstTile = page.locator('button[aria-label^="Select"]').first();
-    await firstTile.click();
+      // Wait for network to be idle to ensure GraphQL queries are complete
+      await page.waitForLoadState("networkidle");
 
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
+      // Wait for at least one song to be visible (from any genre)
+      // SongBrowser loads songs by genre, so we need to wait for at least one genre section to load
+      await expect(page.locator('button[aria-label^="Select"]').first()).toBeVisible({
+        timeout: 15000,
+      });
+      const firstTile = page.locator('button[aria-label^="Select"]').first();
+      await firstTile.click();
 
-    await page.getByRole("button", { name: /^add to favourites$/i, exact: true }).click();
-    await expect(page.getByText(/liked/i)).toBeVisible();
-
-    await page.getByRole("button", { name: /add song to playlist/i }).click();
-    const playlistMenu = page.getByRole("menu", { name: /choose playlist/i });
-    await playlistMenu.waitFor({ state: "visible" });
-    await playlistMenu
-      .getByRole("button", { name: /^focus flow$/i, exact: true })
-      .click();
-    await expect(page.getByText(/added/i)).toBeVisible();
-
-    const playButton = page.getByRole("button", { name: /^play song$/i, exact: true });
-    await playButton.click();
-
-    const pauseButton = page.getByRole("button", { name: /pause song/i });
-    const errorOverlay = page.locator("div").filter({ hasText: /not available to play/i });
-
-    const outcome = await Promise.race([
-      pauseButton.waitFor({ state: "visible", timeout: 5000 }).then(() => "pause"),
-      errorOverlay.waitFor({ state: "visible", timeout: 5000 }).then(() => "error"),
-    ]).catch(() => null);
-
-    if (!outcome) {
+      const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();
-    }
+
+      await page.getByRole("button", { name: /^add to favourites$/i, exact: true }).click();
+      await expect(page.getByText(/liked/i)).toBeVisible();
+
+      await page.getByRole("button", { name: /add song to playlist/i }).click();
+      const playlistMenu = page.getByRole("menu", { name: /choose playlist/i });
+      await playlistMenu.waitFor({ state: "visible" });
+      await playlistMenu.getByRole("button", { name: /^focus flow$/i, exact: true }).click();
+      await expect(page.getByText(/added/i)).toBeVisible();
+
+      const playButton = page.getByRole("button", { name: /^play song$/i, exact: true });
+      await playButton.click();
+
+      const pauseButton = page.getByRole("button", { name: /pause song/i });
+      const errorOverlay = page.locator("div").filter({ hasText: /not available to play/i });
+
+      const outcome = await Promise.race([
+        pauseButton.waitFor({ state: "visible", timeout: 5000 }).then(() => "pause"),
+        errorOverlay.waitFor({ state: "visible", timeout: 5000 }).then(() => "error"),
+      ]).catch(() => null);
+
+      if (!outcome) {
+        await expect(dialog).toBeVisible();
+      }
     });
 
     test("opens and closes song window", async ({ page }) => {
       // Create songs for all HOMEPAGE_GENRES to ensure SongBrowser can render
       const catalog: Record<string, Song> = {};
-      const genres = ["Pop", "Rock", "EDM", "Alternative", "Indie", "Pop Rock", "Hip-Hop", "Electronic", "Reggaeton", "J-Pop", "K-Pop"];
+      const genres = [
+        "Pop",
+        "Rock",
+        "EDM",
+        "Alternative",
+        "Indie",
+        "Pop Rock",
+        "Hip-Hop",
+        "Electronic",
+        "Reggaeton",
+        "J-Pop",
+        "K-Pop",
+      ];
       for (const genre of genres) {
         for (let index = 0; index < 3; index += 1) {
           const id = `${genre.toLowerCase().replace(/\s+/g, "-")}-${index + 1}`;
@@ -238,9 +262,11 @@ test.describe("SelectedSongWindow E2E", () => {
 
       // Wait for network to be idle to ensure GraphQL queries are complete
       await page.waitForLoadState("networkidle");
-      
+
       // Wait for at least one song tile to be visible
-      await expect(page.locator('button[aria-label^="Select"]').first()).toBeVisible({ timeout: 15000 });
+      await expect(page.locator('button[aria-label^="Select"]').first()).toBeVisible({
+        timeout: 15000,
+      });
       const firstTile = page.locator('button[aria-label^="Select"]').first();
       await firstTile.click();
 
@@ -257,7 +283,19 @@ test.describe("SelectedSongWindow E2E", () => {
     test("handles song without audio URL", async ({ page }) => {
       // Create songs for all HOMEPAGE_GENRES to ensure SongBrowser can render
       const catalog: Record<string, Song> = {};
-      const genres = ["Pop", "Rock", "EDM", "Alternative", "Indie", "Pop Rock", "Hip-Hop", "Electronic", "Reggaeton", "J-Pop", "K-Pop"];
+      const genres = [
+        "Pop",
+        "Rock",
+        "EDM",
+        "Alternative",
+        "Indie",
+        "Pop Rock",
+        "Hip-Hop",
+        "Electronic",
+        "Reggaeton",
+        "J-Pop",
+        "K-Pop",
+      ];
       for (const genre of genres) {
         for (let index = 0; index < 3; index += 1) {
           const id = `${genre.toLowerCase().replace(/\s+/g, "-")}-${index + 1}`;
@@ -309,9 +347,11 @@ test.describe("SelectedSongWindow E2E", () => {
 
       // Wait for network to be idle to ensure GraphQL queries are complete
       await page.waitForLoadState("networkidle");
-      
+
       // Wait for at least one song tile to be visible
-      await expect(page.locator('button[aria-label^="Select"]').first()).toBeVisible({ timeout: 15000 });
+      await expect(page.locator('button[aria-label^="Select"]').first()).toBeVisible({
+        timeout: 15000,
+      });
       const firstTile = page.locator('button[aria-label^="Select"]').first();
       await firstTile.click();
 

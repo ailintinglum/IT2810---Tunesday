@@ -44,9 +44,7 @@ describe("useFilterFacets", () => {
         },
       });
 
-      const { result } = renderHook(() =>
-        useFilterFacets({ type: "artists" }),
-      );
+      const { result } = renderHook(() => useFilterFacets({ type: "artists" }));
 
       await waitFor(() => {
         expect(result.current).toEqual(mockFacets);
@@ -78,9 +76,7 @@ describe("useFilterFacets", () => {
         },
       });
 
-      const { result } = renderHook(() =>
-        useFilterFacets({ type: "genres" }),
-      );
+      const { result } = renderHook(() => useFilterFacets({ type: "genres" }));
 
       await waitFor(() => {
         expect(result.current).toEqual(mockFacets);
@@ -105,9 +101,7 @@ describe("useFilterFacets", () => {
         },
       });
 
-      renderHook(() =>
-        useFilterFacets({ type: "artists", search: "test query" }),
-      );
+      renderHook(() => useFilterFacets({ type: "artists", search: "test query" }));
 
       await waitFor(() => {
         expect(mockQuery).toHaveBeenCalledWith(
@@ -131,9 +125,7 @@ describe("useFilterFacets", () => {
         },
       });
 
-      renderHook(() =>
-        useFilterFacets({ type: "artists", artistNameSearch: "Adele" }),
-      );
+      renderHook(() => useFilterFacets({ type: "artists", artistNameSearch: "Adele" }));
 
       await waitFor(() => {
         expect(mockQuery).toHaveBeenCalledWith(
@@ -331,9 +323,7 @@ describe("useFilterFacets", () => {
         },
       });
 
-      renderHook(() =>
-        useFilterFacets({ type: "artists", artistNameSearch: "Adele" }),
-      );
+      renderHook(() => useFilterFacets({ type: "artists", artistNameSearch: "Adele" }));
 
       await waitFor(() => {
         expect(mockQuery).toHaveBeenCalledWith(
@@ -352,9 +342,7 @@ describe("useFilterFacets", () => {
 
       mockQuery.mockRejectedValue(error);
 
-      const { result } = renderHook(() =>
-        useFilterFacets({ type: "artists" }),
-      );
+      const { result } = renderHook(() => useFilterFacets({ type: "artists" }));
 
       await waitFor(() => {
         expect(result.current).toEqual([]);
@@ -369,9 +357,7 @@ describe("useFilterFacets", () => {
 
       mockQuery.mockResolvedValue({});
 
-      const { result } = renderHook(() =>
-        useFilterFacets({ type: "artists" }),
-      );
+      const { result } = renderHook(() => useFilterFacets({ type: "artists" }));
 
       await waitFor(() => {
         expect(result.current).toEqual([]);
@@ -387,9 +373,7 @@ describe("useFilterFacets", () => {
         data: {},
       });
 
-      const { result } = renderHook(() =>
-        useFilterFacets({ type: "artists" }),
-      );
+      const { result } = renderHook(() => useFilterFacets({ type: "artists" }));
 
       await waitFor(() => {
         expect(result.current).toEqual([]);
@@ -408,9 +392,7 @@ describe("useFilterFacets", () => {
         },
       });
 
-      const { result } = renderHook(() =>
-        useFilterFacets({ type: "artists" }),
-      );
+      const { result } = renderHook(() => useFilterFacets({ type: "artists" }));
 
       await waitFor(() => {
         expect(result.current).toEqual([]);
@@ -427,9 +409,7 @@ describe("useFilterFacets", () => {
         },
       });
 
-      const { result } = renderHook(() =>
-        useFilterFacets({ type: "artists" }),
-      );
+      const { result } = renderHook(() => useFilterFacets({ type: "artists" }));
 
       await waitFor(() => {
         expect(result.current).toEqual([]);
@@ -448,9 +428,7 @@ describe("useFilterFacets", () => {
         },
       });
 
-      const { result } = renderHook(() =>
-        useFilterFacets({ type: "artists" }),
-      );
+      const { result } = renderHook(() => useFilterFacets({ type: "artists" }));
 
       await waitFor(() => {
         expect(result.current).toEqual([]);
@@ -467,9 +445,7 @@ describe("useFilterFacets", () => {
         },
       });
 
-      renderHook(() =>
-        useFilterFacets({ type: "artists", selectedArtists: [] }),
-      );
+      renderHook(() => useFilterFacets({ type: "artists", selectedArtists: [] }));
 
       await waitFor(() => {
         expect(mockQuery).toHaveBeenCalledWith(
@@ -492,9 +468,7 @@ describe("useFilterFacets", () => {
         },
       });
 
-      renderHook(() =>
-        useFilterFacets({ type: "artists", selectedGenres: [] }),
-      );
+      renderHook(() => useFilterFacets({ type: "artists", selectedGenres: [] }));
 
       await waitFor(() => {
         expect(mockQuery).toHaveBeenCalledWith(
@@ -568,9 +542,9 @@ describe("useFilterFacets", () => {
           },
         });
 
-      const { result, rerender } = renderHook(
+      const { result, rerender } = renderHook<FilterOption[], { type: "artists" | "genres" }>(
         ({ type }) => useFilterFacets({ type }),
-        { initialProps: { type: "artists" as const } },
+        { initialProps: { type: "artists" } },
       );
 
       await waitFor(() => {
@@ -641,8 +615,7 @@ describe("useFilterFacets", () => {
         });
 
       const { rerender } = renderHook(
-        ({ artistNameSearch }) =>
-          useFilterFacets({ type: "artists", artistNameSearch }),
+        ({ artistNameSearch }) => useFilterFacets({ type: "artists", artistNameSearch }),
         { initialProps: { artistNameSearch: "Adele" } },
       );
 
@@ -677,8 +650,7 @@ describe("useFilterFacets", () => {
         });
 
       const { rerender } = renderHook(
-        ({ selectedArtists }) =>
-          useFilterFacets({ type: "genres", selectedArtists }),
+        ({ selectedArtists }) => useFilterFacets({ type: "genres", selectedArtists }),
         { initialProps: { selectedArtists: ["Artist 1"] } },
       );
 
@@ -713,8 +685,7 @@ describe("useFilterFacets", () => {
         });
 
       const { rerender } = renderHook(
-        ({ selectedGenres }) =>
-          useFilterFacets({ type: "artists", selectedGenres }),
+        ({ selectedGenres }) => useFilterFacets({ type: "artists", selectedGenres }),
         { initialProps: { selectedGenres: ["Pop"] } },
       );
 
@@ -748,10 +719,9 @@ describe("useFilterFacets", () => {
           },
         });
 
-      const { rerender } = renderHook(
-        ({ year }) => useFilterFacets({ type: "artists", year }),
-        { initialProps: { year: 2022 } },
-      );
+      const { rerender } = renderHook(({ year }) => useFilterFacets({ type: "artists", year }), {
+        initialProps: { year: 2022 },
+      });
 
       await waitFor(() => {
         expect(mockQuery).toHaveBeenCalledTimes(1);
@@ -783,10 +753,9 @@ describe("useFilterFacets", () => {
           },
         });
 
-      const { rerender } = renderHook(
-        ({ limit }) => useFilterFacets({ type: "artists", limit }),
-        { initialProps: { limit: 10 } },
-      );
+      const { rerender } = renderHook(({ limit }) => useFilterFacets({ type: "artists", limit }), {
+        initialProps: { limit: 10 },
+      });
 
       await waitFor(() => {
         expect(mockQuery).toHaveBeenCalledTimes(1);
@@ -814,9 +783,7 @@ describe("useFilterFacets", () => {
         },
       });
 
-      const { result } = renderHook(() =>
-        useFilterFacets({ type: "artists" }),
-      );
+      const { result } = renderHook(() => useFilterFacets({ type: "artists" }));
 
       await waitFor(() => {
         expect(result.current).toHaveLength(1000);
@@ -840,9 +807,7 @@ describe("useFilterFacets", () => {
         },
       });
 
-      const { result } = renderHook(() =>
-        useFilterFacets({ type: "artists" }),
-      );
+      const { result } = renderHook(() => useFilterFacets({ type: "artists" }));
 
       await waitFor(() => {
         expect(result.current).toEqual(facetsWithZero);
@@ -864,9 +829,7 @@ describe("useFilterFacets", () => {
         },
       });
 
-      const { result } = renderHook(() =>
-        useFilterFacets({ type: "artists" }),
-      );
+      const { result } = renderHook(() => useFilterFacets({ type: "artists" }));
 
       await waitFor(() => {
         expect(result.current).toEqual(specialFacets);
@@ -888,9 +851,7 @@ describe("useFilterFacets", () => {
         },
       });
 
-      const { result } = renderHook(() =>
-        useFilterFacets({ type: "artists" }),
-      );
+      const { result } = renderHook(() => useFilterFacets({ type: "artists" }));
 
       await waitFor(() => {
         expect(result.current).toEqual(unicodeFacets);
@@ -908,9 +869,7 @@ describe("useFilterFacets", () => {
         },
       });
 
-      renderHook(() =>
-        useFilterFacets({ type: "artists", search: longQuery }),
-      );
+      renderHook(() => useFilterFacets({ type: "artists", search: longQuery }));
 
       await waitFor(() => {
         expect(mockQuery).toHaveBeenCalledWith(
@@ -1009,9 +968,7 @@ describe("useFilterFacets", () => {
         },
       });
 
-      const { result } = renderHook(() =>
-        useFilterFacets({ type: "artists" }),
-      );
+      const { result } = renderHook(() => useFilterFacets({ type: "artists" }));
 
       await waitFor(() => {
         expect(result.current).toEqual(mockFacets);
@@ -1035,9 +992,7 @@ describe("useFilterFacets", () => {
         },
       });
 
-      const { result } = renderHook(() =>
-        useFilterFacets({ type: "genres" }),
-      );
+      const { result } = renderHook(() => useFilterFacets({ type: "genres" }));
 
       await waitFor(() => {
         expect(result.current).toEqual(mockFacets);
@@ -1056,9 +1011,7 @@ describe("useFilterFacets", () => {
         },
       });
 
-      const { result } = renderHook(() =>
-        useFilterFacets({ type: "artists" }),
-      );
+      const { result } = renderHook(() => useFilterFacets({ type: "artists" }));
 
       await waitFor(() => {
         expect(result.current).toEqual([]);
@@ -1068,4 +1021,3 @@ describe("useFilterFacets", () => {
     });
   });
 });
-

@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SongBrowser from "@/components/SongBrowser";
 import type { Song } from "@/types/Song";
@@ -90,7 +90,7 @@ describe("SongBrowser", () => {
             mockProps.onSelect({} as Song);
           }
         }
-      } catch (error) {
+      } catch {
         // Error is expected, but component should still be functional
       }
 
@@ -165,12 +165,14 @@ describe("SongBrowser", () => {
       // Re-render with same props (React.memo will prevent re-render, but we test the structure)
       const { rerender } = render(<SongBrowser />);
       rerender(<SongBrowser />);
-      
+
       // Since SongBrowser uses React.memo and props don't change, it won't re-render
       // But we verify the initial render had correct indices
       expect(firstRenderCallsCount).toBeGreaterThan(0);
       expect(firstRenderCalls[0][0].rowIndex).toBe(0);
-      expect(firstRenderCalls[firstRenderCallsCount - 1][0].rowIndex).toBe(firstRenderCallsCount - 1);
+      expect(firstRenderCalls[firstRenderCallsCount - 1][0].rowIndex).toBe(
+        firstRenderCallsCount - 1,
+      );
     });
 
     it("handles empty className", () => {

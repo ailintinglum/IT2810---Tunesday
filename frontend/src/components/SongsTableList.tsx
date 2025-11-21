@@ -95,7 +95,7 @@ export default function SongsTableList({
     [sortMode, onSortChange],
   );
 
-  // Updates sort field 
+  // Updates sort field
   const setSortFieldValue = useCallback(
     (field: SongSortField | null) => {
       if (sortField === undefined) {

@@ -52,7 +52,7 @@ describe("MainButton", () => {
     it("handles click events", () => {
       const onClick = vi.fn();
       render(<MainButton icon={() => <span />} onClick={onClick} />);
-      
+
       fireEvent.click(screen.getByRole("button"));
       expect(onClick).toHaveBeenCalledTimes(1);
     });
@@ -66,11 +66,9 @@ describe("MainButton", () => {
 
     it("handles all size variants correctly", () => {
       const sizes: MainButtonProps["size"][] = ["xs", "sm", "md", "lg"];
-      
+
       sizes.forEach((size) => {
-        const { container, unmount } = render(
-          <MainButton icon={() => <span />} size={size} />,
-        );
+        const { container, unmount } = render(<MainButton icon={() => <span />} size={size} />);
         const button = container.querySelector("button");
         expect(button).toBeInTheDocument();
         unmount();
@@ -79,11 +77,9 @@ describe("MainButton", () => {
 
     it("handles all tone variants correctly", () => {
       const tones: MainButtonProps["tone"][] = ["pink", "orange", "cream"];
-      
+
       tones.forEach((tone) => {
-        const { container, unmount } = render(
-          <MainButton icon={() => <span />} tone={tone} />,
-        );
+        const { container, unmount } = render(<MainButton icon={() => <span />} tone={tone} />);
         const button = container.querySelector("button");
         expect(button).toBeInTheDocument();
         unmount();
@@ -92,7 +88,7 @@ describe("MainButton", () => {
 
     it("handles all variant types correctly", () => {
       const variants: MainButtonProps["variant"][] = ["outline", "solid", "outlineFill", "plain"];
-      
+
       variants.forEach((variant) => {
         const { container, unmount } = render(
           <MainButton icon={() => <span />} variant={variant} />,
@@ -105,40 +101,32 @@ describe("MainButton", () => {
 
     it("uses iconSizeOverride when provided", () => {
       const icon = vi.fn((size: number) => <span data-testid="icon">{size}</span>);
-      
+
       render(<MainButton icon={icon} iconSizeOverride={50} />);
-      
+
       expect(icon).toHaveBeenCalledWith(50);
       expect(screen.getByTestId("icon")).toHaveTextContent("50");
     });
 
     it("uses sizeClassName when provided", () => {
-      const { container } = render(
-        <MainButton icon={() => <span />} sizeClassName="h-20 w-20" />,
-      );
-      
+      const { container } = render(<MainButton icon={() => <span />} sizeClassName="h-20 w-20" />);
+
       const button = container.querySelector("button");
       expect(button).toHaveClass("h-20", "w-20");
     });
 
     it("handles custom type prop", () => {
-      const { container } = render(
-        <MainButton icon={() => <span />} type="submit" />,
-      );
-      
+      const { container } = render(<MainButton icon={() => <span />} type="submit" />);
+
       const button = container.querySelector("button");
       expect(button).toHaveAttribute("type", "submit");
     });
 
     it("forwards standard button attributes", () => {
       const { container } = render(
-        <MainButton
-          icon={() => <span />}
-          aria-label="Custom label"
-          data-testid="custom-button"
-        />,
+        <MainButton icon={() => <span />} aria-label="Custom label" data-testid="custom-button" />,
       );
-      
+
       const button = container.querySelector("button");
       expect(button).toHaveAttribute("aria-label", "Custom label");
       expect(button).toHaveAttribute("data-testid", "custom-button");
@@ -172,7 +160,7 @@ describe("MainButton", () => {
       try {
         const result = render(<MainButton icon={icon} />);
         container = result.container;
-      } catch (error) {
+      } catch {
         // Error is expected during render, but we should still be able to render
       }
 
@@ -190,9 +178,7 @@ describe("MainButton", () => {
       render(<MainButton icon={() => <span />} onKeyDown={onKeyDown} />);
 
       act(() => {
-        expect(() =>
-          fireEvent.keyDown(screen.getByRole("button"), { key: "Enter" }),
-        ).not.toThrow();
+        expect(() => fireEvent.keyDown(screen.getByRole("button"), { key: "Enter" })).not.toThrow();
       });
 
       // Component should still be rendered
@@ -217,20 +203,20 @@ describe("MainButton", () => {
 
     it("handles null icon render function result", () => {
       const icon = vi.fn(() => null);
-      
+
       const { container } = render(<MainButton icon={icon} />);
       const button = container.querySelector("button");
-      
+
       // Should render without crashing
       expect(button).toBeInTheDocument();
     });
 
     it("handles undefined icon render function result", () => {
       const icon = vi.fn(() => undefined);
-      
+
       const { container } = render(<MainButton icon={icon} />);
       const button = container.querySelector("button");
-      
+
       // Should render without crashing
       expect(button).toBeInTheDocument();
     });
@@ -259,31 +245,31 @@ describe("MainButton", () => {
     it("handles rapid clicks", () => {
       const onClick = vi.fn();
       render(<MainButton icon={() => <span />} onClick={onClick} />);
-      
+
       const button = screen.getByRole("button");
       fireEvent.click(button);
       fireEvent.click(button);
       fireEvent.click(button);
-      
+
       expect(onClick).toHaveBeenCalledTimes(3);
     });
 
     it("handles multiple keyboard events", () => {
       const onClick = vi.fn();
       render(<MainButton icon={() => <span />} onClick={onClick} />);
-      
+
       const button = screen.getByRole("button");
       fireEvent.keyDown(button, { key: "Enter" });
       fireEvent.keyDown(button, { key: "Enter" });
       fireEvent.keyDown(button, { key: "Enter" });
-      
+
       expect(onClick).toHaveBeenCalledTimes(3);
     });
 
     it("handles space key press", () => {
       const onClick = vi.fn();
       render(<MainButton icon={() => <span />} onClick={onClick} />);
-      
+
       fireEvent.keyDown(screen.getByRole("button"), { key: " ", code: "Space" });
       // Space should not trigger click (only Enter does)
       expect(onClick).not.toHaveBeenCalled();
@@ -292,12 +278,12 @@ describe("MainButton", () => {
     it("handles other keyboard keys without triggering click", () => {
       const onClick = vi.fn();
       render(<MainButton icon={() => <span />} onClick={onClick} />);
-      
+
       const button = screen.getByRole("button");
       fireEvent.keyDown(button, { key: "Tab" });
       fireEvent.keyDown(button, { key: "ArrowDown" });
       fireEvent.keyDown(button, { key: "Escape" });
-      
+
       expect(onClick).not.toHaveBeenCalled();
     });
 
@@ -305,49 +291,47 @@ describe("MainButton", () => {
       const { container } = render(
         <MainButton icon={() => <span />} className="custom-class another-class" />,
       );
-      
+
       const button = container.querySelector("button");
       expect(button?.className).toContain("custom-class");
       expect(button?.className).toContain("another-class");
     });
 
     it("handles empty className", () => {
-      const { container } = render(
-        <MainButton icon={() => <span />} className="" />,
-      );
-      
+      const { container } = render(<MainButton icon={() => <span />} className="" />);
+
       const button = container.querySelector("button");
       expect(button).toBeInTheDocument();
     });
 
     it("handles iconSizeOverride with zero", () => {
       const icon = vi.fn((size: number) => <span data-testid="icon">{size}</span>);
-      
+
       render(<MainButton icon={icon} iconSizeOverride={0} />);
-      
+
       expect(icon).toHaveBeenCalledWith(0);
     });
 
     it("handles iconSizeOverride with negative value", () => {
       const icon = vi.fn((size: number) => <span data-testid="icon">{size}</span>);
-      
+
       render(<MainButton icon={icon} iconSizeOverride={-10} />);
-      
+
       expect(icon).toHaveBeenCalledWith(-10);
     });
 
     it("handles iconSizeOverride with very large value", () => {
       const icon = vi.fn((size: number) => <span data-testid="icon">{size}</span>);
-      
+
       render(<MainButton icon={icon} iconSizeOverride={1000} />);
-      
+
       expect(icon).toHaveBeenCalledWith(1000);
     });
 
     it("handles disabled button with onClick", () => {
       const onClick = vi.fn();
       render(<MainButton icon={() => <span />} onClick={onClick} disabled />);
-      
+
       fireEvent.click(screen.getByRole("button"));
       // Click should not fire when disabled
       expect(onClick).not.toHaveBeenCalled();
@@ -356,13 +340,13 @@ describe("MainButton", () => {
     it("handles button with both onClick and onKeyDown", () => {
       const onClick = vi.fn();
       const onKeyDown = vi.fn();
-      
+
       render(<MainButton icon={() => <span />} onClick={onClick} onKeyDown={onKeyDown} />);
-      
+
       const button = screen.getByRole("button");
       fireEvent.click(button);
       fireEvent.keyDown(button, { key: "Enter" });
-      
+
       expect(onClick).toHaveBeenCalledTimes(2); // Once from click, once from Enter
       expect(onKeyDown).toHaveBeenCalledTimes(1);
     });
@@ -374,9 +358,9 @@ describe("MainButton", () => {
           <span>Nested</span>
         </div>
       );
-      
+
       render(<MainButton icon={icon} />);
-      
+
       expect(screen.getByTestId("complex-icon")).toBeInTheDocument();
       expect(screen.getByText("Size: 20")).toBeInTheDocument();
     });
@@ -392,14 +376,20 @@ describe("MainButton", () => {
 
     it("matches snapshot for outline variant", () => {
       const { container } = render(
-        <MainButton icon={(size) => <span style={{ fontSize: size }}>🎵</span>} variant="outline" />,
+        <MainButton
+          icon={(size) => <span style={{ fontSize: size }}>🎵</span>}
+          variant="outline"
+        />,
       );
       expect(container.firstChild).toMatchSnapshot();
     });
 
     it("matches snapshot for outlineFill variant", () => {
       const { container } = render(
-        <MainButton icon={(size) => <span style={{ fontSize: size }}>🎵</span>} variant="outlineFill" />,
+        <MainButton
+          icon={(size) => <span style={{ fontSize: size }}>🎵</span>}
+          variant="outlineFill"
+        />,
       );
       expect(container.firstChild).toMatchSnapshot();
     });

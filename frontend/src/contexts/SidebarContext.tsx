@@ -38,6 +38,7 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
  * useSidebar is a custom hook that provides access to the sidebar context
  * @returns The sidebar context values
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function useSidebar() {
   const context = useContext(SidebarContext);
   if (context === undefined) {

@@ -16,6 +16,7 @@ vi.mock("@/hooks/useFilterFacets", () => ({
 }));
 
 const baseFilters: SongFilterOptions = {
+  year: undefined,
   artists: [
     { value: "Adele", count: 12 },
     { value: "Lorde", count: 5 },
@@ -166,7 +167,7 @@ describe("SearchFiltersPanel", () => {
     it("handles empty filter options gracefully", () => {
       render(
         <SearchFiltersPanel
-          filters={{ artists: [], genres: [] }}
+          filters={{ year: undefined, artists: [], genres: [] }}
           selectedArtists={[]}
           selectedGenres={[]}
           onToggleArtist={() => {}}
@@ -186,7 +187,7 @@ describe("SearchFiltersPanel", () => {
       // The component expects arrays, so we test with empty arrays which is the safe fallback
       const { container } = render(
         <SearchFiltersPanel
-          filters={{ artists: [], genres: [] }}
+          filters={{ year: undefined, artists: [], genres: [] }}
           selectedArtists={[]}
           selectedGenres={[]}
           onToggleArtist={() => {}}
@@ -234,6 +235,7 @@ describe("SearchFiltersPanel", () => {
       // Component expects valid string values, so we test with empty strings and valid values
       // This tests that the component handles edge cases like empty strings gracefully
       const invalidFilters: SongFilterOptions = {
+        year: undefined,
         artists: [
           { value: "", count: 0 },
           { value: "Valid Artist", count: 5 },
@@ -262,6 +264,7 @@ describe("SearchFiltersPanel", () => {
   describe("Edge cases", () => {
     it("handles very long filter names", () => {
       const longNameFilters: SongFilterOptions = {
+        year: undefined,
         artists: [
           {
             value: "This is an extremely long artist name that might cause layout issues in the UI",
@@ -285,13 +288,12 @@ describe("SearchFiltersPanel", () => {
       );
 
       fireEvent.click(screen.getByRole("button", { name: /toggle artists filter section/i }));
-      expect(
-        screen.getByText(/This is an extremely long artist name/i),
-      ).toBeInTheDocument();
+      expect(screen.getByText(/This is an extremely long artist name/i)).toBeInTheDocument();
     });
 
     it("handles special characters in filter names", () => {
       const specialCharFilters: SongFilterOptions = {
+        year: undefined,
         artists: [
           { value: "Artist & The Band", count: 5 },
           { value: "Artist's Name", count: 3 },
@@ -320,6 +322,7 @@ describe("SearchFiltersPanel", () => {
 
     it("handles very large filter counts", () => {
       const largeCountFilters: SongFilterOptions = {
+        year: undefined,
         artists: [{ value: "Popular Artist", count: 999999 }],
         genres: [],
       };
@@ -343,6 +346,7 @@ describe("SearchFiltersPanel", () => {
 
     it("handles zero count filters", () => {
       const zeroCountFilters: SongFilterOptions = {
+        year: undefined,
         artists: [{ value: "Unpopular Artist", count: 0 }],
         genres: [],
       };
@@ -366,6 +370,7 @@ describe("SearchFiltersPanel", () => {
 
     it("handles negative count filters", () => {
       const negativeCountFilters: SongFilterOptions = {
+        year: undefined,
         artists: [{ value: "Invalid Artist", count: -1 }],
         genres: [],
       };
@@ -481,14 +486,14 @@ describe("SearchFiltersPanel", () => {
       );
 
       const artistsButton = screen.getByRole("button", { name: /toggle artists filter section/i });
-      
+
       // Initially closed
       expect(screen.queryByRole("checkbox", { name: /adele/i })).not.toBeInTheDocument();
-      
+
       // Open
       fireEvent.click(artistsButton);
       expect(screen.getByRole("checkbox", { name: /adele/i })).toBeInTheDocument();
-      
+
       // Close
       fireEvent.click(artistsButton);
       expect(screen.queryByRole("checkbox", { name: /adele/i })).not.toBeInTheDocument();
@@ -533,13 +538,16 @@ describe("SearchFiltersPanel", () => {
 
       fireEvent.click(screen.getByRole("button", { name: /toggle artists filter section/i }));
       const searchInput = screen.getByPlaceholderText(/search artists/i);
-      
+
       fireEvent.change(searchInput, { target: { value: "Ad" } });
-      
+
       // Wait for debounce
-      await waitFor(() => {
-        expect(mockUseFilterFacets).toHaveBeenCalled();
-      }, { timeout: 600 });
+      await waitFor(
+        () => {
+          expect(mockUseFilterFacets).toHaveBeenCalled();
+        },
+        { timeout: 600 },
+      );
     });
 
     it("handles view all toggle for artists", async () => {
@@ -564,7 +572,7 @@ describe("SearchFiltersPanel", () => {
       );
 
       fireEvent.click(screen.getByRole("button", { name: /toggle artists filter section/i }));
-      
+
       await waitFor(() => {
         const viewAllButton = screen.queryByText(/view all/i);
         if (viewAllButton) {
@@ -595,7 +603,7 @@ describe("SearchFiltersPanel", () => {
       );
 
       fireEvent.click(screen.getByRole("button", { name: /toggle genres filter section/i }));
-      
+
       await waitFor(() => {
         const viewAllButton = screen.queryByText(/view all/i);
         if (viewAllButton) {
@@ -620,10 +628,10 @@ describe("SearchFiltersPanel", () => {
 
       fireEvent.click(screen.getByRole("button", { name: /toggle artists filter section/i }));
       const searchInput = screen.getByPlaceholderText(/search artists/i);
-      
+
       fireEvent.change(searchInput, { target: { value: "Test" } });
       expect(searchInput).toHaveValue("Test");
-      
+
       // When view all is clicked, search should be cleared
       await waitFor(() => {
         const viewAllButton = screen.queryByText(/view all/i);
@@ -686,7 +694,7 @@ describe("SearchFiltersPanel", () => {
       );
 
       fireEvent.click(screen.getByRole("button", { name: /toggle artists filter section/i }));
-      
+
       await waitFor(() => {
         const viewAllButton = screen.queryByText(/view all/i);
         if (viewAllButton) {
@@ -713,15 +721,18 @@ describe("SearchFiltersPanel", () => {
 
       fireEvent.click(screen.getByRole("button", { name: /toggle artists filter section/i }));
       const searchInput = screen.getByPlaceholderText(/search artists/i);
-      
+
       fireEvent.change(searchInput, { target: { value: "Nonexistent" } });
-      
-      await waitFor(() => {
-        const noResults = screen.queryByText(/no results found/i);
-        if (noResults) {
-          expect(noResults).toBeInTheDocument();
-        }
-      }, { timeout: 600 });
+
+      await waitFor(
+        () => {
+          const noResults = screen.queryByText(/no results found/i);
+          if (noResults) {
+            expect(noResults).toBeInTheDocument();
+          }
+        },
+        { timeout: 600 },
+      );
     });
 
     it("handles searching indicator during debounce", async () => {
@@ -740,9 +751,9 @@ describe("SearchFiltersPanel", () => {
 
       fireEvent.click(screen.getByRole("button", { name: /toggle artists filter section/i }));
       const searchInput = screen.getByPlaceholderText(/search artists/i);
-      
+
       fireEvent.change(searchInput, { target: { value: "Test" } });
-      
+
       // Should show searching indicator
       const searching = screen.queryByText(/searching/i);
       if (searching) {

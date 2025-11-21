@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, act } from "@testing-library/react";
+import { fireEvent, render, screen, act } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi, afterEach } from "vitest";
 import SearchField from "@/components/SearchField";
 
@@ -22,7 +22,7 @@ vi.mock("react-router-dom", async (importOriginal) => {
 describe("SearchField", () => {
   beforeEach(() => {
     mockNavigate.mockClear();
-    mockNavigate.mockImplementation((path: string) => {
+    mockNavigate.mockImplementation(() => {
       // Default implementation - just track calls
     });
   });
@@ -124,7 +124,7 @@ describe("SearchField", () => {
       const inputs = screen.getAllByLabelText(/song search field/i);
       fireEvent.change(inputs[1], { target: { value: "ambient" } });
       fireEvent.click(screen.getAllByRole("button", { name: /close search bar/i })[0]);
-      
+
       expect(handleOpenChange).toHaveBeenLastCalledWith(false);
 
       fireEvent.click(screen.getByRole("button", { name: /open search/i }));
@@ -145,7 +145,7 @@ describe("SearchField", () => {
 
       fireEvent.click(screen.getByRole("button", { name: /open search/i }));
       fireEvent.click(screen.getAllByRole("button", { name: /close search bar/i })[0]);
-      
+
       expect(handleOpenChange).toHaveBeenCalledWith(false);
     });
   });
@@ -246,7 +246,9 @@ describe("SearchField", () => {
       fireEvent.change(input, { target: { value: specialChars } });
       fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
 
-      expect(mockNavigate).toHaveBeenCalledWith(`/search?q=${encodeURIComponent(specialChars.trim())}`);
+      expect(mockNavigate).toHaveBeenCalledWith(
+        `/search?q=${encodeURIComponent(specialChars.trim())}`,
+      );
     });
 
     it("handles unicode characters in search query", () => {
@@ -258,7 +260,9 @@ describe("SearchField", () => {
       fireEvent.change(input, { target: { value: unicodeQuery } });
       fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
 
-      expect(mockNavigate).toHaveBeenCalledWith(`/search?q=${encodeURIComponent(unicodeQuery.trim())}`);
+      expect(mockNavigate).toHaveBeenCalledWith(
+        `/search?q=${encodeURIComponent(unicodeQuery.trim())}`,
+      );
     });
 
     it("handles rapid open/close interactions", async () => {
@@ -266,14 +270,14 @@ describe("SearchField", () => {
       render(<SearchField onOpenChange={handleOpenChange} />);
 
       const openButton = screen.getByRole("button", { name: /open search/i });
-      
+
       // Rapid clicks
       fireEvent.click(openButton);
       const closeButtons = await screen.findAllByRole("button", { name: /close search bar/i });
       if (closeButtons.length > 0) {
         fireEvent.click(closeButtons[0]);
       }
-      
+
       const openButton2 = screen.queryByRole("button", { name: /open search/i });
       if (openButton2) {
         fireEvent.click(openButton2);
@@ -306,12 +310,12 @@ describe("SearchField", () => {
 
       fireEvent.click(screen.getByRole("button", { name: /open search/i }));
       const input = screen.getAllByPlaceholderText(/search for songs/i)[0];
-      
+
       fireEvent.change(input, { target: { value: "partial query" } });
       expect(input).toHaveValue("partial query");
-      
+
       fireEvent.click(screen.getAllByRole("button", { name: /close search bar/i })[0]);
-      
+
       // Query should be cleared
       fireEvent.click(screen.getByRole("button", { name: /open search/i }));
       expect(screen.getAllByLabelText(/song search field/i)[0]).toHaveValue("");
@@ -323,17 +327,17 @@ describe("SearchField", () => {
       fireEvent.click(screen.getByRole("button", { name: /open search/i }));
       const form = screen.getAllByRole("search")[0];
       const input = screen.getAllByLabelText(/song search field/i)[0];
-      
+
       fireEvent.change(input, { target: { value: "test" } });
-      
+
       const submitEvent = new Event("submit", { bubbles: true, cancelable: true });
       Object.defineProperty(submitEvent, "preventDefault", {
         value: vi.fn(),
         writable: true,
       });
-      
+
       fireEvent(form, submitEvent);
-      
+
       expect(mockNavigate).toHaveBeenCalledWith("/search?q=test");
     });
 
@@ -343,7 +347,7 @@ describe("SearchField", () => {
       fireEvent.click(screen.getByRole("button", { name: /open search/i }));
       const inputs = screen.getAllByLabelText(/song search field/i);
       const input = inputs[0];
-      
+
       // Clicking inside should not close
       fireEvent.mouseDown(input);
       // Search field should still be open (multiple inputs means it's open)
@@ -355,7 +359,7 @@ describe("SearchField", () => {
 
       fireEvent.click(screen.getByRole("button", { name: /open search/i }));
       const input = screen.getAllByPlaceholderText(/search for songs/i)[0];
-      
+
       // Space should not trigger search
       fireEvent.keyDown(input, { key: " ", code: "Space" });
       expect(mockNavigate).not.toHaveBeenCalled();
@@ -366,11 +370,11 @@ describe("SearchField", () => {
 
       fireEvent.click(screen.getByRole("button", { name: /open search/i }));
       const input = screen.getAllByPlaceholderText(/search for songs/i)[0];
-      
+
       fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
       fireEvent.keyDown(input, { key: "ArrowDown", code: "ArrowDown" });
       fireEvent.keyDown(input, { key: "Backspace", code: "Backspace" });
-      
+
       expect(mockNavigate).not.toHaveBeenCalled();
     });
 
@@ -379,13 +383,13 @@ describe("SearchField", () => {
 
       fireEvent.click(screen.getByRole("button", { name: /open search/i }));
       const input = screen.getAllByPlaceholderText(/search for songs/i)[0];
-      
+
       fireEvent.change(input, { target: { value: "t" } });
       expect(input).toHaveValue("t");
-      
+
       fireEvent.change(input, { target: { value: "te" } });
       expect(input).toHaveValue("te");
-      
+
       fireEvent.change(input, { target: { value: "test" } });
       expect(input).toHaveValue("test");
     });
@@ -395,10 +399,10 @@ describe("SearchField", () => {
 
       fireEvent.click(screen.getByRole("button", { name: /open search/i }));
       const input = screen.getAllByPlaceholderText(/search for songs/i)[0];
-      
+
       fireEvent.change(input, { target: { value: "" } });
       fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
-      
+
       expect(mockNavigate).not.toHaveBeenCalled();
     });
   });

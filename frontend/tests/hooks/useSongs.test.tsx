@@ -26,41 +26,41 @@ describe("useSongs", () => {
 
   describe("Happy paths", () => {
     it("passes variables to useQuery and unwraps data payloads", () => {
-    const sampleSongs: Song[] = [
-      {
-        id: "1",
-        title: "One",
-        artist: "Artist",
-        album: "Album",
-        duration: "180",
-        genre: "Pop",
-        cover: "",
-        year: 2022,
-        audioUrl: "/one.mp3",
-        favourite: false,
-      },
-    ];
-
-    mockUseQuery.mockReturnValue({
-      data: {
-        songs: {
-          songs: sampleSongs,
-          totalCount: 10,
-          filters: { artists: [{ value: "Artist", count: 1 }], genres: [] },
+      const sampleSongs: Song[] = [
+        {
+          id: "1",
+          title: "One",
+          artist: "Artist",
+          album: "Album",
+          duration: "180",
+          genre: "Pop",
+          cover: "",
+          year: 2022,
+          audioUrl: "/one.mp3",
+          favourite: false,
         },
-      },
-      loading: false,
-      error: undefined,
-      refetch: vi.fn(),
-    });
+      ];
 
-    const { result } = renderHook(() =>
-      useSongs({ first: 20, offset: 5, filter: { genre: "Pop" }, sortMode: "ALPHABETICAL" }),
-    );
+      mockUseQuery.mockReturnValue({
+        data: {
+          songs: {
+            songs: sampleSongs,
+            totalCount: 10,
+            filters: { artists: [{ value: "Artist", count: 1 }], genres: [] },
+          },
+        },
+        loading: false,
+        error: undefined,
+        refetch: vi.fn(),
+      });
 
-    expect(mockUseQuery).toHaveBeenCalledWith(expect.anything(), {
-      variables: expect.objectContaining({ first: 20, offset: 5, filter: { genre: "Pop" } }),
-    });
+      const { result } = renderHook(() =>
+        useSongs({ first: 20, offset: 5, filter: { genre: "Pop" }, sortMode: "ALPHABETICAL" }),
+      );
+
+      expect(mockUseQuery).toHaveBeenCalledWith(expect.anything(), {
+        variables: expect.objectContaining({ first: 20, offset: 5, filter: { genre: "Pop" } }),
+      });
 
       expect(result.current.songs).toEqual(sampleSongs);
       expect(result.current.totalCount).toBe(10);
@@ -253,11 +253,11 @@ describe("useSongs", () => {
         refetch: vi.fn(),
       });
 
-      renderHook(() => useSongs({ sortMode: "TITLE_DESC" }));
+      renderHook(() => useSongs({ sortMode: "ALPHABETICAL" }));
 
       expect(mockUseQuery).toHaveBeenCalledWith(expect.anything(), {
         variables: expect.objectContaining({
-          sortMode: "TITLE_DESC",
+          sortMode: "ALPHABETICAL",
         }),
       });
     });
@@ -265,12 +265,12 @@ describe("useSongs", () => {
 
   describe("Error paths", () => {
     it("defaults to empty arrays when no data is present", () => {
-    mockUseQuery.mockReturnValue({
-      data: undefined,
-      loading: true,
-      error: { message: "boom" },
-      refetch: vi.fn(),
-    });
+      mockUseQuery.mockReturnValue({
+        data: undefined,
+        loading: true,
+        error: { message: "boom" },
+        refetch: vi.fn(),
+      });
 
       const { result } = renderHook(() => useSongs());
       expect(result.current.songs).toEqual([]);
@@ -552,11 +552,11 @@ describe("useSongs", () => {
         refetch: vi.fn(),
       });
 
-      renderHook(() => useSongs({ sort: { field: "title", direction: "ASC" } }));
+      renderHook(() => useSongs({ sort: { field: "TITLE", order: "ASC" } }));
 
       expect(mockUseQuery).toHaveBeenCalledWith(expect.anything(), {
         variables: expect.objectContaining({
-          sort: { field: "title", direction: "ASC" },
+          sort: { field: "TITLE", order: "ASC" },
         }),
       });
     });
@@ -564,33 +564,33 @@ describe("useSongs", () => {
 
   describe("Snapshots", () => {
     it("matches snapshot of songs state", () => {
-    const sampleSongs: Song[] = [
-      {
-        id: "1",
-        title: "One",
-        artist: "Artist",
-        album: "Album",
-        duration: "180",
-        genre: "Pop",
-        cover: "",
-        year: 2022,
-        audioUrl: "/one.mp3",
-        favourite: false,
-      },
-    ];
-
-    mockUseQuery.mockReturnValue({
-      data: {
-        songs: {
-          songs: sampleSongs,
-          totalCount: 10,
-          filters: { artists: [{ value: "Artist", count: 1 }], genres: [] },
+      const sampleSongs: Song[] = [
+        {
+          id: "1",
+          title: "One",
+          artist: "Artist",
+          album: "Album",
+          duration: "180",
+          genre: "Pop",
+          cover: "",
+          year: 2022,
+          audioUrl: "/one.mp3",
+          favourite: false,
         },
-      },
-      loading: false,
-      error: undefined,
-      refetch: vi.fn(),
-    });
+      ];
+
+      mockUseQuery.mockReturnValue({
+        data: {
+          songs: {
+            songs: sampleSongs,
+            totalCount: 10,
+            filters: { artists: [{ value: "Artist", count: 1 }], genres: [] },
+          },
+        },
+        loading: false,
+        error: undefined,
+        refetch: vi.fn(),
+      });
 
       const { result } = renderHook(() => useSongs());
       expect(result.current).toMatchSnapshot();

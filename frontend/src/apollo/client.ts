@@ -86,7 +86,6 @@ const cache = new InMemoryCache({
 export const apolloClient = new ApolloClient({
   link: from([errorLink, httpLink]),
   cache,
-  addTypename: false,
   defaultOptions: {
     watchQuery: { errorPolicy: "all", notifyOnNetworkStatusChange: true },
     query: { errorPolicy: "all", fetchPolicy: "cache-first" },

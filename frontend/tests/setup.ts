@@ -8,7 +8,7 @@ const originalUnhandledRejection = window.onunhandledrejection;
 
 beforeEach(() => {
   // Set up error handlers to suppress expected errors in error handling tests
-  window.onerror = (message, source, lineno, colno, error) => {
+  window.onerror = (message, _source, _lineno, _colno, error) => {
     // Suppress errors that are intentionally thrown in error handling tests
     const errorMessage = error?.message || String(message);
     if (

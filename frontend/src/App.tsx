@@ -10,7 +10,6 @@ import MainButton from "@/components/MainButton";
 
 //The App file is the main entry point for the application UI
 function App() {
-
   const navigate = useNavigate();
   const goToFavourites = () => navigate("/favourites");
   const goToStats = () => navigate("/statistics");

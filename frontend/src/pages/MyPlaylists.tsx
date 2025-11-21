@@ -51,18 +51,18 @@ export default function MyPlaylists() {
     try {
       setCreateError(null);
       const result = await createPlaylist({ variables: { input: { name } } });
-      
+
       // Check for GraphQL errors even if mutation didn't throw
       if (result.errors && result.errors.length > 0) {
         const message = result.errors[0].message;
         setCreateError(message);
         return;
       }
-      
+
       setCreating(false);
     } catch (error: unknown) {
       let message = "Failed to create playlist";
-      
+
       // Handle Apollo GraphQL errors
       if (error instanceof ApolloError) {
         message =
@@ -73,7 +73,7 @@ export default function MyPlaylists() {
       } else if (error && typeof error === "object" && "message" in error) {
         message = String(error.message);
       }
-      
+
       setCreateError(message);
     }
   }
@@ -89,7 +89,7 @@ export default function MyPlaylists() {
     e: React.MouseEvent,
   ) {
     e.stopPropagation(); // Prevent navigation to playlist when clicking delete
-    
+
     if (confirm(`Are you sure you want to delete the playlist "${playlistName}"?`)) {
       try {
         await deletePlaylist({ variables: { id: playlistId } });

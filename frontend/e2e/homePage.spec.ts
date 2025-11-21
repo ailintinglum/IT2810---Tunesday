@@ -18,17 +18,20 @@ test.describe("HomePage E2E", () => {
   test.describe("Happy paths", () => {
     test("displays genre sections and navigates", async ({ page }) => {
       const genres = ["Pop", "Rock", "EDM"];
-      const songsByGenre: Record<string, Array<{
-        id: string;
-        title: string;
-        artist: string;
-        album: string;
-        duration: string;
-        genre: string;
-        cover: string;
-        audioUrl: string;
-        favourite: boolean;
-      }>> = {};
+      const songsByGenre: Record<
+        string,
+        Array<{
+          id: string;
+          title: string;
+          artist: string;
+          album: string;
+          duration: string;
+          genre: string;
+          cover: string;
+          audioUrl: string;
+          favourite: boolean;
+        }>
+      > = {};
 
       genres.forEach((genre) => {
         songsByGenre[genre] = [

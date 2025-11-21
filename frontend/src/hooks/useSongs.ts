@@ -13,7 +13,7 @@ type UseSongsArgs = {
   first?: number;
   offset?: number;
   filter?: SongFilterInput;
-  sortMode?: SongSortMode;  
+  sortMode?: SongSortMode;
   sort?: SongSortInput;
 };
 

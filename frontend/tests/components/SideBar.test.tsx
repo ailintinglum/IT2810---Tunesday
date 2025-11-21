@@ -101,7 +101,7 @@ describe("SideBar", () => {
       if (operation === CREATE_PLAYLIST || operation.query === CREATE_PLAYLIST) {
         return [mockCreatePlaylist, {}];
       }
-      
+
       // Fallback: check operation name
       if (operation.query?.definitions?.[0]?.kind === "OperationDefinition") {
         const operationName = operation.query.definitions[0].name?.value;
@@ -112,13 +112,13 @@ describe("SideBar", () => {
           return [mockCreatePlaylist, {}];
         }
       }
-      
+
       // Fallback: check query string
       const queryString = operation.query?.loc?.source?.body || "";
       if (queryString.includes("deletePlaylist") || queryString.includes("DeletePlaylist")) {
         return [mockDeletePlaylist, {}];
       }
-      
+
       return [mockCreatePlaylist, {}];
     });
   });
@@ -282,7 +282,9 @@ describe("SideBar", () => {
       fireEvent.submit(input.closest("form")!);
 
       await waitFor(() => {
-        expect(screen.getByText(/could not create playlist due to network error/i)).toBeInTheDocument();
+        expect(
+          screen.getByText(/could not create playlist due to network error/i),
+        ).toBeInTheDocument();
       });
     });
 
@@ -312,7 +314,10 @@ describe("SideBar", () => {
       renderWithProviders();
 
       // Delete button is hidden until hover
-      const deleteButton = screen.getByRole("button", { name: /delete playlist focus/i, hidden: true });
+      const deleteButton = screen.getByRole("button", {
+        name: /delete playlist focus/i,
+        hidden: true,
+      });
       fireEvent.click(deleteButton);
 
       await waitFor(
@@ -435,7 +440,7 @@ describe("SideBar", () => {
 
       fireEvent.click(screen.getByRole("button", { name: /create playlist/i }));
       const input = await screen.findByLabelText(/input playlist name/i);
-      
+
       // Rapid submissions
       fireEvent.change(input, { target: { value: "Test" } });
       fireEvent.submit(input.closest("form")!);
@@ -451,7 +456,7 @@ describe("SideBar", () => {
       fireEvent.click(screen.getByRole("button", { name: /create playlist/i }));
       const input = await screen.findByLabelText(/input playlist name/i);
       fireEvent.change(input, { target: { value: "Partial" } });
-      
+
       const cancelButton = screen.getByRole("button", { name: /cancel playlist creation/i });
       fireEvent.click(cancelButton);
 
@@ -464,7 +469,10 @@ describe("SideBar", () => {
       renderWithProviders();
 
       // Delete button is hidden until hover
-      const deleteButton = screen.getByRole("button", { name: /delete playlist focus/i, hidden: true });
+      const deleteButton = screen.getByRole("button", {
+        name: /delete playlist focus/i,
+        hidden: true,
+      });
       fireEvent.click(deleteButton);
 
       expect(mockConfirm).toHaveBeenCalled();
@@ -477,7 +485,10 @@ describe("SideBar", () => {
       renderWithProviders();
 
       // Delete button is hidden until hover
-      const deleteButton = screen.getByRole("button", { name: /delete playlist focus/i, hidden: true });
+      const deleteButton = screen.getByRole("button", {
+        name: /delete playlist focus/i,
+        hidden: true,
+      });
       fireEvent.click(deleteButton);
 
       // First verify that confirm was called
@@ -491,7 +502,7 @@ describe("SideBar", () => {
         },
         { timeout: 2000 },
       );
-      
+
       // Verify the call arguments
       expect(mockDeletePlaylist).toHaveBeenCalledWith({
         variables: { id: "p-1" },
@@ -600,7 +611,7 @@ describe("SideBar", () => {
       renderWithProviders();
       const img = screen.getByAltText("Focus cover");
       expect(img).toBeInTheDocument();
-      
+
       // Simulate image error
       fireEvent.error(img);
       // Image should still be in document

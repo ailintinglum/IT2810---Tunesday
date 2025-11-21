@@ -26,7 +26,7 @@ import SongsTableList from "@/components/SongsTableList";
 export default function PlaylistPage() {
   const { name: routeName } = useParams<{ name?: string }>();
   const navigate = useNavigate();
-  
+
   const isCustom = !!routeName;
   const playlistName = routeName ? decodeURIComponent(routeName) : "Random songs";
 
@@ -47,10 +47,13 @@ export default function PlaylistPage() {
     fetchPolicy: "cache-and-network",
   });
 
-  const songs = isCustom ? (playlistData?.playlistByName?.songs ?? []) : randomSongs;
+  const songs = useMemo(
+    () => (isCustom ? (playlistData?.playlistByName?.songs ?? []) : randomSongs),
+    [isCustom, playlistData?.playlistByName?.songs, randomSongs],
+  );
   const loading = isCustom ? loadingPl : loadingAll;
   const error = isCustom ? errorPl : errorAll;
-  
+
   // Audio player hook for managing playback
   const {
     playing,
@@ -66,16 +69,16 @@ export default function PlaylistPage() {
 
   const displaySongs = useMemo(() => {
     if (!shuffleOn || !playbackQueue?.length) return songs;
-    
+
     const validQueue = playbackQueue.filter(Boolean) as Song[];
     const queueIds = new Set(validQueue.map((song) => song.id));
-    
+
     const orderedSongs = validQueue
       .map((queueSong) => songs.find((song: Song) => song.id === queueSong.id))
       .filter(Boolean) as Song[];
-    
+
     const remainingSongs = songs.filter((song: Song) => !queueIds.has(song.id));
-    
+
     return [...orderedSongs, ...remainingSongs];
   }, [songs, shuffleOn, playbackQueue]);
 
@@ -89,7 +92,7 @@ export default function PlaylistPage() {
   // Handler for removing a song from the playlist
   const handleRemoveSong = async (song: Song) => {
     if (!isCustom || !playlistData?.playlistByName?.id) return;
-    
+
     try {
       await removeSongFromPlaylist({
         variables: { playlistId: playlistData.playlistByName.id, songId: song.id },
@@ -98,7 +101,7 @@ export default function PlaylistPage() {
       console.error("Error removing song from playlist:", error);
     }
   };
-  
+
   return (
     // The PlaylistPage component uses the ResponsiveLayout component to maintain consistent layout and styling across the application.
     <ResponsiveLayout className="min-h-screen bg-[#121415] text-[#FFF6DF] pb-20 md:pb-0">

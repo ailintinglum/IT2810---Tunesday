@@ -26,54 +26,54 @@ describe("useGroupedSongs", () => {
 
   describe("Happy paths", () => {
     it("groups songs by genre and exposes totals/filters", () => {
-    const sampleSongs: Song[] = [
-      {
-        id: "1",
-        title: "Song A",
-        artist: "Artist 1",
-        album: "Album 1",
-        duration: "200",
-        genre: "Indie",
-        cover: "",
-        year: 2020,
-        audioUrl: "/a.mp3",
-        favourite: false,
-      },
-      {
-        id: "2",
-        title: "Song B",
-        artist: "Artist 2",
-        album: "Album 2",
-        duration: "210",
-        genre: "Pop",
-        cover: "",
-        year: 2021,
-        audioUrl: "/b.mp3",
-        favourite: true,
-      },
-    ];
+      const sampleSongs: Song[] = [
+        {
+          id: "1",
+          title: "Song A",
+          artist: "Artist 1",
+          album: "Album 1",
+          duration: "200",
+          genre: "Indie",
+          cover: "",
+          year: 2020,
+          audioUrl: "/a.mp3",
+          favourite: false,
+        },
+        {
+          id: "2",
+          title: "Song B",
+          artist: "Artist 2",
+          album: "Album 2",
+          duration: "210",
+          genre: "Pop",
+          cover: "",
+          year: 2021,
+          audioUrl: "/b.mp3",
+          favourite: true,
+        },
+      ];
 
-    mockUseQuery.mockReturnValue({
-      data: {
-        songs: {
-          songs: sampleSongs,
-          totalCount: 2,
-          filters: {
-            artists: [{ value: "Artist 1", count: 1 }],
-            genres: [{ value: "Indie", count: 1 }],
+      mockUseQuery.mockReturnValue({
+        data: {
+          songs: {
+            songs: sampleSongs,
+            totalCount: 2,
+            filters: {
+              artists: [{ value: "Artist 1", count: 1 }],
+              genres: [{ value: "Indie", count: 1 }],
+            },
           },
         },
-      },
-      loading: false,
-      error: undefined,
-      refetch: vi.fn(),
-    });
+        loading: false,
+        error: undefined,
+        refetch: vi.fn(),
+      });
 
-    const { result } = renderHook(() => useGroupedSongs({ first: 10, offset: 5 }));
+      const { result } = renderHook(() => useGroupedSongs({ first: 10, offset: 5 }));
 
-    expect(mockUseQuery).toHaveBeenCalledWith(expect.anything(), {
-      variables: expect.objectContaining({ first: 10, offset: 5 }),
-    });
+      expect(mockUseQuery).toHaveBeenCalledWith(expect.anything(), {
+        variables: expect.objectContaining({ first: 10, offset: 5 }),
+      });
 
       expect(result.current.groupedSongs.Indie).toHaveLength(1);
       expect(result.current.groupedSongs.Pop[0].id).toBe("2");
@@ -219,12 +219,12 @@ describe("useGroupedSongs", () => {
 
   describe("Error paths", () => {
     it("falls back to empty collections when query has no data", () => {
-    mockUseQuery.mockReturnValue({
-      data: undefined,
-      loading: true,
-      error: undefined,
-      refetch: vi.fn(),
-    });
+      mockUseQuery.mockReturnValue({
+        data: undefined,
+        loading: true,
+        error: undefined,
+        refetch: vi.fn(),
+      });
 
       const { result } = renderHook(() => useGroupedSongs());
       expect(result.current.groupedSongs).toEqual({});
@@ -438,33 +438,33 @@ describe("useGroupedSongs", () => {
 
   describe("Snapshots", () => {
     it("matches snapshot of grouped songs state", () => {
-    const sampleSongs: Song[] = [
-      {
-        id: "1",
-        title: "Song A",
-        artist: "Artist 1",
-        album: "Album 1",
-        duration: "200",
-        genre: "Indie",
-        cover: "",
-        year: 2020,
-        audioUrl: "/a.mp3",
-        favourite: false,
-      },
-    ];
-
-    mockUseQuery.mockReturnValue({
-      data: {
-        songs: {
-          songs: sampleSongs,
-          totalCount: 1,
-          filters: { artists: [], genres: [] },
+      const sampleSongs: Song[] = [
+        {
+          id: "1",
+          title: "Song A",
+          artist: "Artist 1",
+          album: "Album 1",
+          duration: "200",
+          genre: "Indie",
+          cover: "",
+          year: 2020,
+          audioUrl: "/a.mp3",
+          favourite: false,
         },
-      },
-      loading: false,
-      error: undefined,
-      refetch: vi.fn(),
-    });
+      ];
+
+      mockUseQuery.mockReturnValue({
+        data: {
+          songs: {
+            songs: sampleSongs,
+            totalCount: 1,
+            filters: { artists: [], genres: [] },
+          },
+        },
+        loading: false,
+        error: undefined,
+        refetch: vi.fn(),
+      });
 
       const { result } = renderHook(() => useGroupedSongs());
       expect(result.current).toMatchSnapshot();

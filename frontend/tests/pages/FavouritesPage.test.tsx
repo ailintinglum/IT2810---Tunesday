@@ -167,9 +167,7 @@ describe("FavouritesPage", () => {
     const props = songsTableSpy.mock.calls.at(-1)?.[0];
     await props.onRemoveSong?.(favouriteSongs[0]);
 
-    await waitFor(() =>
-      expect(screen.getByText(/failed to unfavorite song/i)).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByText(/failed to unfavorite song/i)).toBeInTheDocument());
     consoleSpy.mockRestore();
   });
 });

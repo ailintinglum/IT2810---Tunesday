@@ -63,7 +63,7 @@ function getTitleFontSize(title: string) {
  *  - Click events are handled seperatley for the card and the favourite button, so
  * when the favourite button i clicked, it does not activate the clickevent for the rest of
  * the
- * 
+ *
  * Accessibility
  *  - The card has role="button" to indicate it's clickable.
  *  - The favourite button has its own click handler to ensure proper interaction.
@@ -103,7 +103,7 @@ export default function SongCard({
   /**
    * handleFavoriteClick
    * Stop event propagation so clicking the favorite icon does not trigger the card's
-   * onClick 
+   * onClick
    */
   const handleFavoriteClick = useCallback(
     (e: React.MouseEvent) => {

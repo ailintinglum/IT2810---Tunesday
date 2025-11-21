@@ -9,7 +9,7 @@ import type { Song } from "@/types/Song";
  * - Error paths: API failures, invalid data, callback errors
  * - Edge cases: empty states, large datasets, rapid interactions, special characters
  */
- 
+
 const mockUseQuery = vi.fn();
 const mockUseSidebar = vi.fn();
 
@@ -261,7 +261,10 @@ describe("SongList", () => {
     fireEvent.click(screen.getByRole("button", { name: /load more indie songs/i }));
 
     await waitFor(() => expect(fetchMore).toHaveBeenCalled());
-    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("Error loading more Indie songs:"), error);
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining("Error loading more Indie songs:"),
+      error,
+    );
 
     errorSpy.mockRestore();
   });

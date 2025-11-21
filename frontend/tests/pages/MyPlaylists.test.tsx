@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import MyPlaylists from "@/pages/MyPlaylists";
 /**
@@ -191,7 +191,9 @@ describe("MyPlaylists", () => {
     render(<MyPlaylists />);
     fireEvent.click(screen.getByLabelText(/delete playlist focus/i));
 
-    await waitFor(() => expect(deletePlaylistMock).toHaveBeenCalledWith({ variables: { id: "1" } }));
+    await waitFor(() =>
+      expect(deletePlaylistMock).toHaveBeenCalledWith({ variables: { id: "1" } }),
+    );
     confirmSpy.mockRestore();
   });
 
@@ -211,7 +213,9 @@ describe("MyPlaylists", () => {
     render(<MyPlaylists />);
     fireEvent.click(screen.getByLabelText(/delete playlist focus/i));
 
-    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith("Failed to delete playlist: remove failed"));
+    await waitFor(() =>
+      expect(alertSpy).toHaveBeenCalledWith("Failed to delete playlist: remove failed"),
+    );
     alertSpy.mockRestore();
   });
 

@@ -30,8 +30,10 @@ interface ListeningChartProps {
   data: TimelinePoint[];
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const isValidHour = (hour: number) => hour >= 0 && hour < 24;
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const addSecondsIfValid = (hour: number, seconds: number, hourlyTotals: number[]) => {
   if (isValidHour(hour)) {
     hourlyTotals[hour] += seconds;

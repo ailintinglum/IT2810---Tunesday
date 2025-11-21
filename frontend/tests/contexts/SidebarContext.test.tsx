@@ -74,7 +74,7 @@ describe("SidebarContext", () => {
 
       // First call
       expect(result.current.isOpen).toBe(true);
-      
+
       act(() => result.current.setIsOpen(false));
       expect(result.current.isOpen).toBe(false);
 
@@ -109,7 +109,9 @@ describe("SidebarContext", () => {
         expect.fail("Should have thrown an error");
       } catch (error) {
         expect(error).toBeInstanceOf(Error);
-        expect((error as Error).message).toMatch(/useSidebar must be used within a SidebarProvider/i);
+        expect((error as Error).message).toMatch(
+          /useSidebar must be used within a SidebarProvider/i,
+        );
       }
     });
 
@@ -123,7 +125,7 @@ describe("SidebarContext", () => {
         try {
           originalSetIsOpen(value);
           throw new Error("SetIsOpen error");
-        } catch (error) {
+        } catch {
           // Error is caught, but state should still update
         }
       };
@@ -131,7 +133,7 @@ describe("SidebarContext", () => {
       // React will catch and log the error, but context should still work
       try {
         act(() => throwingSetIsOpen(false));
-      } catch (error) {
+      } catch {
         // Error is expected
       }
 
@@ -150,7 +152,7 @@ describe("SidebarContext", () => {
         try {
           originalToggle();
           throw new Error("Toggle error");
-        } catch (error) {
+        } catch {
           // Error is caught
         }
       };
@@ -158,7 +160,7 @@ describe("SidebarContext", () => {
       // React will catch and log the error, but context should still work
       try {
         act(() => throwingToggle());
-      } catch (error) {
+      } catch {
         // Error is expected
       }
 

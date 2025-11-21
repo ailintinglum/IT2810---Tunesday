@@ -68,7 +68,7 @@ export default function StatsPage() {
         </h1>
 
         {loading && <p className="text-center text-[#FFF6DF]/60 text-xl mb-10">Loading stats…</p>}
-        {error && ( 
+        {error && (
           //Error message in case of network failure or not able to load from database
           <div className="max-w-md mx-auto mb-10 p-2 bg-red-900/20 border border-red-500/30 rounded text-red-400 text-sm font-sans text-center">
             Could not load stats from database
@@ -91,12 +91,13 @@ export default function StatsPage() {
             )}
           </article>
 
-           {/*Top song 3 artists cards*/}
+          {/*Top song 3 artists cards*/}
           <article className="flex-1">
             <h2 className="text-2xl mb-6 text-[#FFF6DF] cursor-default">Top 3 artists</h2>
             {topArtists.length > 0 ? (
               <TopArtistsList artists={topArtists} />
-            ) : ( //Error message if there is no data to show
+            ) : (
+              //Error message if there is no data to show
               <p className="text-[#FFF6DF]/60 italic cursor-default">
                 Not enough listening data yet
               </p>
@@ -113,7 +114,8 @@ export default function StatsPage() {
             <div className="w-full h-[400px]">
               <ListeningChart data={timeline} />
             </div>
-          ) : ( //Error message if there is no data to show
+          ) : (
+            //Error message if there is no data to show
             <p className="text-[#FFF6DF]/60 italic cursor-default">No listening activity yet</p>
           )}
         </section>

@@ -11,25 +11,25 @@ import { useSearchFilters } from "@/hooks/useSearchFilters";
 describe("useSearchFilters", () => {
   describe("Happy paths", () => {
     it("toggles artists and genres and exposes hasSelection + filterInput", () => {
-    const { result } = renderHook(() => useSearchFilters("lofi"));
+      const { result } = renderHook(() => useSearchFilters("lofi"));
 
-    act(() => {
-      result.current.toggleArtist("Adele");
-      result.current.toggleGenre("Pop");
-    });
+      act(() => {
+        result.current.toggleArtist("Adele");
+        result.current.toggleGenre("Pop");
+      });
 
-    expect(result.current.selectedArtists).toEqual(["Adele"]);
-    expect(result.current.selectedGenres).toEqual(["Pop"]);
-    expect(result.current.hasSelection).toBe(true);
-    expect(result.current.filterInput).toEqual({
-      search: "lofi",
-      artists: ["Adele"],
-      genres: ["Pop"],
-    });
+      expect(result.current.selectedArtists).toEqual(["Adele"]);
+      expect(result.current.selectedGenres).toEqual(["Pop"]);
+      expect(result.current.hasSelection).toBe(true);
+      expect(result.current.filterInput).toEqual({
+        search: "lofi",
+        artists: ["Adele"],
+        genres: ["Pop"],
+      });
 
-    act(() => {
-      result.current.clearAll();
-    });
+      act(() => {
+        result.current.clearAll();
+      });
 
       expect(result.current.selectedArtists).toEqual([]);
       expect(result.current.selectedGenres).toEqual([]);
@@ -138,18 +138,18 @@ describe("useSearchFilters", () => {
 
   describe("Edge cases", () => {
     it("resets selections whenever the search query changes", () => {
-    const { result, rerender } = renderHook(({ query }) => useSearchFilters(query), {
-      initialProps: { query: "lofi" },
-    });
+      const { result, rerender } = renderHook(({ query }) => useSearchFilters(query), {
+        initialProps: { query: "lofi" },
+      });
 
-    act(() => {
-      result.current.toggleArtist("Lana Del Rey");
-      result.current.toggleGenre("Indie");
-    });
+      act(() => {
+        result.current.toggleArtist("Lana Del Rey");
+        result.current.toggleGenre("Indie");
+      });
 
-    expect(result.current.selectedArtists).toEqual(["Lana Del Rey"]);
+      expect(result.current.selectedArtists).toEqual(["Lana Del Rey"]);
 
-    rerender({ query: "ambient" }); // new query should wipe filters
+      rerender({ query: "ambient" }); // new query should wipe filters
 
       expect(result.current.selectedArtists).toEqual([]);
       expect(result.current.selectedGenres).toEqual([]);

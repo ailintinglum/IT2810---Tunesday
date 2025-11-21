@@ -67,9 +67,9 @@ test.describe("PlaylistPage E2E", () => {
       await page.goto(appUrl("playlist"));
 
       await expect(page.getByRole("heading", { name: /random songs/i })).toBeVisible();
-      
+
       await page.waitForSelector('ul:has-text("Song 1")', { timeout: 15000 });
-      
+
       await expect(page.getByText("Song 1").first()).toBeVisible({ timeout: 10000 });
       await expect(page.getByText("Song 2").first()).toBeVisible();
 
@@ -151,10 +151,12 @@ test.describe("PlaylistPage E2E", () => {
       await page.goto(appUrl(`playlist/custom/${encodeURIComponent(playlistName)}`));
 
       // Wait for heading first to ensure page loaded
-      await expect(page.getByRole("heading", { name: new RegExp(playlistName, "i") })).toBeVisible({ timeout: 10000 });
-      
+      await expect(page.getByRole("heading", { name: new RegExp(playlistName, "i") })).toBeVisible({
+        timeout: 10000,
+      });
+
       await page.waitForSelector('ul:has-text("Song 1")', { timeout: 15000 });
-      
+
       await expect(page.getByText("Song 1").first()).toBeVisible({ timeout: 10000 });
       await expect(page.getByText("Song 2").first()).toBeVisible();
 
@@ -200,7 +202,7 @@ test.describe("PlaylistPage E2E", () => {
               },
             };
           }
-          const filteredSongs = filter.genre 
+          const filteredSongs = filter.genre
             ? songs.filter((s) => s.genre === filter.genre)
             : songs;
           return {
@@ -279,7 +281,7 @@ test.describe("PlaylistPage E2E", () => {
             };
           }
           // If filtered by genre, return songs matching that genre
-          const filteredSongs = filter.genre 
+          const filteredSongs = filter.genre
             ? songs.filter((s) => s.genre === filter.genre)
             : songs;
           return {
@@ -306,10 +308,12 @@ test.describe("PlaylistPage E2E", () => {
       await page.goto(appUrl("playlist"));
 
       // Wait for heading first to ensure page loaded
-      await expect(page.getByRole("heading", { name: /random songs/i })).toBeVisible({ timeout: 10000 });
-      
+      await expect(page.getByRole("heading", { name: /random songs/i })).toBeVisible({
+        timeout: 10000,
+      });
+
       await page.waitForSelector('ul:has-text("Song 1")', { timeout: 15000 });
-      
+
       await expect(page.getByText("Song 1").first()).toBeVisible({ timeout: 10000 });
 
       const playButton = page.getByRole("button", { name: /^play$/i }).first();

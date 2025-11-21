@@ -53,7 +53,6 @@ export default function SongList({
   rowIndex = 0,
   totalRows = 0,
 }: Props) {
-
   // State for lazy loading
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadOperationsCount, setLoadOperationsCount] = useState(0);
@@ -105,7 +104,7 @@ export default function SongList({
           };
         },
       });
-      
+
       // Increase the load more counter
       setLoadOperationsCount((prev) => prev + 1);
     } catch (err) {
@@ -118,7 +117,7 @@ export default function SongList({
   const listClassNames =
     "flex gap-1 md:gap-2 px-1 md:px-2 justify-start items-start w-full overflow-x-auto overflow-y-hidden scrollbar-hide";
 
-    //For keyboard users
+  //For keyboard users
   const focusSongButton = (targetRow: number, songIndex: number) => {
     if (songIndex < 0) return false;
     if (typeof document === "undefined") return false;

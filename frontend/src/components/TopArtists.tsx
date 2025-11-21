@@ -21,7 +21,7 @@ interface TopArtistsListProps {
 export function TopArtistsList({ artists }: TopArtistsListProps) {
   // Filter out null/undefined entries to prevent crashes
   const validArtists = artists.filter((artistStat) => artistStat != null);
-  
+
   return (
     <section className="flex flex-row flex-wrap gap-14 ml-3" aria-label="Top artists">
       {/*Maps each artist to show cover img and name*/}

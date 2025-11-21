@@ -3,6 +3,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { MockedProvider } from "@apollo/client/testing";
 import { InMemoryCache } from "@apollo/client";
 import type { ReactNode } from "react";
+import type { MockedResponse } from "@apollo/client/testing";
 import {
   SONG_FRAGMENT,
   GET_SONGS,
@@ -106,7 +107,9 @@ describe("GraphQL Queries and Mutations", () => {
 
       it("should have REMOVE_SONG_FROM_PLAYLIST mutation defined", () => {
         expect(REMOVE_SONG_FROM_PLAYLIST).toBeDefined();
-        expect(REMOVE_SONG_FROM_PLAYLIST.loc?.source.body).toContain("mutation RemoveSongFromPlaylist");
+        expect(REMOVE_SONG_FROM_PLAYLIST.loc?.source.body).toContain(
+          "mutation RemoveSongFromPlaylist",
+        );
         expect(REMOVE_SONG_FROM_PLAYLIST.loc?.source.body).toContain("removeSongFromPlaylist");
       });
     });
@@ -138,7 +141,7 @@ describe("GraphQL Queries and Mutations", () => {
       };
 
       // Helper to wrap hooks in a MockedProvider with given mocks
-      const createWrapper = (mocks: unknown[]) => {
+      const createWrapper = (mocks: MockedResponse[]) => {
         return function WrapperComponent({ children }: { children: ReactNode }) {
           const cache = new InMemoryCache();
           return (
@@ -218,33 +221,8 @@ describe("GraphQL Queries and Mutations", () => {
 
   describe("Error paths", () => {
     describe("useMonthlyStats Hook Error Handling", () => {
-      const mockStatsData = {
-        topSongThisMonth: {
-          id: "1",
-          title: "Test Song",
-          artist: "Test Artist",
-          album: "Test Album",
-          cover: "https://example.com/cover.jpg",
-          year: 2024,
-          totalListenSec: 3600,
-        },
-        topArtistsThisMonth: [
-          {
-            artist: "Test Artist",
-            totalListenSec: 7200,
-            cover: "https://example.com/artist.jpg",
-          },
-        ],
-        listeningTimelineToday: [
-          {
-            time: "2024-01-01T00:00:00Z",
-            totalListenSec: 1800,
-          },
-        ],
-      };
-
       // Helper to wrap hooks in a MockedProvider with given mocks
-      const createWrapper = (mocks: unknown[]) => {
+      const createWrapper = (mocks: MockedResponse[]) => {
         return function WrapperComponent({ children }: { children: ReactNode }) {
           const cache = new InMemoryCache();
           return (

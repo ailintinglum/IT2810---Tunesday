@@ -25,7 +25,7 @@ vi.mock("react-router-dom", async (importOriginal) => {
 describe("BottomNavigation", () => {
   beforeEach(() => {
     mockNavigate.mockClear();
-    mockNavigate.mockImplementation((path: string) => {
+    mockNavigate.mockImplementation(() => {
       // Default implementation - just track calls
     });
     mockLocation.pathname = "/";
@@ -180,7 +180,7 @@ describe("BottomNavigation", () => {
 
     it("handles missing location gracefully", () => {
       mockLocation.pathname = "";
-      
+
       const { container } = render(
         <MemoryRouter initialEntries={["/"]}>
           <BottomNavigation />
@@ -219,7 +219,7 @@ describe("BottomNavigation", () => {
       );
 
       const homeButton = screen.getByLabelText("Home");
-      
+
       // Rapid clicks
       fireEvent.click(homeButton);
       fireEvent.click(homeButton);
@@ -230,7 +230,7 @@ describe("BottomNavigation", () => {
 
     it("handles navigation to same route", () => {
       mockLocation.pathname = "/";
-      
+
       render(
         <MemoryRouter initialEntries={["/"]}>
           <BottomNavigation />
@@ -238,7 +238,7 @@ describe("BottomNavigation", () => {
       );
 
       fireEvent.click(screen.getByLabelText("Home"));
-      
+
       // Should still navigate even if already on that route
       expect(mockNavigate).toHaveBeenCalledWith("/");
     });
@@ -246,7 +246,7 @@ describe("BottomNavigation", () => {
     it("handles routes with query parameters", () => {
       mockLocation.pathname = "/search";
       mockLocation.search = "?q=test";
-      
+
       render(
         <MemoryRouter initialEntries={["/search?q=test"]}>
           <BottomNavigation />
@@ -260,7 +260,7 @@ describe("BottomNavigation", () => {
     it("handles routes with hash fragments", () => {
       mockLocation.pathname = "/playlists";
       mockLocation.hash = "#section";
-      
+
       render(
         <MemoryRouter initialEntries={["/playlists#section"]}>
           <BottomNavigation />
@@ -278,13 +278,7 @@ describe("BottomNavigation", () => {
         </MemoryRouter>,
       );
 
-      const buttons = [
-        "Home",
-        "Playlists",
-        "Search",
-        "Favourites",
-        "Statistics",
-      ];
+      const buttons = ["Home", "Playlists", "Search", "Favourites", "Statistics"];
 
       buttons.forEach((label) => {
         fireEvent.click(screen.getByLabelText(label));
@@ -302,7 +296,7 @@ describe("BottomNavigation", () => {
 
       const homeButton = screen.getByLabelText("Home");
       homeButton.focus();
-      
+
       // Simulate Enter key press by triggering click (buttons handle Enter automatically)
       fireEvent.click(homeButton);
       // Enter should trigger click
@@ -312,7 +306,7 @@ describe("BottomNavigation", () => {
     it("handles very long route paths", () => {
       const longPath = "/" + "a".repeat(1000);
       mockLocation.pathname = longPath;
-      
+
       const { container } = render(
         <MemoryRouter initialEntries={[longPath]}>
           <BottomNavigation />
@@ -324,7 +318,7 @@ describe("BottomNavigation", () => {
 
     it("handles special characters in route paths", () => {
       mockLocation.pathname = "/search?q=test&filter=genre";
-      
+
       render(
         <MemoryRouter initialEntries={["/search?q=test&filter=genre"]}>
           <BottomNavigation />
@@ -371,13 +365,7 @@ describe("BottomNavigation", () => {
         </MemoryRouter>,
       );
 
-      const buttons = [
-        "Home",
-        "Playlists",
-        "Search",
-        "Favourites",
-        "Statistics",
-      ];
+      const buttons = ["Home", "Playlists", "Search", "Favourites", "Statistics"];
 
       // Click each button 3 times
       buttons.forEach((label) => {

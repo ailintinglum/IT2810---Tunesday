@@ -81,10 +81,10 @@ describe("SongCard", () => {
     expect(screen.getByText("-")).toBeInTheDocument();
   });
 
-it("handles invalid duration string", () => {
-  render(<SongCard {...baseProps} duration={"invalid" as unknown as number} />);
-  expect(screen.getByText("-")).toBeInTheDocument();
-});
+  it("handles invalid duration string", () => {
+    render(<SongCard {...baseProps} duration={"invalid" as unknown as number} />);
+    expect(screen.getByText("-")).toBeInTheDocument();
+  });
 
   it("adjusts title font size based on length", () => {
     const { container, rerender } = render(<SongCard {...baseProps} title="Short" />);
@@ -164,16 +164,16 @@ it("handles invalid duration string", () => {
       const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
       render(<SongCard {...baseProps} onClick={onClick} />);
-    const card = screen.getAllByRole("button")[0];
+      const card = screen.getAllByRole("button")[0];
 
-    act(() => {
-      expect(() => fireEvent.click(card)).not.toThrow();
+      act(() => {
+        expect(() => fireEvent.click(card)).not.toThrow();
+      });
+
+      // Component should still be rendered
+      expect(card).toBeInTheDocument();
+      consoleErrorSpy.mockRestore();
     });
-
-    // Component should still be rendered
-    expect(card).toBeInTheDocument();
-    consoleErrorSpy.mockRestore();
-  });
 
     it("handles onFavoriteClick callback errors gracefully", () => {
       const onFavoriteClick = vi.fn(() => console.error("Favorite click error"));
@@ -194,9 +194,7 @@ it("handles invalid duration string", () => {
     it("handles null or undefined title gracefully", () => {
       // Component expects a string title, so we test with empty string as fallback
       // This tests that the component handles edge cases gracefully
-      const { container } = render(
-        <SongCard {...baseProps} title="" />,
-      );
+      const { container } = render(<SongCard {...baseProps} title="" />);
       expect(container.firstChild).toBeInTheDocument();
     });
 
@@ -207,12 +205,10 @@ it("handles invalid duration string", () => {
     });
 
     it("handles invalid cover URL gracefully", () => {
-      const { container } = render(
-        <SongCard {...baseProps} coverUrl="invalid-url" />,
-      );
+      const { container } = render(<SongCard {...baseProps} coverUrl="invalid-url" />);
       const img = container.querySelector("img");
       expect(img).toBeInTheDocument();
-      
+
       // Simulate image load error
       if (img) {
         fireEvent.error(img);
@@ -270,28 +266,28 @@ it("handles invalid duration string", () => {
     it("handles rapid favorite button clicks", () => {
       const onFavoriteClick = vi.fn();
       render(<SongCard {...baseProps} onFavoriteClick={onFavoriteClick} />);
-      
+
       const favoriteButton = screen.getByRole("button", { name: /add to favourites/i });
-      
+
       // Rapid clicks
       fireEvent.click(favoriteButton);
       fireEvent.click(favoriteButton);
       fireEvent.click(favoriteButton);
-      
+
       expect(onFavoriteClick).toHaveBeenCalledTimes(3);
     });
 
     it("handles rapid card clicks", () => {
       const onClick = vi.fn();
       render(<SongCard {...baseProps} onClick={onClick} />);
-      
+
       const card = screen.getAllByRole("button")[0];
-      
+
       // Rapid clicks
       fireEvent.click(card);
       fireEvent.click(card);
       fireEvent.click(card);
-      
+
       expect(onClick).toHaveBeenCalledTimes(3);
     });
 
@@ -299,13 +295,13 @@ it("handles invalid duration string", () => {
       const onClick = vi.fn();
       const onFavoriteClick = vi.fn();
       render(<SongCard {...baseProps} onClick={onClick} onFavoriteClick={onFavoriteClick} />);
-      
+
       const favoriteButton = screen.getByRole("button", { name: /add to favourites/i });
       const card = screen.getAllByRole("button")[0];
-      
+
       fireEvent.click(favoriteButton);
       fireEvent.click(card);
-      
+
       expect(onFavoriteClick).toHaveBeenCalledTimes(1);
       expect(onClick).toHaveBeenCalledTimes(1);
     });
@@ -313,7 +309,7 @@ it("handles invalid duration string", () => {
     it("handles keyboard events when onClick is not provided", () => {
       render(<SongCard {...baseProps} />);
       const card = screen.getAllByRole("button")[0];
-      
+
       // Should not throw when onClick is undefined
       expect(() => {
         fireEvent.keyDown(card, { key: "Enter" });
@@ -325,11 +321,11 @@ it("handles invalid duration string", () => {
       const onClick = vi.fn();
       render(<SongCard {...baseProps} onClick={onClick} />);
       const card = screen.getAllByRole("button")[0];
-      
+
       fireEvent.keyDown(card, { key: "Tab" });
       fireEvent.keyDown(card, { key: "ArrowDown" });
       fireEvent.keyDown(card, { key: "Escape" });
-      
+
       expect(onClick).not.toHaveBeenCalled();
     });
 
@@ -355,13 +351,9 @@ it("handles invalid duration string", () => {
     });
 
     it("handles coverSize prop variations", () => {
-      const { container: container1 } = render(
-        <SongCard {...baseProps} coverSize="default" />,
-      );
-      const { container: container2 } = render(
-        <SongCard {...baseProps} coverSize="compact" />,
-      );
-      
+      const { container: container1 } = render(<SongCard {...baseProps} coverSize="default" />);
+      const { container: container2 } = render(<SongCard {...baseProps} coverSize="compact" />);
+
       expect(container1.firstChild).toBeInTheDocument();
       expect(container2.firstChild).toBeInTheDocument();
     });
@@ -404,11 +396,11 @@ it("handles invalid duration string", () => {
     it("handles image load error multiple times", () => {
       const { container } = render(<SongCard {...baseProps} />);
       const img = container.querySelector("img");
-      
+
       if (img) {
         fireEvent.error(img);
         expect(img).toHaveStyle({ display: "none" });
-        
+
         // Should handle multiple errors gracefully
         fireEvent.error(img);
         expect(img).toHaveStyle({ display: "none" });

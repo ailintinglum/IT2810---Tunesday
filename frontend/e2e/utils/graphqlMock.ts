@@ -63,10 +63,7 @@ function attachTypenames<T>(value: T): T {
  * @param page - The Playwright page object
  * @param handlers - The GraphQL handlers to use
  */
-export async function setupGraphQLMocks(
-  page: Page,
-  handlers: Record<string, GraphQLHandler>,
-) {
+export async function setupGraphQLMocks(page: Page, handlers: Record<string, GraphQLHandler>) {
   await page.addInitScript(() => {
     class MockAudio {
       _src = "";
@@ -126,8 +123,9 @@ export async function setupGraphQLMocks(
     const opName = parsed.operationName ?? inferOperationName(parsed.query);
     const handler = handlers[opName] ?? handlers["*"];
 
-    if (opName) {
-      const bodyWithOpName = { ...parsed, operationName: opName } as Required<Pick<GraphQLBody, "operationName">> & GraphQLBody;
+    // Ensure operationName is set if we have it
+    if (opName && !parsed.operationName) {
+      parsed.operationName = opName;
     }
 
     if (!handler) {
@@ -144,7 +142,7 @@ export async function setupGraphQLMocks(
 
     const payload = await handler({ ...parsed, operationName: opName });
     const responseWithTypenames = attachTypenames(payload);
-    
+
     // Debug: log response
     if (opName) {
       console.log(

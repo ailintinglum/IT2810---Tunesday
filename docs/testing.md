@@ -1,6 +1,6 @@
 # Testing - Project 2
 
-This document outlines our testing strategy for the Tunesday application. We use **Vitest** for both frontend and backend testing, and **playwright** for end-to-end tests.
+This document outlines our testing strategy for the Tunesday application. We use **Vitest** for both frontend and backend testing, and **Playwright** for end-to-end tests.
 
 ## Test Framework Setup
 
@@ -147,6 +147,10 @@ vi.mock("@apollo/client", async (importOriginal) => {
   - SelectedSongWindow (modal interactions, favourites, playlists)
 - **Type validation** - Domain type tests
 
+#### Frontend Test Coverage Report
+
+![Frontend Test Coverage](images/frontend_coverage.png)
+
 ---
 
 ## Frontend E2E Testing (Playwright)
@@ -255,6 +259,10 @@ We use **MongoDB Memory Server** to create an in-memory database for isolated, f
   - Error path: ~20 tests
   - Edge cases: ~30 tests
   - Snapshot tests: ~11 tests
+
+#### Backend Test Coverage Report
+
+![Backend Test Coverage](images/backend_coverage.png)
 
 ### Test Files
 

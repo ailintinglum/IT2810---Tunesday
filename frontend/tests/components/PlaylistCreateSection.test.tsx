@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, act } from "@testing-library/react";
+import { fireEvent, render, screen, act } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import PlaylistCreateSection from "@/components/PlaylistCreateSection";
 
@@ -65,7 +65,12 @@ describe("PlaylistCreateSection", () => {
 
     it("handles className prop", () => {
       const { container } = render(
-        <PlaylistCreateSection creating onAdd={() => {}} onCancel={() => {}} className="custom-class" />,
+        <PlaylistCreateSection
+          creating
+          onAdd={() => {}}
+          onCancel={() => {}}
+          className="custom-class"
+        />,
       );
       const form = container.querySelector("form");
       expect(form?.className).toContain("custom-class");
@@ -111,7 +116,12 @@ describe("PlaylistCreateSection", () => {
     it("handles error prop display", () => {
       const errorMessage = "Playlist name already exists";
       render(
-        <PlaylistCreateSection creating onAdd={() => {}} onCancel={() => {}} error={errorMessage} />,
+        <PlaylistCreateSection
+          creating
+          onAdd={() => {}}
+          onCancel={() => {}}
+          error={errorMessage}
+        />,
       );
 
       expect(screen.getByText(errorMessage)).toBeInTheDocument();
@@ -125,7 +135,9 @@ describe("PlaylistCreateSection", () => {
     });
 
     it("handles null error prop", () => {
-      render(<PlaylistCreateSection creating onAdd={() => {}} onCancel={() => {}} error={undefined} />);
+      render(
+        <PlaylistCreateSection creating onAdd={() => {}} onCancel={() => {}} error={undefined} />,
+      );
 
       const errorDiv = screen.queryByRole("alert");
       expect(errorDiv).not.toBeInTheDocument();
@@ -285,7 +297,12 @@ describe("PlaylistCreateSection", () => {
 
     it("handles className with multiple classes", () => {
       const { container } = render(
-        <PlaylistCreateSection creating onAdd={() => {}} onCancel={() => {}} className="class1 class2 class3" />,
+        <PlaylistCreateSection
+          creating
+          onAdd={() => {}}
+          onCancel={() => {}}
+          className="class1 class2 class3"
+        />,
       );
       const form = container.querySelector("form");
       expect(form?.className).toContain("class1");
@@ -311,14 +328,24 @@ describe("PlaylistCreateSection", () => {
 
     it("matches snapshot with error message", () => {
       const { container } = render(
-        <PlaylistCreateSection creating onAdd={() => {}} onCancel={() => {}} error="Error message" />,
+        <PlaylistCreateSection
+          creating
+          onAdd={() => {}}
+          onCancel={() => {}}
+          error="Error message"
+        />,
       );
       expect(container.firstChild).toMatchSnapshot();
     });
 
     it("matches snapshot with custom className", () => {
       const { container } = render(
-        <PlaylistCreateSection creating onAdd={() => {}} onCancel={() => {}} className="custom-class" />,
+        <PlaylistCreateSection
+          creating
+          onAdd={() => {}}
+          onCancel={() => {}}
+          className="custom-class"
+        />,
       );
       expect(container.firstChild).toMatchSnapshot();
     });

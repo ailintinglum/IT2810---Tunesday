@@ -72,6 +72,7 @@ describe("useAudioPlayer", () => {
       play = vi.fn(() => Promise.resolve());
       pause = vi.fn();
       constructor() {
+        // eslint-disable-next-line @typescript-eslint/no-this-alias
         audioInstance = this;
       }
     }
@@ -85,43 +86,43 @@ describe("useAudioPlayer", () => {
 
   describe("Happy paths", () => {
     it("plays the first song, logs the play, and toggles pause", async () => {
-    const { result } = renderHook(() => useAudioPlayer(sampleSongs, false));
+      const { result } = renderHook(() => useAudioPlayer(sampleSongs, false));
 
-    await act(async () => {
-      result.current.togglePlayPause(); // first toggle should start playback
-      await Promise.resolve(); // flush .then branch
-    });
+      await act(async () => {
+        result.current.togglePlayPause(); // first toggle should start playback
+        await Promise.resolve(); // flush .then branch
+      });
 
-    await waitFor(() => expect(result.current.currentSong?.id).toBe("1"));
-    expect(audioInstance).toBeDefined();
-    expect(result.current.playing).toBe(true);
-    expect(audioInstance?.load).toHaveBeenCalled();
-    expect(logPlay).toHaveBeenCalledWith({
-      variables: { songId: "1", durationSec: 180 },
-    });
+      await waitFor(() => expect(result.current.currentSong?.id).toBe("1"));
+      expect(audioInstance).toBeDefined();
+      expect(result.current.playing).toBe(true);
+      expect(audioInstance?.load).toHaveBeenCalled();
+      expect(logPlay).toHaveBeenCalledWith({
+        variables: { songId: "1", durationSec: 180 },
+      });
 
-    act(() => {
-      result.current.togglePlayPause(); // second toggle should pause
-    });
+      act(() => {
+        result.current.togglePlayPause(); // second toggle should pause
+      });
       expect(audioInstance?.pause).toHaveBeenCalled();
       expect(result.current.playing).toBe(false);
     });
 
     it("moves to the next track and reports hasSongs when audio URLs are present", async () => {
-    const { result } = renderHook(() => useAudioPlayer(sampleSongs, false));
+      const { result } = renderHook(() => useAudioPlayer(sampleSongs, false));
 
-    expect(result.current.hasSongs).toBe(true);
+      expect(result.current.hasSongs).toBe(true);
 
-    await act(async () => {
-      result.current.togglePlayPause();
-      await Promise.resolve();
-    });
-    await waitFor(() => expect(result.current.currentSong?.id).toBe("1"));
+      await act(async () => {
+        result.current.togglePlayPause();
+        await Promise.resolve();
+      });
+      await waitFor(() => expect(result.current.currentSong?.id).toBe("1"));
 
-    await act(async () => {
-      result.current.next();
-      await Promise.resolve();
-    });
+      await act(async () => {
+        result.current.next();
+        await Promise.resolve();
+      });
 
       await waitFor(() => expect(result.current.currentSong?.id).toBe("2"));
       expect(result.current.currentIndex).toBe(1);
@@ -227,47 +228,47 @@ describe("useAudioPlayer", () => {
 
   describe("Error paths", () => {
     it("reports no songs when the list lacks audio URLs", () => {
-    const withoutAudio: Song[] = [
-      {
-        id: "3",
-        title: "Silent",
-        artist: "C",
-        album: "CC",
-        duration: "100",
-        genre: "Rock",
-        cover: "",
-        year: 2020,
-        audioUrl: "",
-        favourite: false,
-      },
-    ];
+      const withoutAudio: Song[] = [
+        {
+          id: "3",
+          title: "Silent",
+          artist: "C",
+          album: "CC",
+          duration: "100",
+          genre: "Rock",
+          cover: "",
+          year: 2020,
+          audioUrl: "",
+          favourite: false,
+        },
+      ];
 
       const { result } = renderHook(() => useAudioPlayer(withoutAudio, false));
       expect(result.current.hasSongs).toBe(false);
     });
 
     it("surfaces playback errors and clears them when requested", async () => {
-    const previousAudio = global.Audio;
-    class RejectAudio {
-      src = "";
-      currentTime = 0;
-      load = vi.fn();
-      play = vi.fn(() => Promise.reject(new Error("nope")));
-      pause = vi.fn();
-    }
-    // @ts-expect-error override for tests
-    global.Audio = RejectAudio;
+      const previousAudio = global.Audio;
+      class RejectAudio {
+        src = "";
+        currentTime = 0;
+        load = vi.fn();
+        play = vi.fn(() => Promise.reject(new Error("nope")));
+        pause = vi.fn();
+      }
+      // @ts-expect-error override for tests
+      global.Audio = RejectAudio;
 
-    const { result } = renderHook(() => useAudioPlayer(sampleSongs, false));
+      const { result } = renderHook(() => useAudioPlayer(sampleSongs, false));
 
-    await act(async () => {
-      result.current.togglePlayPause();
-      await Promise.resolve();
-    });
+      await act(async () => {
+        result.current.togglePlayPause();
+        await Promise.resolve();
+      });
 
-    await waitFor(() =>
-      expect(result.current.errorMessage).toBe("This song is not available to play"),
-    );
+      await waitFor(() =>
+        expect(result.current.errorMessage).toBe("This song is not available to play"),
+      );
 
       act(() => {
         result.current.clearError();
@@ -310,23 +311,23 @@ describe("useAudioPlayer", () => {
 
   describe("Edge cases", () => {
     it("resets playback state when the song list changes", async () => {
-    const { result, rerender } = renderHook(
-      ({ playlist }: { playlist: Song[] }) => useAudioPlayer(playlist, false),
-      { initialProps: { playlist: sampleSongs } },
-    );
+      const { result, rerender } = renderHook(
+        ({ playlist }: { playlist: Song[] }) => useAudioPlayer(playlist, false),
+        { initialProps: { playlist: sampleSongs } },
+      );
 
-    await act(async () => {
-      result.current.togglePlayPause();
-      await Promise.resolve();
-    });
-    await waitFor(() => expect(result.current.currentSong?.id).toBe("1"));
+      await act(async () => {
+        result.current.togglePlayPause();
+        await Promise.resolve();
+      });
+      await waitFor(() => expect(result.current.currentSong?.id).toBe("1"));
 
-    const pauseSpy = vi.spyOn(audioInstance!, "pause");
-    const updatedSongs = [
-      ...sampleSongs,
-      { ...sampleSongs[0], id: "fresh", audioUrl: "/fresh.mp3" },
-    ];
-    rerender({ playlist: updatedSongs });
+      const pauseSpy = vi.spyOn(audioInstance!, "pause");
+      const updatedSongs = [
+        ...sampleSongs,
+        { ...sampleSongs[0], id: "fresh", audioUrl: "/fresh.mp3" },
+      ];
+      rerender({ playlist: updatedSongs });
 
       expect(pauseSpy).toHaveBeenCalled();
       expect(result.current.playing).toBe(false);
@@ -335,12 +336,12 @@ describe("useAudioPlayer", () => {
     });
 
     it("pauses playback when the hook unmounts", async () => {
-    const { result, unmount } = renderHook(() => useAudioPlayer(sampleSongs, false));
+      const { result, unmount } = renderHook(() => useAudioPlayer(sampleSongs, false));
 
-    await act(async () => {
-      result.current.togglePlayPause();
-      await Promise.resolve();
-    });
+      await act(async () => {
+        result.current.togglePlayPause();
+        await Promise.resolve();
+      });
 
       expect(audioInstance).toBeDefined();
       const pauseSpy = vi.spyOn(audioInstance!, "pause");
@@ -362,7 +363,7 @@ describe("useAudioPlayer", () => {
           title: "Numeric",
           artist: "A",
           album: "AA",
-          duration: 180,
+          duration: "3:00",
           genre: "Pop",
           cover: "",
           year: 2023,

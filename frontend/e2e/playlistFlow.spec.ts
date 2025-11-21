@@ -149,11 +149,13 @@ test.describe("Playlist management E2E", () => {
 
       await playlistButton.click();
       // Wait for navigation and playlist to load - use exact match to avoid sidebar
-      await expect(page.getByRole("heading", { name: "My Playlist", exact: true })).toBeVisible({ timeout: 10000 });
-      
+      await expect(page.getByRole("heading", { name: "My Playlist", exact: true })).toBeVisible({
+        timeout: 10000,
+      });
+
       // Wait for songs to load - wait for the song list to appear
       await page.waitForSelector('ul:has-text("Song song-1")', { timeout: 15000 });
-      
+
       // Wait for song to load - use first() to handle strict mode violation
       await expect(page.getByText("Song song-1").first()).toBeVisible({ timeout: 10000 });
     });

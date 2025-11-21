@@ -257,7 +257,9 @@ describe("Domain Types", () => {
 
     it("Sort enums only allow approved values", () => {
       expectTypeOf<SongSortMode>().toEqualTypeOf<"DEFAULT" | "ALPHABETICAL">();
-      expectTypeOf<SongSortField>().toEqualTypeOf<"TITLE" | "ARTIST" | "ALBUM" | "GENRE" | "YEAR">();
+      expectTypeOf<SongSortField>().toEqualTypeOf<
+        "TITLE" | "ARTIST" | "ALBUM" | "GENRE" | "YEAR"
+      >();
     });
 
     it("validates SongSortMode values", () => {
