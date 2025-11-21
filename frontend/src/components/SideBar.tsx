@@ -44,14 +44,14 @@ export default function SideBar() {
   async function handleAddPlaylist(name: string) {
     try {
       setCreateError(null);
-      const result = await createPlaylist({ variables: { input: { name } } })
-      // Checking for GraphQL errors 
+      const result = await createPlaylist({ variables: { input: { name } } });
+      // Checking for GraphQL errors
       if (result.errors && result.errors.length > 0) {
         const message = result.errors[0].message;
         setCreateError(message);
         return;
       }
-      
+
       setCreating(false);
     } catch (error: unknown) {
       let message = "Failed to create playlist";
@@ -60,7 +60,8 @@ export default function SideBar() {
       if (error instanceof ApolloError) {
         if (error.graphQLErrors && error.graphQLErrors.length > 0) {
           message = error.graphQLErrors[0].message;
-        } else if (error.networkError) { //Error message if not able to create playlist
+        } else if (error.networkError) {
+          //Error message if not able to create playlist
           message = "Could not create playlist due to network error";
         } else if (error.message) {
           message = error.message;
@@ -166,9 +167,13 @@ export default function SideBar() {
                   </div>
                 </li>
               )}
-              {!loading && !error && playlists.length === 0 && ( //Message for when there is no created playlists yet
-                <li className="text-[#FFF6DF]/70 italic text-sm md:text-base">No playlists yet</li>
-              )}
+              {!loading &&
+                !error &&
+                playlists.length === 0 && ( //Message for when there is no created playlists yet
+                  <li className="text-[#FFF6DF]/70 italic text-sm md:text-base">
+                    No playlists yet
+                  </li>
+                )}
               {playlists.map((pl) => (
                 <li key={pl.id}>
                   <div className="group flex items-center gap-2 text-left w-full cursor-pointer rounded-lg px-1 py-1 hover:bg-[#242424] transition-colors relative">

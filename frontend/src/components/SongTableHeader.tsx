@@ -17,7 +17,7 @@ export type SortOption = "DEFAULT" | "A_Z";
  * - The component is keyboard accessible, meaning the menus can be closed with the Escape key
  * - Focus-visible outlines are applied for clear keyboard navigation
  * - Uses `useCallback` for stable function references to prevent unnecessary rerenders
- * - Uses `useRef` to detect clicks outside a menu and close it 
+ * - Uses `useRef` to detect clicks outside a menu and close it
  */
 
 interface SongTableHeaderProps {

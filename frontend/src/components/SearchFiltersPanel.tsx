@@ -3,13 +3,13 @@ import type { SongFilterOptions, FilterOption } from "@/types/SongFilters";
 import MainButton from "@/components/MainButton";
 import { ChevronRight, ChevronDown, RefreshCw } from "lucide-react";
 import { useFilterFacets } from "@/hooks/useFilterFacets";
-import { useDebounce } from "use-debounce"; 
+import { useDebounce } from "use-debounce";
 
 /**
  * the SearchFiltersPanel component renders filter sections for artists and genres.
  * It features collapsible sections, search functionality for artists, and "View all" mode that
  * uses lazy loading, with alphabetical grouping, and a refresh button to clear all active filters
- * 
+ *
  * Props for SearchFiltersPanel component
  * filters: available filter options for artists and genres
  * selectedArtists: currently selected artist filters
@@ -47,7 +47,7 @@ function FilterOptionItem({
 }) {
   const id = `${title}-${option.value}`;
   const isChecked = selected.includes(option.value);
-  
+
   return (
     <label
       htmlFor={id}
@@ -74,7 +74,6 @@ function FilterSection({
   enableViewAll = false,
   selectedArtists = [],
   selectedGenres = [],
-  year,
   refreshKey,
   mainQuery,
   initialOptions,
@@ -85,7 +84,6 @@ function FilterSection({
   enableViewAll?: boolean;
   selectedArtists?: string[];
   selectedGenres?: string[];
-  year?: number;
   refreshKey: number;
   mainQuery?: string;
   initialOptions: FilterOption[];
@@ -98,34 +96,39 @@ function FilterSection({
 
   // Ensure type is exactly 'artists' or 'genres' for backend
   const facetType = title.trim().toLowerCase() === "artists" ? "artists" : "genres";
-  
+
   // Determine if we need to fetch all options (for view all or artist search)
   // Only fetch all if we actually need them (not just when typing)
-  const needsAllOptions = showAll || (facetType === "artists" && debouncedSearch && debouncedSearch.length > 0);
-  
+  const needsAllOptions =
+    showAll || (facetType === "artists" && debouncedSearch && debouncedSearch.length > 0);
+
   // Fetch ALL options once when needed and cache them
-  const allOptions: FilterOption[] = useFilterFacets({
-    type: facetType,
-    search: mainQuery,
-    artistNameSearch: undefined, // Always undefined because we filter locally bon the result we already loaded
-    selectedArtists,
-    selectedGenres,
-    year,
-    limit: needsAllOptions ? 200 : 5, // Fetch 200 when we need all, otherwise just 5, because you never need all of the artists in the database
-  }) ?? [];
-  
-  // Cache all options when they're fetched 
+  const allOptions: FilterOption[] =
+    useFilterFacets({
+      type: facetType,
+      search: mainQuery,
+      artistNameSearch: undefined, // Always undefined because we filter locally bon the result we already loaded
+      selectedArtists,
+      selectedGenres,
+      limit: needsAllOptions ? 200 : 5, // Fetch 200 when we need all, otherwise just 5 (won't be used anyway)
+    }) ?? [];
+
+  // Cache all options when they're fetched
   useEffect(() => {
     if (needsAllOptions && allOptions.length > 0) {
       setAllOptionsCached(allOptions);
     }
-  }, [needsAllOptions, allOptions.length, title]);
-  
+  }, [needsAllOptions, allOptions, title]);
+
+  // Extract complex expressions for dependency array
+  const selectedArtistsString = useMemo(() => JSON.stringify(selectedArtists), [selectedArtists]);
+  const selectedGenresString = useMemo(() => JSON.stringify(selectedGenres), [selectedGenres]);
+
   // Reset cache when filters change (mainQuery, selectedArtists, selectedGenres, year, refreshKey)
   useEffect(() => {
     setAllOptionsCached([]);
-  }, [mainQuery, JSON.stringify(selectedArtists), JSON.stringify(selectedGenres), year, refreshKey]);
-  
+  }, [mainQuery, selectedArtistsString, selectedGenresString, refreshKey]);
+
   // Determine which options to display
   let options: FilterOption[];
   if (showAll) {
@@ -135,7 +138,7 @@ function FilterSection({
     // "Artist" search filter locally in cache
     const searchLower = debouncedSearch.toLowerCase();
     const searchSource = allOptionsCached.length > 0 ? allOptionsCached : allOptions;
-    
+
     // Filter matches and sort: artists starting with the search term comes first
     const filtered = searchSource.filter((opt) => opt.value.toLowerCase().includes(searchLower));
     const sorted = filtered.sort((a, b) => {
@@ -143,28 +146,28 @@ function FilterSection({
       const bLower = b.value.toLowerCase();
       const aStarts = aLower.startsWith(searchLower);
       const bStarts = bLower.startsWith(searchLower);
-      
+
       // Prioritize those that start with the search term
       if (aStarts && !bStarts) return -1;
       if (!aStarts && bStarts) return 1;
-      
-      // If both start or both don't start, sort by count 
+
+      // If both start or both don't start, sort by count
       return b.count - a.count;
     });
-    
+
     options = sorted.slice(0, 5); // Top 5 matching
   } else {
-    // Normally shows initial top 5 from main query 
+    // Normally shows initial top 5 from main query
     options = initialOptions.slice(0, 5);
   }
-  
+
   const displayedOptions = options;
-  const showTopLabel = enableViewAll && !showAll; 
-  
+  const showTopLabel = enableViewAll && !showAll;
+
   // Use useMemo to optimize grouping to only recalculate when "displayedOptions" changes
   const groupedOptions = useMemo(() => {
-    const groups = displayedOptions.reduce<{ letter: string; items: FilterOption[] }[]>(
-      (acc, option) => {
+    const groups = displayedOptions
+      .reduce<{ letter: string; items: FilterOption[] }[]>((acc, option) => {
         const trimmed = option.value.trim();
         const firstChar = trimmed.charAt(0).toUpperCase();
         const letter = firstChar.match(/[A-ZÅÄÖÆØ]/i) ? firstChar : "#";
@@ -175,16 +178,17 @@ function FilterSection({
           acc.push({ letter, items: [option] });
         }
         return acc;
-      },
-      []
-    ).map(group => ({
-      letter: group.letter,
-      items: group.items.sort((a, b) => a.value.localeCompare(b.value, 'nb', { sensitivity: 'base' }))
-    }));
-    
+      }, [])
+      .map((group) => ({
+        letter: group.letter,
+        items: group.items.sort((a, b) =>
+          a.value.localeCompare(b.value, "nb", { sensitivity: "base" }),
+        ),
+      }));
+
     // Sort categories alphabetically only in 'View all' mode
     if (enableViewAll && showAll) {
-      return groups.sort((a, b) => a.letter.localeCompare(b.letter, 'nb', { sensitivity: 'base' }));
+      return groups.sort((a, b) => a.letter.localeCompare(b.letter, "nb", { sensitivity: "base" }));
     }
     return groups;
   }, [displayedOptions, enableViewAll, showAll]);
@@ -209,9 +213,7 @@ function FilterSection({
   return (
     <section aria-label={`${title} filters`}>
       <header className="flex items-center justify-between mb-2 gap-3">
-        <span className="font-bold text-[#FC517C] text-lg sm:text-xl capitalize">
-          {title}
-        </span>
+        <span className="font-bold text-[#FC517C] text-lg sm:text-xl capitalize">{title}</span>
         <div className="flex items-center gap-2">
           {enableViewAll && isOpen && (
             <button
@@ -245,24 +247,25 @@ function FilterSection({
             />
           )}
           {search !== debouncedSearch ? ( //Loading state
-            <p className="text-[#FFF6DF]/60 text-sm py-3 px-2">
-              Searching...
-            </p>
-            //Message if no songs found
-          ) : displayedOptions.length === 0 && debouncedSearch ? (
+            <p className="text-[#FFF6DF]/60 text-sm py-3 px-2">Searching...</p>
+          ) : //Message if no songs found
+          displayedOptions.length === 0 && debouncedSearch ? (
             <p className="text-[#FFF6DF]/60 text-sm py-3 px-2">
               No results found for "{debouncedSearch}"
             </p>
           ) : (
             <>
-            {/*Shows top 5 macthes for artis*/}
+              {/*Shows top 5 macthes for artis*/}
               {showTopLabel && (
                 <p className="text-xs uppercase tracking-wide text-[#FFF6DF]/60 mb-2">
                   Top 5 best matches
                 </p>
               )}
               {enableViewAll && showAll ? (
-                <div id={sectionId} className="space-y-3 max-h-64 overflow-y-auto pr-1 scrollbar-hide">
+                <div
+                  id={sectionId}
+                  className="space-y-3 max-h-64 overflow-y-auto pr-1 scrollbar-hide"
+                >
                   {displayedOptions.length === 0 ? (
                     <p className="text-[#FFF6DF]/60 text-sm py-3 px-2">
                       Loading all {title.toLowerCase()}...
@@ -273,20 +276,20 @@ function FilterSection({
                     </p>
                   ) : (
                     groupedOptions.map((group) => (
-                    <div key={group.letter} className="space-y-1">
-                      <p className="text-[#FFF6DF]/60 text-xs font-semibold uppercase tracking-widest pl-1">
-                        {group.letter}
-                      </p>
-                      {group.items.map((option) => (
-                        <FilterOptionItem
-                          key={option.value}
-                          option={option}
-                          title={title}
-                          selected={selected}
-                          onToggle={onToggle}
-                        />
-                      ))}
-                    </div>
+                      <div key={group.letter} className="space-y-1">
+                        <p className="text-[#FFF6DF]/60 text-xs font-semibold uppercase tracking-widest pl-1">
+                          {group.letter}
+                        </p>
+                        {group.items.map((option) => (
+                          <FilterOptionItem
+                            key={option.value}
+                            option={option}
+                            title={title}
+                            selected={selected}
+                            onToggle={onToggle}
+                          />
+                        ))}
+                      </div>
                     ))
                   )}
                 </div>
@@ -328,7 +331,7 @@ export default function SearchFiltersPanel(props: Props) {
   } = props;
 
   const [refreshKey, setRefreshKey] = useState(0);
-  
+
   // Clears all active filters and refreshes the filter options
   const handleGlobalRefresh = () => {
     onClear();
@@ -358,7 +361,7 @@ export default function SearchFiltersPanel(props: Props) {
           Failed to load filter options
         </div>
       ) : null}
-        
+
       <section className="space-y-6 font-sans font-thin" aria-label="Available filter categories">
         {/*Artist filter section */}
         <FilterSection
@@ -368,7 +371,6 @@ export default function SearchFiltersPanel(props: Props) {
           enableViewAll={true}
           selectedArtists={selectedArtists}
           selectedGenres={selectedGenres}
-          year={filters.year}
           refreshKey={refreshKey}
           mainQuery={query}
           initialOptions={filters.artists}
@@ -381,7 +383,6 @@ export default function SearchFiltersPanel(props: Props) {
           enableViewAll={true}
           selectedArtists={selectedArtists}
           selectedGenres={selectedGenres}
-          year={filters.year}
           refreshKey={refreshKey}
           mainQuery={query}
           initialOptions={filters.genres}

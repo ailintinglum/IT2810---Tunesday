@@ -19,10 +19,13 @@ interface TopArtistsListProps {
  * @returns A grid layout of top artists with their cover images and names
  */
 export function TopArtistsList({ artists }: TopArtistsListProps) {
+  // Filter out null/undefined entries to prevent crashes
+  const validArtists = artists.filter((artistStat) => artistStat != null);
+
   return (
     <section className="flex flex-row flex-wrap gap-14 ml-3" aria-label="Top artists">
       {/*Maps each artist to show cover img and name*/}
-      {artists.map((artistStat, idx) => (
+      {validArtists.map((artistStat, idx) => (
         <article
           key={idx}
           className="flex flex-col items-center w-[90px]"

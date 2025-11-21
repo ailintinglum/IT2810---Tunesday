@@ -22,7 +22,13 @@ vi.mock("recharts", () => {
     CartesianGrid: passthrough,
     XAxis: passthrough,
     YAxis: passthrough,
-    Tooltip: ({ children, formatter }: { children?: ReactNode; formatter?: (value: number) => unknown }) => {
+    Tooltip: ({
+      children,
+      formatter,
+    }: {
+      children?: ReactNode;
+      formatter?: (value: number) => unknown;
+    }) => {
       tooltipProps.formatter = formatter;
       return <>{children}</>;
     },

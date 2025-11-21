@@ -12,6 +12,7 @@ const mockUseAudioPlayer = vi.fn();
 const mockUseParams = vi.fn();
 const mockUseNavigate = vi.fn();
 const mockUseQuery = vi.fn();
+const mockUseMutation = vi.fn();
 const songsTableSpy = vi.fn();
 
 vi.mock("@/hooks/useSongs", () => ({
@@ -27,6 +28,7 @@ vi.mock("@apollo/client", async (importOriginal) => {
   return {
     ...actual,
     useQuery: (...args: Parameters<typeof actual.useQuery>) => mockUseQuery(...args),
+    useMutation: (...args: Parameters<typeof actual.useMutation>) => mockUseMutation(...args),
   };
 });
 
@@ -108,7 +110,9 @@ describe("PlaylistPage", () => {
     mockUseParams.mockReturnValue({});
     mockUseNavigate.mockReset();
     mockUseQuery.mockReset();
+    mockUseMutation.mockReset();
     songsTableSpy.mockReset();
+    mockUseMutation.mockReturnValue([vi.fn()]);
 
     mockUseSongs.mockReturnValue({
       songs: sampleSongs,
@@ -199,6 +203,24 @@ describe("PlaylistPage", () => {
     expect(container.firstChild).toMatchSnapshot();
   });
 
+  it("forwards errors from the default song feed to the table", () => {
+    const error = { message: "Random feed failed" };
+    mockUseSongs.mockReturnValue({
+      songs: [],
+      loading: false,
+      error,
+    });
+
+    render(<PlaylistPage />);
+
+    expect(songsTableSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        songs: [],
+        error,
+      }),
+    );
+  });
+
   it("navigates home when the desktop button is clicked", () => {
     render(<PlaylistPage />);
     fireEvent.click(screen.getByRole("button", { name: /go back to homepage/i }));
@@ -248,5 +270,82 @@ describe("PlaylistPage", () => {
 
     render(<PlaylistPage />);
     expect(screen.getByAltText(/cover mix cover/i)).toBeInTheDocument();
+  });
+
+  it("passes playlist query errors to the songs table for custom playlists", () => {
+    mockUseParams.mockReturnValue({ name: "Focus%20Flow" });
+    const error = { message: "Playlist failed" };
+    mockUseQuery.mockReturnValue({
+      data: undefined,
+      loading: false,
+      error,
+    });
+
+    render(<PlaylistPage />);
+
+    expect(songsTableSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        error,
+        songs: [],
+      }),
+    );
+    expect(screen.getByText("Focus Flow")).toBeInTheDocument();
+  });
+
+  it("reorders songs based on playback queue when shuffle is enabled", () => {
+    const songs = [
+      { ...sampleSongs[0], id: "a", title: "Alpha" },
+      { ...sampleSongs[0], id: "b", title: "Beta" },
+    ];
+    mockUseSongs.mockReturnValue({ songs, loading: false, error: null });
+    mockUseAudioPlayer.mockImplementation((_songs, shuffle) => ({
+      playing: false,
+      currentSong: null,
+      togglePlayPause: vi.fn(),
+      next: vi.fn(),
+      previous: vi.fn(),
+      playSongById: vi.fn(),
+      hasSongs: true,
+      errorMessage: null,
+      clearError: vi.fn(),
+      playbackQueue: shuffle ? [songs[1], songs[0]] : null,
+    }));
+
+    render(<PlaylistPage />);
+    fireEvent.click(screen.getByRole("button", { name: /shuffle/i }));
+
+    const props = songsTableSpy.mock.calls.at(-1)?.[0] as { songs: Song[] };
+    expect(props.songs.map((s) => s.id)).toEqual(["b", "a"]);
+  });
+
+  it("ignores remove requests when playlist context is missing", async () => {
+    const removeSongMock = vi.fn();
+    mockUseMutation.mockReturnValue([removeSongMock]);
+
+    render(<PlaylistPage />);
+    const props = songsTableSpy.mock.calls.at(-1)?.[0] as { onRemoveSong?: (song: Song) => void };
+    await props.onRemoveSong?.(sampleSongs[0]);
+
+    expect(removeSongMock).not.toHaveBeenCalled();
+  });
+
+  it("removes songs from a custom playlist using the mutation", async () => {
+    const customSongs: Song[] = [{ ...sampleSongs[0], id: "c1", title: "Custom" }];
+    mockUseParams.mockReturnValue({ name: "Custom" });
+    mockUseQuery.mockReturnValue({
+      data: { playlistByName: { id: "pid", songs: customSongs } },
+      loading: false,
+      error: undefined,
+    });
+    const removeSongMock = vi.fn().mockResolvedValue({});
+    mockUseMutation.mockReturnValue([removeSongMock]);
+
+    render(<PlaylistPage />);
+    const props = songsTableSpy.mock.calls.at(-1)?.[0] as { onRemoveSong?: (song: Song) => void };
+    await props.onRemoveSong?.(customSongs[0]);
+
+    expect(removeSongMock).toHaveBeenCalledWith({
+      variables: { playlistId: "pid", songId: "c1" },
+    });
   });
 });

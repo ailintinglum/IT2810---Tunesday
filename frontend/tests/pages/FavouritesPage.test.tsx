@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import FavouritesPage from "@/pages/FavouritesPage";
 import type { Song } from "@/types/Song";
@@ -7,6 +7,7 @@ import type { Song } from "@/types/Song";
  */
 
 const mockUseQuery = vi.fn();
+const mockUseMutation = vi.fn();
 const mockNavigate = vi.fn();
 const songsTableSpy = vi.fn();
 
@@ -15,6 +16,7 @@ vi.mock("@apollo/client", async (importOriginal) => {
   return {
     ...actual,
     useQuery: (...args: Parameters<typeof actual.useQuery>) => mockUseQuery(...args),
+    useMutation: (...args: Parameters<typeof actual.useMutation>) => mockUseMutation(...args),
   };
 });
 
@@ -81,8 +83,10 @@ describe("FavouritesPage", () => {
 
   beforeEach(() => {
     mockUseQuery.mockReset();
+    mockUseMutation.mockReset();
     mockNavigate.mockReset();
     songsTableSpy.mockReset();
+    mockUseMutation.mockReturnValue([vi.fn()]);
   });
 
   it("renders the songs table with fetched favourites", () => {
@@ -108,7 +112,12 @@ describe("FavouritesPage", () => {
 
     render(<FavouritesPage />);
 
-    expect(screen.getByText(/haven't added any favourite songs/i)).toBeInTheDocument();
+    expect(songsTableSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        songs: [],
+        emptyStateMessage: "You haven't added any favourite songs yet.",
+      }),
+    );
   });
 
   it("displays API errors and allows navigating home", () => {
@@ -120,7 +129,11 @@ describe("FavouritesPage", () => {
 
     render(<FavouritesPage />);
 
-    expect(screen.getByText(/boom/i)).toBeInTheDocument();
+    expect(songsTableSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        error: { message: "boom" },
+      }),
+    );
     fireEvent.click(screen.getByRole("button", { name: /go back to homepage/i }));
     expect(mockNavigate).toHaveBeenCalledWith("/");
   });
@@ -130,5 +143,31 @@ describe("FavouritesPage", () => {
 
     const { container } = render(<FavouritesPage />);
     expect(container.firstChild).toMatchSnapshot();
+  });
+
+  it("unfavorites a song when the remove handler is triggered", async () => {
+    const toggleFavourite = vi.fn().mockResolvedValue({});
+    mockUseMutation.mockReturnValue([toggleFavourite]);
+    mockUseQuery.mockReturnValue({ data: { favouriteSongs }, loading: false, error: undefined });
+
+    render(<FavouritesPage />);
+    const props = songsTableSpy.mock.calls.at(-1)?.[0];
+    await props.onRemoveSong?.(favouriteSongs[0]);
+
+    expect(toggleFavourite).toHaveBeenCalledWith({ variables: { id: "1" } });
+  });
+
+  it("shows an error banner when unfavouriting fails", async () => {
+    const toggleFavourite = vi.fn().mockRejectedValue(new Error("oops"));
+    mockUseMutation.mockReturnValue([toggleFavourite]);
+    mockUseQuery.mockReturnValue({ data: { favouriteSongs }, loading: false, error: undefined });
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    render(<FavouritesPage />);
+    const props = songsTableSpy.mock.calls.at(-1)?.[0];
+    await props.onRemoveSong?.(favouriteSongs[0]);
+
+    await waitFor(() => expect(screen.getByText(/failed to unfavorite song/i)).toBeInTheDocument());
+    consoleSpy.mockRestore();
   });
 });

@@ -10,7 +10,7 @@ type FacetType = "artists" | "genres";
  * It uses queries to the backend with Apollo Client, supports cache and network fetch policies.
  * It returns an array of filter options and updates results when the filter parameters change.
  * Params:
- *   - type: 'artists' or 'genres' 
+ *   - type: 'artists' or 'genres'
  *   - search: optional search string for filtering
  *   - artistNameSearch: optional search for artist names
  *   - selectedArtists: array of selected artist IDs

@@ -191,8 +191,14 @@ export const GET_SONG_FACETS = gql`
       year: $year
       limit: $limit
     ) {
-      artists { value count }
-      genres { value count }
+      artists {
+        value
+        count
+      }
+      genres {
+        value
+        count
+      }
     }
   }
 `;

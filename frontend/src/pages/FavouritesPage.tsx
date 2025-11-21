@@ -24,7 +24,7 @@ import type { Song } from "@/types/Song";
 export default function FavouritesPage() {
   // navigate function for routing to home page
   const navigate = useNavigate();
-  
+
   // Error state for unfavorite operations
   const [unfavoriteError, setUnfavoriteError] = useState<string | null>(null);
 
@@ -87,7 +87,6 @@ export default function FavouritesPage() {
         className="mx-auto w-full max-w-7xl px-3 py-2 md:px-12 md:py-8"
         aria-labelledby="favourites-heading"
       >
-
         <h1 //title of the page
           id="favourites-heading"
           className="leading-none font-extrabold tracking-wide text-1xl sm:text-3xl md:text-3xl lg:text-3xl md:pb-8"
@@ -112,14 +111,13 @@ export default function FavouritesPage() {
             />
           )}
         </SelectedSongWindow>
-        
+
         {/*Design for the error box when not able to unfavourite a song*/}
         {unfavoriteError && (
           <div className="mt-6 p-2 bg-red-900/20 border border-red-500/30 rounded text-red-400 text-sm font-sans text-center">
             {unfavoriteError}
           </div>
         )}
-
       </main>
     </ResponsiveLayout>
   );

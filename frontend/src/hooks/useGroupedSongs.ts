@@ -46,7 +46,7 @@ export const useGroupedSongs = ({
   });
 
   // Extract songs from the query data
-  const songs = (data?.songs?.songs as Song[]) || [];
+  const songs = useMemo(() => (data?.songs?.songs as Song[]) || [], [data?.songs?.songs]);
 
   // Group songs by genre
   const groupedSongs = useMemo(

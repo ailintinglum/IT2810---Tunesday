@@ -95,7 +95,7 @@ export default function SongsTableList({
     [sortMode, onSortChange],
   );
 
-  // Updates sort field 
+  // Updates sort field
   const setSortFieldValue = useCallback(
     (field: SongSortField | null) => {
       if (sortField === undefined) {
@@ -185,7 +185,7 @@ export default function SongsTableList({
           <p>{emptyStateMessage}</p>
         </article>
       ) : (
-        <ul className="mt-0">
+        <ul className="mt-0" role="list" aria-label="Song table list">
           {displayedSongs.map((song) => {
             const isActive = activeSongId === song.id;
             const softShade = isActive ? "text-[#FFC2D1]" : "text-[#FFF6DF]";
@@ -206,6 +206,16 @@ export default function SongsTableList({
                     aria-current={isActive ? "true" : undefined}
                     className="grid flex-1 grid-cols-[1fr] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-start gap-2 md:gap-4 py-3 text-left cursor-pointer pl-0"
                   >
+                    {/* Desktop layout has separate columns */}
+                    <span className="hidden md:flex items-center gap-5 pr-2">
+                      <img
+                        src={song.cover}
+                        alt=""
+                        className="h-10 w-10 rounded-md bg-[#242424] object-cover"
+                      />
+                      <span className={`font-sans font-bold ${softShade}`}>{song.title}</span>
+                    </span>
+
                     {/* Mobile layout is a single column with stacked title/artist */}
                     <span className="flex items-center gap-5 pr-2 md:hidden">
                       <img
@@ -219,16 +229,6 @@ export default function SongsTableList({
                           {song.artist ?? "—"}
                         </span>
                       </div>
-                    </span>
-                    
-                    {/* Desktop layout has separate columns */}
-                    <span className="hidden md:flex items-center gap-5 pr-2">
-                      <img
-                        src={song.cover}
-                        alt=""
-                        className="h-10 w-10 rounded-md bg-[#242424] object-cover"
-                      />
-                      <span className={`font-sans font-bold ${softShade}`}>{song.title}</span>
                     </span>
                     <span className={`hidden md:block font-sans ${softShade} text-left`}>
                       {song.artist ?? "—"}

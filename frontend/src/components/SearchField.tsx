@@ -18,7 +18,7 @@ interface SearchFieldProps {
  *    - Enter: triggers search
  *    - Escape: closes the search field
  *  - Closes automatically when clicking outside the compoent.
- * 
+ *
  *  - Responsive design:
  *    - The searchbar becomes fullscreen on mobiles.
  *
@@ -164,7 +164,7 @@ export default function SearchField({ onOpenChange }: SearchFieldProps) {
               </button>
             </label>
           </form>
-        </> 
+        </>
       )}
     </div>
   );

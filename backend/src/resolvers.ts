@@ -10,8 +10,8 @@ import {
   normalizeValues,
   type SongFilterInput,
 } from "./utils/search";
-import type { DbSong, ApiSong, DbPlaylist, ApiPlaylist, Context, FilterOption, PlayStat, Song } from "./types";
-export type { DbSong, ApiSong, DbPlaylist, ApiPlaylist, Context, FilterOption, PlayStat, Song } from "./types";
+import type { DbSong, ApiSong, DbPlaylist, ApiPlaylist, Context, FilterOption, PlayStat } from "./types";
+export type { DbSong, ApiSong, DbPlaylist, ApiPlaylist, Context, FilterOption, PlayStat } from "./types";
 
 export interface SongFilters {
   artists: FilterOption[];

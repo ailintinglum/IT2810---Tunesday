@@ -45,7 +45,7 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
   // Filter out songs without audio URLs for playback
   const songsWithAudio = useMemo(() => songs.filter((s) => s.audioUrl), [songs]);
 
-  // Generate randomized indices for shuffle mode 
+  // Generate randomized indices for shuffle mode
   const shuffledIndices = useMemo(() => {
     if (!shuffleOn) return null;
 
@@ -57,7 +57,7 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
     return indices;
   }, [shuffleOn, songsWithAudio]);
 
-  // Create final playback order 
+  // Create final playback order
   const playbackQueue = useMemo(() => {
     if (shuffleOn && shuffledIndices) {
       return shuffledIndices
@@ -87,15 +87,15 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
 
       audioRef.current.src = songToPlay.audioUrl;
       audioRef.current.load();
-      
+
       // Clear any previous error messages when playing a new song
       setErrorMessage(null);
-      
+
       // Make current song immediately with pink background even if it doesnt work to play the song so
       //the user know what song they are on
       setCurrentSong(songToPlay);
       setCurrentIndex(normalizedIndex);
-      
+
       audioRef.current
         .play()
         .then(() => {
@@ -132,7 +132,7 @@ export function useAudioPlayer(songs: Song[], shuffleOn: boolean) {
     }
   }, [playing, currentSong, playSongAtIndex]);
 
-  // Skip to next song in the queue 
+  // Skip to next song in the queue
   const next = useCallback(() => {
     playSongAtIndex(currentIndex + 1);
   }, [currentIndex, playSongAtIndex]);

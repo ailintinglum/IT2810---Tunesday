@@ -17,7 +17,7 @@ import type { SongSortMode, SongSortField } from "@/types/SongFilters";
  * SearchResultsPage displays song search results based on the user's query from the URL.
  * It supports filtering by artist and genre, sorting, and true lazy loading of results.
  * The page is fully responsive, with dedicated layouts and controls for desktop and mobile.
- * 
+ *
  * Features:
  * - Displays search results based on user query
  * - Includes filtering options for artists and genres
@@ -208,7 +208,6 @@ export default function SearchResultsPage() {
           </p>
         </header>
 
-
         {/* for smaller screens the filters are under the title */}
         <section className="mt-7 block lg:hidden" key="mobile-filters" aria-label="Mobile filters">
           <SearchFiltersPanel
@@ -241,7 +240,6 @@ export default function SearchResultsPage() {
                     onSortChange={setSortMode}
                     sortField={sortField}
                     onSortFieldChange={setSortField}
-
                   />
                   {/* Load-more button */}
                   {hasMore && !isInitialLoading && (
