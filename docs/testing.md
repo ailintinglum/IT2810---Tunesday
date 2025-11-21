@@ -159,15 +159,21 @@ We use Playwright for browser-level end-to-end (E2E) tests in addition to Vitest
 
 ### Setup & Running E2E
 
-1. Install Playwright:
+1. Ensure you are in the `frontend` folder
+
+  ```bash
+  cd frontend
+  ````
+
+2. Install Playwright
 
    ```bash
    npx playwright install
    ```
 
-2. Start the Vite dev server in a separate terminal window using the [Quick start](../README.md#how-to-run-the-project) guide.
+3. Start the Vite dev server in a separate terminal window using the [Quick start](../README.md#how-to-run-the-project) guide.
 
-3. Run the tests:
+4. Run the tests:
 
    ```bash
    npm run e2e
