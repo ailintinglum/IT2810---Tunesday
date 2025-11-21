@@ -45,6 +45,10 @@ We agreed on the following team policy before using AI:
 - ChatGPT was helpful when writing documentation for the releases and the root README.
 - GitHub Copilot was helpful when writing comments and inline documentation in the code files.
 
+### Optimization and sustainability
+
+- We used ChatGPT Codex and Claude Sonnet 4.0/4.5 to assist us with ideas for how we could make the application more sustainable and optimal, aswell as locate functions that could use useMemo and lazy loading.
+
 ## Validation
 
 Whenever AI influenced our implementation, the responsible developer:
